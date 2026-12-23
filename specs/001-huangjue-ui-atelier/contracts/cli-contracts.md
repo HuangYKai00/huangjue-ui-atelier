@@ -18,7 +18,8 @@ python huangjue-ui-atelier/scripts/export_tokens.py \
   [--format {css,tailwind,json,client}] \
   [--accent <#RRGGBB>] \
   [--output <filepath>] \
-  [--list]
+  [--list] \
+  [--json]
 ```
 
 ### 参数契约
@@ -30,6 +31,7 @@ python huangjue-ui-atelier/scripts/export_tokens.py \
 | `--format` | 否 | `css` | 输出格式：`css`（含 `:root` 与 `[data-theme="dark"]` / `.dark` 的 CSS 变量）、`tailwind`（Tailwind 主题映射配置）、`json`（结构化设计令牌 JSON）、`client`（Flutter Dart 常量与 React Native TypeScript 主题对象组合模板） |
 | `--accent` | 否 | 预设自带主色 | 可选的品牌点缀色 `#RRGGBB` 覆盖；若传入 `#000000` 或非法十六进制色值，返回退出码 `2` 并给出可读错误提示 |
 | `--output` | 否 | 标准输出 `stdout` | 指定写入目标文件路径（自动创建父目录，UTF-8 编码无 BOM） |
+| `--json` | 否 | `false` | 以结构化 UTF-8 JSON 输出预设清单（搭配 `--list`）或导出结果元信息与令牌内容，满足 Agent 程序化解析需求 |
 
 ### 退出码契约
 - `0`：导出或列表查询成功

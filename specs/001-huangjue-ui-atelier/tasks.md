@@ -51,12 +51,12 @@ description: "Task list for Huangjue UI Atelier full-scenario design skill imple
 
 ### Tests for User Story 1
 
-- [ ] T005 [P] [US1] 按 `contracts/cli-contracts.md` 编写令牌导出工具单元测试（覆盖 `--list`、四套预设、四种导出格式、自定义 `--accent` 覆盖及非法 `#000000` 退出码 `2` 校验）于 `tests/test_export_tokens.py`
+- [ ] T005 [P] [US1] 按 `contracts/cli-contracts.md` 编写令牌导出工具单元测试（覆盖 `--list`、`--json` 结构化输出、四套预设、四种导出格式、自定义 `--accent` 覆盖及非法 `#000000` 退出码 `2` 校验）于 `tests/test_export_tokens.py`
 
 ### Implementation for User Story 1
 
 - [ ] T006 [P] [US1] 编写四大审美预设参考字典 `huangjue-ui-atelier/references/presets.md`（若超过 200 行须在顶部提供 `## 目录` 锚点导航），严格依据 `data-model.md` 中 `AestheticPreset.id`、`AestheticPreset.palette_light`、`AestheticPreset.palette_dark`、`AestheticPreset.typography`、`AestheticPreset.geometry` 与 `AestheticPreset.atmosphere` 定义四套预设的明暗色板、字阶、几何与气质参数
-- [ ] T007 [US1] 实现零第三方依赖的多平台设计令牌导出脚本 `huangjue-ui-atelier/scripts/export_tokens.py`，对齐 `contracts/cli-contracts.md` 签名并与 `data-model.md` 中 `AestheticPreset.id`、`AestheticPreset.palette_light`、`AestheticPreset.palette_dark`、`AestheticPreset.typography`、`AestheticPreset.geometry`、`AestheticPreset.atmosphere` 保持单一语义映射（支持 `css`、`tailwind`、`json`、`client` 输出）
+- [ ] T007 [US1] 实现零第三方依赖的多平台设计令牌导出脚本 `huangjue-ui-atelier/scripts/export_tokens.py`，对齐 `contracts/cli-contracts.md` 签名（含 `--list` 与 `--json` 结构化输出）并与 `data-model.md` 中 `AestheticPreset.id`、`AestheticPreset.palette_light`、`AestheticPreset.palette_dark`、`AestheticPreset.typography`、`AestheticPreset.geometry`、`AestheticPreset.atmosphere` 保持单一语义映射（支持 `css`、`tailwind`、`json`、`client` 输出）
 
 **Checkpoint**: User Story 1 独立可用——可查询四大预设并为 Web、桌面与移动客户端一键导出设计令牌及生成 `DESIGN.md`
 
@@ -91,20 +91,21 @@ description: "Task list for Huangjue UI Atelier full-scenario design skill imple
 ### Implementation for User Story 3
 
 - [ ] T012 [US3] 实现零第三方依赖的静态界面代码审计脚本 `huangjue-ui-atelier/scripts/audit_ui_code.py`，遵循 `contracts/cli-contracts.md` 参数与退出码契约，并严格按 `data-model.md` 中 `AuditDiagnostic.rule_id`、`AuditDiagnostic.severity`、`AuditDiagnostic.file`、`AuditDiagnostic.line`、`AuditDiagnostic.message`、`AuditReport.passed` 与 `AuditReport.summary` 输出诊断结果
+- [ ] T013 [US3] 在 `huangjue-ui-atelier/references/steering-and-audit.md` 中建立桌面 `1440px` 与移动 `375px` 双视口真实渲染视觉走查清单及无浏览器环境优雅降级核验规程（服务 US3 视觉验收闭环）
 
-**Checkpoint**: User Story 3 独立可用——任何前端或客户端界面代码均可单独调用 `audit_ui_code.py` 完成确定性质量扫描
+**Checkpoint**: User Story 3 独立可用——既能通过 `audit_ui_code.py` 完成确定性静态质量扫描，也具备完整的双视口与无预览降级验收规程
 
 ---
 
 ## Phase 6: User Story 4 - 总监级语义调音与参考画面借鉴/还原 (Priority: P3)
 
-**Goal**: 提供五大语义化总监调音动作（Quieter / Bolder / Polish / Compact / Touch-fit）、参考图“借风格 vs 1:1 还原”拆解策略以及双视口视觉闭环走查清单
+**Goal**: 提供五大语义化总监调音动作（Quieter / Bolder / Polish / Compact / Touch-fit）以及参考图“借风格 vs 1:1 还原”拆解策略
 
-**Independent Test**: 核查 `huangjue-ui-atelier/references/steering-and-audit.md` 与 `huangjue-ui-atelier/SKILL.md` 对应模式链接，确认五种调音动作的参数映射、业务不变量保护、参考图分流准则及无浏览器环境下的优雅降级核验单均完整可执行
+**Independent Test**: 核查 `huangjue-ui-atelier/references/steering-and-audit.md` 与 `huangjue-ui-atelier/SKILL.md` 对应模式链接，确认五种调音动作的参数映射、业务不变量保护及参考图分流解构步骤均完整可执行
 
 ### Implementation for User Story 4
 
-- [ ] T013 [US4] 编写总监调音、参考图策略与双视口视觉走查手册 `huangjue-ui-atelier/references/steering-and-audit.md`，完整实现 `data-model.md` 中 `SteeringDirective.action`、`SteeringDirective.adjustments` 与 `SteeringDirective.invariants` 的五种调音映射，并集成参考图解构步骤及桌面 `1440px` / 移动 `375px` 视觉走查与降级核验单
+- [ ] T014 [US4] 在 `huangjue-ui-atelier/references/steering-and-audit.md` 中补充五大总监调音动作与参考图解构章节，完整实现 `data-model.md` 中 `SteeringDirective.action`、`SteeringDirective.adjustments` 与 `SteeringDirective.invariants` 的参数映射及“借风格重组 vs 1:1 还原”执行准则
 
 **Checkpoint**: 全部 4 个用户故事及五大工作模式均已完整实现并可独立验证
 
@@ -114,9 +115,9 @@ description: "Task list for Huangjue UI Atelier full-scenario design skill imple
 
 **Purpose**: 补齐面向公开发布的使用说明文档，执行跨文档去重、隐私扫描与端到端严格验收
 
-- [ ] T014 [P] 编写面向人类使用者的公开发布级说明文档 `huangjue-ui-atelier/README.md`（涵盖核心价值、Agent 与 `npx skills add` 双安装入口、无需额外密钥配置说明、五大模式与脚本用法、Windows/macOS/Linux 兼容范围及适用边界与数据隐私章节）
-- [ ] T015 对齐审查 `huangjue-ui-atelier/SKILL.md` 与 `huangjue-ui-atelier/references/*.md` 的双向链接、章节行数与目录锚点，确保无跨文件重复段落、无宿主品牌硬编码耦合且 `SKILL.md` 总行数 ≤ 150 行
-- [ ] T016 按 `specs/001-huangjue-ui-atelier/quickstart.md` 依次执行 `python -m unittest discover -s tests -v`、CLI 冒烟验证与 `validate_skill.py .\huangjue-ui-atelier --public --strict --weak-model --universal` 严格静态门禁校验，确保零错误零警告
+- [ ] T015 [P] 编写面向人类使用者的公开发布级说明文档 `huangjue-ui-atelier/README.md`（涵盖核心价值、Agent 与 `npx skills add` 双安装入口、无需额外密钥配置说明、五大模式与脚本用法、Windows/macOS/Linux 兼容范围及适用边界与数据隐私章节）
+- [ ] T016 对齐审查 `huangjue-ui-atelier/SKILL.md` 与 `huangjue-ui-atelier/references/*.md` 的双向链接、章节行数与目录锚点，确保无跨文件重复段落、无宿主品牌硬编码耦合且 `SKILL.md` 总行数 ≤ 150 行
+- [ ] T017 按 `specs/001-huangjue-ui-atelier/quickstart.md` 依次执行 `python -m unittest discover -s tests -v`、CLI 冒烟验证与 `validate_skill.py .\huangjue-ui-atelier --public --strict --weak-model --universal` 严格静态门禁校验，确保零错误零警告
 
 ---
 
@@ -128,7 +129,7 @@ description: "Task list for Huangjue UI Atelier full-scenario design skill imple
 - **Foundational (Phase 2)**: 依赖 Phase 1 完成，阻塞所有用户故事阶段（`T003`～`T004`）
 - **User Stories (Phase 3～Phase 6)**: 均仅依赖 Phase 2 完成：
   - **US1 (P1)**、**US2 (P1)**、**US3 (P2)**、**US4 (P3)** 操作各自的独立参考文件与脚本文件，具备天然并行条件；单人顺序执行时按 `US1 → US2 → US3 → US4` 推进
-- **Polish (Phase 7)**: 依赖全部用户故事（Phase 3～Phase 6）完成（`T014`～`T016`）
+- **Polish (Phase 7)**: 依赖全部用户故事（Phase 3～Phase 6）完成（`T015`～`T017`）
 
 ### User Story Dependencies
 
@@ -144,7 +145,7 @@ description: "Task list for Huangjue UI Atelier full-scenario design skill imple
 
 ### Parallel Opportunities
 
-- Phase 2 中 `T004` 可与 `T003` 并行起草（最终在 `T015` 复核链接）
+- Phase 2 中 `T004` 可与 `T003` 并行起草（最终在 `T016` 复核链接）
 - Phase 3 中 `T005`（单测）与 `T006`（`presets.md`）可并行
 - Phase 4 中 `T008`（`desktop-and-mobile.md`）与 `T009`（`stack-adapters.md`）完全并行
 - Phase 5 中 `T010`（正反例样本夹具）与 `T011`（审计单测）可并行

@@ -61,6 +61,8 @@ specs/001-huangjue-ui-atelier/
 ### Source Code (repository root)
 
 ```text
+.gitignore                           # 仓库级忽略规则（Python 缓存、临时测试产物）
+
 huangjue-ui-atelier/                 # 可直接分发/安装的独立通用 Skill 包根目录
 ├── SKILL.md                         # 主入口（≤150 行，5 大模式路由、顺序与停止条件）
 ├── README.md                        # 面向使用者的价值说明、安装、配置、兼容性与隐私边界
@@ -75,6 +77,7 @@ huangjue-ui-atelier/                 # 可直接分发/安装的独立通用 Ski
     └── audit_ui_code.py             # 去 AI 味、魔法间距、视口与无障碍静态代码审计工具
 
 tests/                               # 仓库级自动化回归测试与正反例样本夹具
+├── __init__.py                      # 测试包初始化入口
 ├── fixtures/
 │   ├── bad_ai_slop_sample.tsx       # 含 Emoji 图标、霓虹渐变、死黑背景、魔法间距等违规反例
 │   └── clean_atelier_sample.tsx     # 符合设计令牌、无障碍与双端规约的合规正例

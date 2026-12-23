@@ -16,8 +16,15 @@
 在仓库根目录运行通用 Agent Skill 质量校验器（启用公开 README、严格模式、弱模型可读性与跨宿主通用性四重门槛）：
 
 ```powershell
+# Windows (PowerShell)
 python "$env:USERPROFILE\.gemini\skills\oil-skill-creator\scripts\validate_skill.py" `
   .\huangjue-ui-atelier --public --strict --weak-model --universal
+```
+
+```bash
+# macOS / Linux (POSIX Shell)
+python3 "$HOME/.gemini/skills/oil-skill-creator/scripts/validate_skill.py" \
+  ./huangjue-ui-atelier --public --strict --weak-model --universal
 ```
 
 **预期结果**：输出 `PASS：0 个错误，0 个警告`，且 `SKILL.md` 总行数 ≤ 150 行。
