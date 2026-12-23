@@ -1,6 +1,7 @@
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -57,6 +58,32 @@ class AuditUiCodeCliTests(unittest.TestCase):
     def test_missing_target_returns_exit_code_two(self) -> None:
         res = self.run_cli(str(FIXTURES_DIR / "does_not_exist.tsx"))
         self.assertEqual(res.returncode, 2)
+
+    def test_flat_monotonous_component_triggers_craft_warning(self) -> None:
+        flat_lines = [
+            "import React from 'react';",
+            "export function FlatBoringPanel() {",
+            "  return (",
+            "    <div className='min-h-dvh p-6'>",
+        ]
+        for idx in range(36):
+            flat_lines.append(f"      <div className='p-4'>区块条目 {idx}</div>")
+        flat_lines.extend(
+            [
+                "      <button type='button'>保存设置</button>",
+                "    </div>",
+                "  );",
+                "}",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            sample = Path(tmpdir) / "FlatBoringPanel.tsx"
+            sample.write_text("\n".join(flat_lines), encoding="utf-8")
+            res = self.run_cli(str(sample), "--strict", "--json")
+            self.assertEqual(res.returncode, 1)
+            report = json.loads(res.stdout)
+            rules = {item["rule_id"] for item in report["diagnostics"]}
+            self.assertIn("craft.flat-monotony", rules)
 
 
 if __name__ == "__main__":

@@ -33,7 +33,7 @@ export function CleanAtelierWorkbench({ orders }: { orders: OrderItem[] }) {
             </p>
             <button
               type="button"
-              className="mt-4 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-medium text-[var(--accent-foreground)]"
+              className="mt-4 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-medium text-[var(--accent-foreground)] transition-transform active:scale-[0.98]"
             >
               导入流水文件
             </button>

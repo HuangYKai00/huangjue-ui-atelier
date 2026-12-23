@@ -4,7 +4,7 @@ description: 全场景通用、桌面端与移动端优先的高定软件 UI/UX 
 license: MIT
 compatibility: 遵循通用 Agent Skill 规范，宿主中立；内置令牌导出与静态审计脚本仅使用 Python 3.10+ 标准库，支持 Windows、macOS 与 Linux，无需外部 API 密钥；浏览器实时渲染走查在无预览工具时自动优雅降级。
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Huangjue UI Atelier
@@ -20,10 +20,10 @@ metadata:
 | 模式 | 适用场景 | 按需加载资源 | 默认交付与停止点 |
 | --- | --- | --- | --- |
 | **1. 立规 (`init`)** | 定基调、建设计系统、导主题变量 | [设计契约](references/design-contract.md)、[预设字典](references/presets.md)、`scripts/export_tokens.py` | 落盘 `DESIGN.md` 与设计令牌 |
-| **2. 新建 (`build`)** | 从零实现桌面、移动/小程序或网页界面 | [设计契约](references/design-contract.md)、[双端物理规约](references/desktop-and-mobile.md)、按栈读 [技术栈适配](references/stack-adapters.md) | 自审后分块交付 UI 代码与验收结论 |
-| **3. 调音 (`steer`)** | 既有界面降噪、增张力、紧凑化或触控改造 | [总监调音与走查](references/steering-and-audit.md) | 无损业务逻辑下完成定向视觉调优 |
-| **4. 重构 (`reconstruct`)** | 按参考截图借鉴风格或 1:1 还原 | [总监调音与走查](references/steering-and-audit.md)、[双端物理规约](references/desktop-and-mobile.md) | 区分借风格与还原后交付代码 |
-| **5. 体检 (`audit`)** | 排查 AI 味、魔法间距或跨端无障碍隐患 | `scripts/audit_ui_code.py`、[总监调音与走查](references/steering-and-audit.md) | 输出分级报告（未授权修改时不改码） |
+| **2. 新建 (`build`)** | 实现桌面、移动/小程序或网页界面 | [预设字典](references/presets.md)、[高阶质感](references/craft-recipes.md)、[设计契约](references/design-contract.md)、[双端规约](references/desktop-and-mobile.md)、按栈读 [技术栈](references/stack-adapters.md) | 注入光学原语与点睛组件后交付代码 |
+| **3. 调音 (`steer`)** | 界面拉高质感、降噪、增张力或紧凑化 | [总监调音与走查](references/steering-and-audit.md)、[高阶质感](references/craft-recipes.md) | 无损业务逻辑下完成视觉跃迁 |
+| **4. 重构 (`reconstruct`)** | 按参考截图借鉴风格或 1:1 还原 | [总监调音与走查](references/steering-and-audit.md)、[双端规约](references/desktop-and-mobile.md) | 区分借风格与还原后交付代码 |
+| **5. 体检 (`audit`)** | 排查 AI 味、扁平寡淡或无障碍隐患 | `scripts/audit_ui_code.py`、[总监调音与走查](references/steering-and-audit.md) | 输出分级报告（未授权修改时不改码） |
 
 ## 第二步：信息收集与静默准备纪律
 
@@ -42,11 +42,11 @@ metadata:
    ```
 3. 按 [设计契约与中英混排标尺](references/design-contract.md) 在目标项目根目录写入或无损增量更新 `DESIGN.md`，确保零未替换占位符。
 
-### 模式 2：新建构建 (`build`) —— 强制两阶段（Two-Pass）
+### 模式 2：新建构建 (`build`) —— 强制光学原语与两阶段（Two-Pass）
 
-1. **Pass 1（构思与反模板自审）**：动代码前先在思考或简短方案中明确四要素——目标载体物理边界、4～6 个核心语义色令牌、中英文字阶角色、**全屏唯一视觉记忆点**；随即自问*“这套结构是否换任何行业都能照搬（如居中大标题加三等分圆角卡片）？”*，若是则立即推翻重排。
-2. **Pass 2（分块实现与七态闭环）**：已有 `DESIGN.md` 时严格读取其令牌；按“导航与空间骨架 → 核心操作主视图 → 次级模块”渐进构建。必须落实中英混排标尺、`tabular-nums` 数字对齐，以及 `Default / Hover / Active / Focus / Skeleton / Empty / Error` 七态闭环。
-3. 构建完成后自动衔接**第四步验收门禁**，修完阻塞项再交付。
+1. **前置令牌与光学原语（严禁无预设裸写平淡白盒）**：若项目尚无 `DESIGN.md` 或令牌，必须先从 [预设字典](references/presets.md) 选型并导出/注入语义令牌，同时直接拷贝或适配 `assets/atelier-craft.css` 的光学原语（桌面软件/工作台默认优先采用**深邃曜石暗色 + 明暗切换开关 + 外框内岛 `.atelier-window-shell` 层次**）。
+2. **Pass 1（构思与反平庸自审）**：动代码前先明确端侧物理边界、`3:1` 字阶尺度反差与非对称主次分栏；若方案只有“纯平实线框 + 均质 `14px` 列表”或通用三栏卡片，立即推翻，并从 [高阶质感](references/craft-recipes.md) 选定至少 **2 项点睛定制组件**（如内联 SVG 渐变面积趋势图、多段精密遥测条、`⌘K` 立体键帽指令坞、指针追踪微聚光面板）。
+3. **Pass 2（分块实现与灵动交互）**：落实顶光镜面内高光、双层凹槽托盘（`.atelier-well`）、中英混排与 `tabular-nums` 对齐、七态闭环及指数快出物理过渡曲线（`cubic-bezier(0.16, 1, 0.3, 1)`），确保核心页签、筛选与主题切换真实可点，随后衔接第四步验收门禁。
 
 ### 模式 3 & 4：总监调音 (`steer`) 与参考重构 (`reconstruct`)
 

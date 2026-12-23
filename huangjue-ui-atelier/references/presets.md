@@ -28,22 +28,22 @@
 
 ## 2. 预设一：`precision-tool`（克制精密工具感）
 
-**设计哲学**：灵感源自精密光学仪器与现代效率软件。用极干净的锌灰（Zinc）中性层、锐利的 `1px` 微边框和克制的钴蓝焦点色建立秩序感，几乎不依赖浮夸装饰即可呈现商业级质感。
+**设计哲学**：对标 Raycast / Linear / Arc 等现代标杆桌面客户端。摒弃苍白平淡的纯白底线框感，采用“微冷调外框画布 + 内嵌高光工作岛（Framed Island）”的空间层次，搭配经光学降噪校准的电光鸢尾蓝（Electric Iris，`#5E6AD2` / `#6E7BF2`）焦点色、顶部 `1px` 镜面内高光与阻尼微动效；桌面工作台场景默认推荐启用**深邃曜石暗色（Dark-First）**并支持一键切换明暗主题。
 
 ### 明暗语义色板
 | 语义令牌 | Light 色值 | Dark 色值 | 角色与使用边界 |
 | --- | :---: | :---: | --- |
-| `bg_canvas` | `#FAFAFA` | `#09090B` | 应用底层画布与侧栏底色 |
-| `bg_surface` | `#FFFFFF` | `#111113` | 主工作区面板与列表容器 |
-| `bg_elevated` | `#F4F4F5` | `#18181B` | 浮层菜单、命令面板、悬停高亮底 |
-| `text_primary` | `#18181B` | `#FAFAFA` | 核心正文、标题与主数据 |
-| `text_secondary` | `#52525B` | `#A1A1AA` | 次级描述、表单标签与属性名 |
-| `text_muted` | `#71717A` | `#71717A` | 占位提示、快捷键角标、时间戳 |
-| `border_subtle` | `#E4E4E7` | `#27272A` | 常规分割线、面板外框（`1px`） |
-| `border_strong` | `#D4D4D8` | `#3F3F46` | 输入框激活前描边、高对比分组框 |
-| `accent_primary` | `#2563EB` | `#3B82F6` | 唯一主操作按钮、选中指示条、焦点环 |
-| `accent_foreground` | `#FFFFFF` | `#FFFFFF` | 主点缀色底上的文字与线框图标色 |
-| `success / warning / danger` | `#15803D` / `#B45309` / `#B91C1C` | `#22C55E` / `#F59E0B` / `#EF4444` | 状态徽标与校验语义（大面积提示须降透明度做浅底） |
+| `bg_canvas` | `#F2F4F8` | `#08090C` | 外框窗口底（配合顶光柔晕衬托内嵌圆角主工作岛） |
+| `bg_surface` | `#FFFFFF` | `#101217` | 内嵌主工作岛面板、核心卡片表面 |
+| `bg_elevated` | `#EAECEF` | `#171A21` | 悬浮命令面板（`⌘K`）、分段胶囊底槽、快捷键键帽底 |
+| `text_primary` | `#12141A` | `#F4F5F8` | 核心正文、大号焦点指标数字与主标题 |
+| `text_secondary` | `#4F5565` | `#9499A6` | 次级描述、侧边栏常规导航项、属性标签 |
+| `text_muted` | `#7E8596` | `#636978` | 占位提示、快捷键提示字符、时间戳 |
+| `border_subtle` | `#E3E6EE` | `#20242E` | 常规分割细线（暗色模式优先配合顶边镜面内高光使用） |
+| `border_strong` | `#CDD2DF` | `#323846` | 立体键帽底座、输入框悬停描边、高亮分组边界 |
+| `accent_primary` | `#5E6AD2` | `#6E7BF2` | 校准电光鸢尾色（主行动斜面按钮、激活滑块指示器、SVG 折线主色） |
+| `accent_foreground` | `#FFFFFF` | `#FFFFFF` | 主点缀色底上的文字与图标色 |
+| `success / warning / danger` | `#15803D` / `#B45309` / `#BE123C` | `#34D399` / `#FBBF24` / `#FB7185` | 呼吸状态圆点、微染色胶囊（`12%` 透明底）与遥测分段条 |
 
 ### 排版、几何与标志性特征
 - **字体栈**：无衬线 `'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', sans-serif`；等宽 `'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace`；**禁用衬线体**。

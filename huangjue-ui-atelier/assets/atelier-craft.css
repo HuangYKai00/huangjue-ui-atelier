@@ -1,0 +1,260 @@
+/* ==========================================================================
+   Huangjue UI Atelier — Optical Surface, Depth & Tactile Motion Primitives
+   Copy or adapt into target Web / Electron / Tauri projects alongside tokens.
+   ========================================================================== */
+
+:root {
+  /* Physics & Snappy Spring Curves (never use sluggish linear/default ease) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+  --duration-fast: 140ms;
+  --duration-normal: 220ms;
+
+  /* Light Mode Optical Defaults (overridden or paired with export_tokens.py) */
+  --ambient-top: rgba(94, 106, 210, 0.06);
+  --ambient-corner: rgba(14, 165, 233, 0.04);
+  --specular-top: rgba(255, 255, 255, 0.85);
+  --rim-gradient: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(15, 23, 42, 0.06) 100%
+  );
+  --spotlight-fill: rgba(94, 106, 210, 0.055);
+  --well-bg: rgba(15, 23, 42, 0.03);
+  --well-border: rgba(15, 23, 42, 0.055);
+  --shadow-island:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -6px rgba(15, 23, 42, 0.07),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+  --shadow-elevated:
+    0 1px 3px rgba(15, 23, 42, 0.06),
+    0 16px 36px -8px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
+  --glass-bg: rgba(255, 255, 255, 0.76);
+}
+
+.dark,
+[data-theme="dark"] {
+  /* Dark Mode "Obsidian Glass & Top Studio Light" Optical Defaults */
+  --ambient-top: rgba(110, 123, 242, 0.11);
+  --ambient-corner: rgba(56, 189, 248, 0.06);
+  --specular-top: rgba(255, 255, 255, 0.09);
+  --rim-gradient: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.03) 55%,
+    rgba(255, 255, 255, 0.07) 100%
+  );
+  --spotlight-fill: rgba(255, 255, 255, 0.055);
+  --well-bg: rgba(0, 0, 0, 0.32);
+  --well-border: rgba(255, 255, 255, 0.05);
+  --shadow-island:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.055),
+    0 18px 40px -12px rgba(0, 0, 0, 0.65);
+  --shadow-elevated:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.11),
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 20px 48px -12px rgba(0, 0, 0, 0.75),
+    0 4px 12px -2px rgba(0, 0, 0, 0.45);
+  --glass-bg: rgba(18, 19, 24, 0.74);
+}
+
+/* 1. Arc / Linear Framed Desktop Window Shell & Inset Workspace Island */
+.atelier-window-shell {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(75% 45% at 50% -8%, var(--ambient-top), transparent 70%),
+    radial-gradient(45% 40% at 92% 100%, var(--ambient-corner), transparent 70%);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  padding: 6px;
+  gap: 6px;
+}
+
+.atelier-canvas-island {
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: var(--shadow-island);
+  overflow: hidden;
+}
+
+/* 2. Double-Bezel Recessed Tray + Top-Lit Specular Card */
+.atelier-well {
+  background: var(--well-bg);
+  border: 1px solid var(--well-border);
+  border-radius: calc(var(--radius-lg, 12px) + 4px);
+  padding: 4px;
+}
+
+.atelier-card {
+  position: relative;
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-md, 10px);
+  box-shadow: var(--shadow-island);
+  transition:
+    transform var(--duration-normal) var(--ease-out-expo),
+    box-shadow var(--duration-normal) var(--ease-out-expo),
+    background-color var(--duration-fast) ease;
+}
+
+/* Fading 1px Optical Gradient Border Mask (Raycast / Linear Signature Rim) */
+.atelier-rim {
+  position: relative;
+}
+
+.atelier-rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--rim-gradient);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* 3. Pointer-Tracking Spotlight Surface (set --mx and --my via onmousemove) */
+.atelier-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.atelier-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 0%),
+    var(--spotlight-fill),
+    transparent 75%
+  );
+  opacity: 0;
+  transition: opacity 240ms ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atelier-spotlight:hover::after {
+    opacity: 1;
+  }
+  .atelier-card-interactive:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* 4. Tactile Beveled Primary Action & Physical Keycap (<kbd>) */
+.atelier-btn-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: var(--accent-primary);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  color: var(--accent-foreground);
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: var(--radius-sm, 7px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 4px 10px -2px color-mix(in srgb, var(--accent-primary) 42%, transparent);
+  transition:
+    transform var(--duration-fast) var(--ease-out-expo),
+    filter var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atelier-btn-primary:hover {
+    filter: brightness(1.06);
+  }
+}
+
+.atelier-btn-primary:active {
+  transform: scale(0.98);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+.atelier-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  box-shadow:
+    0 1.5px 0 0 var(--border-strong),
+    inset 0 1px 0 0 var(--specular-top);
+}
+
+/* 5. Translucent Floating Command Bar / Mobile Bottom Dock */
+.atelier-glass-bar {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--shadow-elevated);
+}
+
+/* 6. Staggered Entrance & Live Telemetry Pulse */
+@keyframes atelier-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes atelier-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+}
+
+.atelier-animate-in {
+  animation: atelier-enter 320ms var(--ease-out-expo) both;
+}
+
+.atelier-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--success);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--success) 65%, transparent);
+  animation: atelier-pulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atelier-animate-in,
+  .atelier-status-dot {
+    animation: none !important;
+  }
+  .atelier-card,
+  .atelier-btn-primary {
+    transition: none !important;
+  }
+}

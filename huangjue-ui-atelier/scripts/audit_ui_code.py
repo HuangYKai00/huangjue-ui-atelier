@@ -107,6 +107,15 @@ ICON_ONLY_BUTTON_RE = re.compile(
     r"<button\b([^>]*)>\s*<(?:svg|Icon|[A-Z][A-Za-z0-9]*Icon)\b[^>]*?(?:/>|>.*?</(?:svg|Icon|[A-Z][A-Za-z0-9]*Icon)>)\s*</button>",
     re.DOTALL,
 )
+CRAFT_DEPTH_OR_MOTION_RE = re.compile(
+    r"(?:transition|animation|@keyframes|cubic-bezier|ease-out|active:scale|hover:|"
+    r"backdrop-filter|backdrop-blur|radial-gradient|inset\s+0\s+1px|--shadow-|atelier-)",
+    re.IGNORECASE,
+)
+INTERACTIVE_SURFACE_RE = re.compile(
+    r"(?:<button\b|\bonClick\b|\bonPress\b|Pressable\b|ElevatedButton\b|TextButton\b)",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -278,6 +287,25 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                         message="检测到纯图标 <button> 缺失 aria-label 或 title；请补充可访问性标签以便屏幕阅读器与键盘用户识别。",
                     )
                 )
+
+    non_empty_lines = sum(1 for ln in lines if ln.strip())
+    if (
+        non_empty_lines >= 40
+        and INTERACTIVE_SURFACE_RE.search(cleaned)
+        and not CRAFT_DEPTH_OR_MOTION_RE.search(cleaned)
+    ):
+        findings.append(
+            AuditDiagnostic(
+                rule_id="craft.flat-monotony",
+                severity="warning",
+                file=display_path,
+                line=1,
+                message=(
+                    "检测到完整交互组件缺少微交互过渡或光学层次（无 transition / active 触感反馈与顶光层次令牌），"
+                    "容易呈现扁平寡淡的模板感；请结合 assets/atelier-craft.css 注入顶边内高光、双层凹槽或阻尼曲线。"
+                ),
+            )
+        )
 
     findings.sort(key=lambda item: (item.file, item.line, item.rule_id))
     return findings
