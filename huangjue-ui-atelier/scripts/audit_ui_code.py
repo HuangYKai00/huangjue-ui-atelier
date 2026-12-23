@@ -1,0 +1,387 @@
+#!/usr/bin/env python3
+"""Huangjue UI Atelier 静态界面代码审计工具。
+
+仅依赖 Python 3.10+ 标准库，自动扫描前端、桌面与移动端 UI 代码中的典型“AI 味”特征、
+非标尺魔法间距、纯黑背景硬编码、移动端视口高度隐患与基础无障碍属性缺失。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+SUPPORTED_EXTENSIONS = {
+    ".html",
+    ".css",
+    ".scss",
+    ".jsx",
+    ".tsx",
+    ".vue",
+    ".svelte",
+    ".dart",
+    ".wxml",
+    ".wxss",
+}
+DEFAULT_EXCLUDES = {
+    ".git",
+    "node_modules",
+    "dist",
+    "build",
+    ".next",
+    ".venv",
+    "venv",
+    "__pycache__",
+}
+
+EMOJI_RE = re.compile(
+    "["
+    "\U0001F300-\U0001FAFF"
+    "\u2600-\u26FF"
+    "\u2700-\u27BF"
+    "]"
+)
+
+NEON_GRADIENT_PATTERNS = (
+    re.compile(
+        r"bg-gradient-to-(?:[a-z]{1,2})\b[^\n\"'`]*\b(?:from|via|to)-(?:indigo|purple|violet|fuchsia)-\d{2,3}\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bfrom-(?:indigo|purple|violet|fuchsia)-\d{2,3}\b[^\n\"'`]*\b(?:via|to)-(?:indigo|purple|violet|fuchsia|pink)-\d{2,3}\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"linear-gradient\([^)]*(?:#6366f1|#8b5cf6|#a855f7|#ec4899|indigo|purple|violet|fuchsia)[^)]*\)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bshadow-(?:indigo|purple|violet|fuchsia)-\d{2,3}(?:/\d+)?\b",
+        re.IGNORECASE,
+    ),
+)
+
+FAKE_COPY_RE = re.compile(
+    r"(?:"
+    r"\bLorem\s+ipsum\b|"
+    r"\bAcme\s+Corp\b|"
+    r"\bUnlock\s+your\s+potential\b|"
+    r"\b99\.9[89]%\s*(?:Uptime|SLA)\b|"
+    r"\bScroll\s+to\s+explore\b|"
+    r"全方位赋能|"
+    r"颠覆式一站式"
+    r")",
+    re.IGNORECASE,
+)
+
+TAILWIND_ARBITRARY_SPACING_RE = re.compile(
+    r"\b(?:-?(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap|space-x|space-y))-\[(\d+)px\]"
+)
+CSS_SPACING_PROP_RE = re.compile(
+    r"\b(?:padding(?:-(?:top|right|bottom|left))?|margin(?:-(?:top|right|bottom|left))?|gap)\s*:\s*([^;}\n]+)"
+)
+PX_TOKEN_RE = re.compile(r"(?<![-\w])(\d+)px\b")
+ALLOWED_SUB_STEPS = {0, 1, 2, 6, 10, 14, 18}
+
+PURE_BLACK_BG_PATTERNS = (
+    re.compile(r"\bbg-black\b(?!/\d)"),
+    re.compile(r"\bbg-\[#000(?:000)?\]", re.IGNORECASE),
+    re.compile(
+        r"\b(?:background|background-color|backgroundColor)\s*[:=]\s*['\"]?#000(?:000)?\b",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\bbackgroundColor\s*:\s*Colors\.black\b"),
+)
+
+UNSAFE_VIEWPORT_PATTERNS = (
+    re.compile(r"\b(?:min-)?h-screen\b"),
+    re.compile(r"\b(?:min-)?height\s*:\s*100vh\b", re.IGNORECASE),
+)
+
+BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/|<!--.*?-->", re.DOTALL)
+IMG_TAG_RE = re.compile(r"<img\b([^>]*?)/?>", re.IGNORECASE | re.DOTALL)
+ICON_ONLY_BUTTON_RE = re.compile(
+    r"<button\b([^>]*)>\s*<(?:svg|Icon|[A-Z][A-Za-z0-9]*Icon)\b[^>]*?(?:/>|>.*?</(?:svg|Icon|[A-Z][A-Za-z0-9]*Icon)>)\s*</button>",
+    re.DOTALL,
+)
+
+
+@dataclass(frozen=True)
+class AuditDiagnostic:
+    rule_id: str
+    severity: str
+    file: str
+    line: int
+    message: str
+
+
+def _mask_preserving_newlines(match: re.Match[str]) -> str:
+    return "".join("\n" if ch == "\n" else " " for ch in match.group(0))
+
+
+def _strip_comments(raw: str) -> str:
+    masked = BLOCK_COMMENT_RE.sub(_mask_preserving_newlines, raw)
+    cleaned_lines: list[str] = []
+    for line in masked.splitlines():
+        stripped = line.lstrip()
+        if stripped.startswith("//"):
+            cleaned_lines.append("")
+        else:
+            cleaned_lines.append(line)
+    return "\n".join(cleaned_lines)
+
+
+def _line_of_offset(text: str, offset: int) -> int:
+    return text.count("\n", 0, offset) + 1
+
+
+def _is_off_grid_px(px_val: int) -> bool:
+    if px_val in ALLOWED_SUB_STEPS:
+        return False
+    return px_val % 4 != 0
+
+
+def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
+    try:
+        raw = file_path.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError):
+        return []
+
+    cleaned = _strip_comments(raw)
+    lines = cleaned.splitlines()
+    findings: list[AuditDiagnostic] = []
+
+    for idx, line in enumerate(lines, start=1):
+        if not line.strip():
+            continue
+
+        emoji_match = EMOJI_RE.search(line)
+        if emoji_match:
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="anti-slop.emoji-icon",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        f"检测到 UI 代码中包含 Emoji 字符 '{emoji_match.group(0)}'；"
+                        "禁止用 Emoji 充当功能或标题装饰图标，请改用统一描边的矢量图标库。"
+                    ),
+                )
+            )
+
+        for pattern in NEON_GRADIENT_PATTERNS:
+            if pattern.search(line):
+                findings.append(
+                    AuditDiagnostic(
+                        rule_id="anti-slop.neon-gradient",
+                        severity="error",
+                        file=display_path,
+                        line=idx,
+                        message="检测到高饱和蓝紫/粉紫霓虹渐变或彩色外发光套路；请改用语义中性底色、1px 微边框与单一克制点缀色。",
+                    )
+                )
+                break
+
+        fake_match = FAKE_COPY_RE.search(line)
+        if fake_match:
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="anti-slop.fake-copy",
+                    severity="warning",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        f"检测到疑似模板套话或编造指标 '{fake_match.group(0)}'；"
+                        "请替换为真实业务语料或明确的语义占位标签。"
+                    ),
+                )
+            )
+
+        magic_values: list[int] = []
+        for match in TAILWIND_ARBITRARY_SPACING_RE.finditer(line):
+            val = int(match.group(1))
+            if _is_off_grid_px(val):
+                magic_values.append(val)
+        for prop_match in CSS_SPACING_PROP_RE.finditer(line):
+            for px_match in PX_TOKEN_RE.finditer(prop_match.group(1)):
+                val = int(px_match.group(1))
+                if _is_off_grid_px(val):
+                    magic_values.append(val)
+        if magic_values:
+            joined = ", ".join(f"{v}px" for v in sorted(set(magic_values)))
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="token.magic-spacing",
+                    severity="warning",
+                    file=display_path,
+                    line=idx,
+                    message=f"检测到脱离 4px/8px 空间标尺的魔法间距（{joined}）；请收敛至标准空间步进令牌。",
+                )
+            )
+
+        for pattern in PURE_BLACK_BG_PATTERNS:
+            if pattern.search(line):
+                findings.append(
+                    AuditDiagnostic(
+                        rule_id="token.raw-pure-black",
+                        severity="error",
+                        file=display_path,
+                        line=idx,
+                        message="检测到硬编码纯黑背景（#000000 / bg-black）；暗色模式请改用具备层次感的深中性色令牌（如 #09090B 或 var(--bg-canvas)）。",
+                    )
+                )
+                break
+
+        for pattern in UNSAFE_VIEWPORT_PATTERNS:
+            if pattern.search(line) and "dvh" not in line.lower():
+                next_line = lines[idx] if idx < len(lines) else ""
+                if "dvh" not in next_line.lower():
+                    findings.append(
+                        AuditDiagnostic(
+                            rule_id="platform.viewport-and-a11y",
+                            severity="warning",
+                            file=display_path,
+                            line=idx,
+                            message="检测到固定 100vh / h-screen 视口高度；在移动端会导致地址栏收放跳动与底部裁切，请改用 100dvh / min-h-dvh。",
+                        )
+                    )
+                    break
+
+    # 跨行标签可访问性检查
+    if file_path.suffix.lower() in {".html", ".jsx", ".tsx", ".vue", ".svelte"}:
+        for img_match in IMG_TAG_RE.finditer(cleaned):
+            attrs = img_match.group(1)
+            if not re.search(r"\balt\s*=", attrs, re.IGNORECASE):
+                findings.append(
+                    AuditDiagnostic(
+                        rule_id="platform.viewport-and-a11y",
+                        severity="error",
+                        file=display_path,
+                        line=_line_of_offset(cleaned, img_match.start()),
+                        message="检测到 <img> 标签缺失 alt 属性；有语义图片请补充说明文本，纯装饰图请显式声明 alt=\"\"。",
+                    )
+                )
+
+        for btn_match in ICON_ONLY_BUTTON_RE.finditer(cleaned):
+            attrs = btn_match.group(1)
+            if not re.search(r"\b(?:aria-label|aria-labelledby|title)\s*=", attrs, re.IGNORECASE):
+                findings.append(
+                    AuditDiagnostic(
+                        rule_id="platform.viewport-and-a11y",
+                        severity="error",
+                        file=display_path,
+                        line=_line_of_offset(cleaned, btn_match.start()),
+                        message="检测到纯图标 <button> 缺失 aria-label 或 title；请补充可访问性标签以便屏幕阅读器与键盘用户识别。",
+                    )
+                )
+
+    findings.sort(key=lambda item: (item.file, item.line, item.rule_id))
+    return findings
+
+
+def _collect_targets(target: Path, excludes: set[str]) -> list[tuple[Path, str]]:
+    if target.is_file():
+        return [(target, target.name)]
+
+    collected: list[tuple[Path, str]] = []
+    for path in sorted(target.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in SUPPORTED_EXTENSIONS:
+            continue
+        rel_parts = path.relative_to(target).parts
+        if any(part in excludes for part in rel_parts):
+            continue
+        collected.append((path, path.relative_to(target).as_posix()))
+    return collected
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="扫描前端、桌面与移动端 UI 代码中的 AI 味反模式、魔法间距与跨端可访问性隐患"
+    )
+    parser.add_argument("target_path", help="待扫描的 UI 文件或目录路径")
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="严格模式：存在 warning 级别诊断时同样判定为未通过（退出码 1）",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        dest="as_json",
+        help="以结构化 JSON 输出完整 AuditReport",
+    )
+    parser.add_argument(
+        "--exclude",
+        default="",
+        help="额外跳过的目录名称列表（逗号分隔）",
+    )
+    return parser
+
+
+def _configure_utf8_stdio() -> None:
+    if sys.platform == "win32":
+        for stream in (sys.stdout, sys.stderr):
+            try:
+                stream.reconfigure(encoding="utf-8")
+            except (AttributeError, ValueError, OSError):
+                pass
+
+
+def main(argv: list[str] | None = None) -> int:
+    _configure_utf8_stdio()
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    target = Path(args.target_path)
+    if not target.exists():
+        print(f"错误：目标路径不存在 '{args.target_path}'", file=sys.stderr)
+        return 2
+
+    excludes = set(DEFAULT_EXCLUDES)
+    if args.exclude.strip():
+        excludes.update(part.strip() for part in args.exclude.split(",") if part.strip())
+
+    files = _collect_targets(target, excludes)
+    all_diagnostics: list[AuditDiagnostic] = []
+    for file_path, display_path in files:
+        all_diagnostics.extend(scan_file(file_path, display_path))
+
+    errors = sum(1 for d in all_diagnostics if d.severity == "error")
+    warnings = sum(1 for d in all_diagnostics if d.severity == "warning")
+    by_rule: dict[str, int] = {}
+    for d in all_diagnostics:
+        by_rule[d.rule_id] = by_rule.get(d.rule_id, 0) + 1
+
+    passed = errors == 0 and (not args.strict or warnings == 0)
+    report = {
+        "target": target.as_posix(),
+        "passed": passed,
+        "strict": args.strict,
+        "summary": {
+            "scanned_files": len(files),
+            "errors": errors,
+            "warnings": warnings,
+            "by_rule": by_rule,
+        },
+        "diagnostics": [asdict(d) for d in all_diagnostics],
+    }
+
+    if args.as_json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        for d in all_diagnostics:
+            print(f"[{d.severity.upper()}] {d.rule_id} {d.file}:{d.line} - {d.message}")
+        status = "PASS" if passed else "FAIL"
+        print(
+            f"{status}：扫描 {len(files)} 个文件，检出 {errors} 个错误、{warnings} 个警告"
+        )
+
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,17 @@
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# Temporary test outputs & OS metadata
+.pytest_cache/
+.coverage
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db

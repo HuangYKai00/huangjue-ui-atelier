@@ -1,0 +1,544 @@
+#!/usr/bin/env python3
+"""导出 Huangjue UI Atelier 四大审美预设与多平台设计令牌。
+
+仅依赖 Python 3.10+ 标准库，支持导出 CSS Custom Properties、Tailwind 主题配置、
+结构化 JSON 令牌及跨平台客户端（Flutter / React Native）主题常量。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+PRESETS: dict[str, dict[str, Any]] = {
+    "precision-tool": {
+        "id": "precision-tool",
+        "name": "克制精密工具感",
+        "recommended_targets": ["desktop", "hybrid", "web"],
+        "summary": "面向桌面客户端、效率工具与开发者产品的克制锌灰与锐利 1px 微边框体系",
+        "atmosphere": {"density": 6, "variance": 3, "motion": 4},
+        "geometry": {
+            "spacing_unit": "4px",
+            "radius_sm": "6px",
+            "radius_md": "8px",
+            "radius_lg": "12px",
+            "border_width": "1px",
+        },
+        "typography": {
+            "font_sans": "'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', sans-serif",
+            "font_mono": "'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace",
+            "font_display": "'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', sans-serif",
+            "weights": [400, 500, 600],
+            "cjk_body_line_height": 1.6,
+            "tabular_nums": True,
+        },
+        "palette_light": {
+            "bg_canvas": "#FAFAFA",
+            "bg_surface": "#FFFFFF",
+            "bg_elevated": "#F4F4F5",
+            "text_primary": "#18181B",
+            "text_secondary": "#52525B",
+            "text_muted": "#71717A",
+            "border_subtle": "#E4E4E7",
+            "border_strong": "#D4D4D8",
+            "accent_primary": "#2563EB",
+            "accent_foreground": "#FFFFFF",
+            "success": "#15803D",
+            "warning": "#B45309",
+            "danger": "#B91C1C",
+        },
+        "palette_dark": {
+            "bg_canvas": "#09090B",
+            "bg_surface": "#111113",
+            "bg_elevated": "#18181B",
+            "text_primary": "#FAFAFA",
+            "text_secondary": "#A1A1AA",
+            "text_muted": "#71717A",
+            "border_subtle": "#27272A",
+            "border_strong": "#3F3F46",
+            "accent_primary": "#3B82F6",
+            "accent_foreground": "#FFFFFF",
+            "success": "#22C55E",
+            "warning": "#F59E0B",
+            "danger": "#EF4444",
+        },
+    },
+    "fluid-consumer": {
+        "id": "fluid-consumer",
+        "name": "现代灵动消费级应用",
+        "recommended_targets": ["mobile", "hybrid"],
+        "summary": "面向移动应用、小程序与大众消费产品的舒适触控圆角与清透青碧点缀体系",
+        "atmosphere": {"density": 4, "variance": 5, "motion": 6},
+        "geometry": {
+            "spacing_unit": "4px",
+            "radius_sm": "8px",
+            "radius_md": "12px",
+            "radius_lg": "16px",
+            "border_width": "1px",
+        },
+        "typography": {
+            "font_sans": "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', sans-serif",
+            "font_mono": "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace",
+            "font_display": "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', sans-serif",
+            "weights": [400, 500, 600],
+            "cjk_body_line_height": 1.7,
+            "tabular_nums": True,
+        },
+        "palette_light": {
+            "bg_canvas": "#F7F8FA",
+            "bg_surface": "#FFFFFF",
+            "bg_elevated": "#FFFFFF",
+            "text_primary": "#111827",
+            "text_secondary": "#4B5563",
+            "text_muted": "#9CA3AF",
+            "border_subtle": "#EEF0F4",
+            "border_strong": "#D1D5DB",
+            "accent_primary": "#0D9488",
+            "accent_foreground": "#FFFFFF",
+            "success": "#16A34A",
+            "warning": "#D97706",
+            "danger": "#DC2626",
+        },
+        "palette_dark": {
+            "bg_canvas": "#0E1116",
+            "bg_surface": "#161B22",
+            "bg_elevated": "#1F2630",
+            "text_primary": "#F3F4F6",
+            "text_secondary": "#9CA3AF",
+            "text_muted": "#6B7280",
+            "border_subtle": "#242C37",
+            "border_strong": "#374151",
+            "accent_primary": "#14B8A6",
+            "accent_foreground": "#042F2E",
+            "success": "#22C55E",
+            "warning": "#F59E0B",
+            "danger": "#F87171",
+        },
+    },
+    "dense-cockpit": {
+        "id": "dense-cockpit",
+        "name": "高密度专业工作台",
+        "recommended_targets": ["desktop", "web"],
+        "summary": "面向多面板专业桌面软件、监控终端与复杂 B 端后台的紧凑网格与等宽数据对齐体系",
+        "atmosphere": {"density": 9, "variance": 2, "motion": 2},
+        "geometry": {
+            "spacing_unit": "4px",
+            "radius_sm": "4px",
+            "radius_md": "6px",
+            "radius_lg": "8px",
+            "border_width": "1px",
+        },
+        "typography": {
+            "font_sans": "'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', sans-serif",
+            "font_mono": "'JetBrains Mono', 'Geist Mono', Consolas, monospace",
+            "font_display": "'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', sans-serif",
+            "weights": [400, 500, 600],
+            "cjk_body_line_height": 1.5,
+            "tabular_nums": True,
+        },
+        "palette_light": {
+            "bg_canvas": "#F1F3F5",
+            "bg_surface": "#F8F9FA",
+            "bg_elevated": "#FFFFFF",
+            "text_primary": "#0F172A",
+            "text_secondary": "#334155",
+            "text_muted": "#64748B",
+            "border_subtle": "#E2E8F0",
+            "border_strong": "#CBD5E1",
+            "accent_primary": "#0284C7",
+            "accent_foreground": "#FFFFFF",
+            "success": "#15803D",
+            "warning": "#B45309",
+            "danger": "#BE123C",
+        },
+        "palette_dark": {
+            "bg_canvas": "#0B0D11",
+            "bg_surface": "#12151C",
+            "bg_elevated": "#1A1E28",
+            "text_primary": "#E2E8F0",
+            "text_secondary": "#94A3B8",
+            "text_muted": "#64748B",
+            "border_subtle": "#1E2430",
+            "border_strong": "#2E3748",
+            "accent_primary": "#38BDF8",
+            "accent_foreground": "#082F49",
+            "success": "#4ADE80",
+            "warning": "#FBBF24",
+            "danger": "#FB7185",
+        },
+    },
+    "editorial-narrative": {
+        "id": "editorial-narrative",
+        "name": "杂志编辑与品牌叙事",
+        "recommended_targets": ["web", "desktop", "mobile"],
+        "summary": "面向品牌官网、产品发布落地页与深度内容阅读的暖调纸感、强字阶张力与非对称留白体系",
+        "atmosphere": {"density": 3, "variance": 8, "motion": 5},
+        "geometry": {
+            "spacing_unit": "4px",
+            "radius_sm": "4px",
+            "radius_md": "8px",
+            "radius_lg": "12px",
+            "border_width": "1px",
+        },
+        "typography": {
+            "font_sans": "'Plus Jakarta Sans', -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', sans-serif",
+            "font_mono": "'JetBrains Mono', ui-monospace, monospace",
+            "font_display": "'Instrument Serif', 'Fraunces', 'Source Han Serif SC', 'Songti SC', serif",
+            "weights": [400, 500, 700],
+            "cjk_body_line_height": 1.78,
+            "tabular_nums": True,
+        },
+        "palette_light": {
+            "bg_canvas": "#FAF8F5",
+            "bg_surface": "#F3EFEA",
+            "bg_elevated": "#FFFFFF",
+            "text_primary": "#1C1917",
+            "text_secondary": "#57534E",
+            "text_muted": "#78716C",
+            "border_subtle": "#E7E2DA",
+            "border_strong": "#D6CFC4",
+            "accent_primary": "#C2410C",
+            "accent_foreground": "#FFFFFF",
+            "success": "#15803D",
+            "warning": "#B45309",
+            "danger": "#B91C1C",
+        },
+        "palette_dark": {
+            "bg_canvas": "#121110",
+            "bg_surface": "#1C1917",
+            "bg_elevated": "#262320",
+            "text_primary": "#F5F5F4",
+            "text_secondary": "#A8A29E",
+            "text_muted": "#78716C",
+            "border_subtle": "#292524",
+            "border_strong": "#44403C",
+            "accent_primary": "#EA580C",
+            "accent_foreground": "#FFFFFF",
+            "success": "#22C55E",
+            "warning": "#F59E0B",
+            "danger": "#EF4444",
+        },
+    },
+}
+
+
+def _relative_luminance(hex_color: str) -> float:
+    raw = hex_color.lstrip("#")
+    rgb = [int(raw[i : i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    channels = [
+        c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb
+    ]
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+
+def _pick_foreground(hex_color: str) -> str:
+    return "#18181B" if _relative_luminance(hex_color) > 0.42 else "#FFFFFF"
+
+
+def _resolve_preset(preset_id: str, accent: str | None) -> dict[str, Any]:
+    base = json.loads(json.dumps(PRESETS[preset_id]))
+    if accent is not None:
+        normalized = accent.strip().upper()
+        if not HEX_COLOR_RE.fullmatch(normalized):
+            raise ValueError(f"非法十六进制色值 '{accent}'，请使用 #RRGGBB 格式（例如 #0F766E）。")
+        if normalized == "#000000":
+            raise ValueError("禁止使用死黑 #000000 作为点缀色，请改用具备层次感的深中性色或品牌色。")
+        fg = _pick_foreground(normalized)
+        base["palette_light"]["accent_primary"] = normalized
+        base["palette_light"]["accent_foreground"] = fg
+        base["palette_dark"]["accent_primary"] = normalized
+        base["palette_dark"]["accent_foreground"] = fg
+    return base
+
+
+def _kebab(key: str) -> str:
+    return key.replace("_", "-")
+
+
+def _camel(key: str) -> str:
+    parts = key.split("_")
+    return parts[0] + "".join(word.capitalize() for word in parts[1:])
+
+
+def _render_css(preset: dict[str, Any]) -> str:
+    typo = preset["typography"]
+    geom = preset["geometry"]
+    lines = [
+        f"/* Huangjue UI Atelier Tokens — Preset: {preset['id']} ({preset['name']}) */",
+        ":root {",
+    ]
+    for k, v in preset["palette_light"].items():
+        lines.append(f"  --{_kebab(k)}: {v};")
+    lines.extend(
+        [
+            f"  --font-sans: {typo['font_sans']};",
+            f"  --font-mono: {typo['font_mono']};",
+            f"  --font-display: {typo['font_display']};",
+            f"  --line-height-cjk: {typo['cjk_body_line_height']};",
+            f"  --spacing-unit: {geom['spacing_unit']};",
+            f"  --radius-sm: {geom['radius_sm']};",
+            f"  --radius-md: {geom['radius_md']};",
+            f"  --radius-lg: {geom['radius_lg']};",
+            f"  --border-width: {geom['border_width']};",
+            "}",
+            "",
+            '.dark, [data-theme="dark"] {',
+        ]
+    )
+    for k, v in preset["palette_dark"].items():
+        lines.append(f"  --{_kebab(k)}: {v};")
+    lines.extend(
+        [
+            "}",
+            "",
+            ".atelier-numeric {",
+            "  font-variant-numeric: tabular-nums;",
+            "}",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def _render_tailwind(preset: dict[str, Any]) -> str:
+    geom = preset["geometry"]
+    color_map = {
+        _kebab(k): f"var(--{_kebab(k)})" for k in preset["palette_light"]
+    }
+    config_obj = {
+        "theme": {
+            "extend": {
+                "colors": color_map,
+                "borderRadius": {
+                    "sm": geom["radius_sm"],
+                    "md": geom["radius_md"],
+                    "lg": geom["radius_lg"],
+                },
+                "fontFamily": {
+                    "sans": ["var(--font-sans)"],
+                    "mono": ["var(--font-mono)"],
+                    "display": ["var(--font-display)"],
+                },
+            }
+        }
+    }
+    body = json.dumps(config_obj, ensure_ascii=False, indent=2)
+    return (
+        f"// Huangjue UI Atelier Tailwind Theme Extension — Preset: {preset['id']}\n"
+        f"export default {body};\n"
+    )
+
+
+def _render_json(preset: dict[str, Any]) -> str:
+    payload = {
+        "preset": {
+            "id": preset["id"],
+            "name": preset["name"],
+            "recommended_targets": preset["recommended_targets"],
+            "atmosphere": preset["atmosphere"],
+        },
+        "color": {
+            "light": preset["palette_light"],
+            "dark": preset["palette_dark"],
+        },
+        "typography": preset["typography"],
+        "geometry": preset["geometry"],
+    }
+    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+
+
+def _flutter_hex(hex_color: str) -> str:
+    return "0xFF" + hex_color.lstrip("#").upper()
+
+
+def _px_number(px_value: str) -> int:
+    return int(px_value.replace("px", "").strip())
+
+
+def _render_client(preset: dict[str, Any]) -> str:
+    geom = preset["geometry"]
+    typo = preset["typography"]
+    lines = [
+        f"// Huangjue UI Atelier Cross-Platform Client Tokens — Preset: {preset['id']} ({preset['name']})",
+        "// 1) React Native / TypeScript Theme Constants",
+        "export const atelierTheme = {",
+        "  light: {",
+    ]
+    for k, v in preset["palette_light"].items():
+        lines.append(f"    {_camel(k)}: '{v}',")
+    lines.append("  },")
+    lines.append("  dark: {")
+    for k, v in preset["palette_dark"].items():
+        lines.append(f"    {_camel(k)}: '{v}',")
+    lines.extend(
+        [
+            "  },",
+            "  geometry: {",
+            f"    spacingUnit: {_px_number(geom['spacing_unit'])},",
+            f"    radiusSm: {_px_number(geom['radius_sm'])},",
+            f"    radiusMd: {_px_number(geom['radius_md'])},",
+            f"    radiusLg: {_px_number(geom['radius_lg'])},",
+            f"    borderWidth: {_px_number(geom['border_width'])},",
+            "  },",
+            "  typography: {",
+            f"    cjkBodyLineHeightMultiplier: {typo['cjk_body_line_height']},",
+            "    fontVariant: ['tabular-nums'],",
+            "  },",
+            "} as const;",
+            "",
+            "/* 2) Flutter Dart Palette Constants (copy to lib/theme/atelier_tokens.dart)",
+            "import 'dart:ui';",
+            "",
+            "class AtelierLightPalette {",
+        ]
+    )
+    for k, v in preset["palette_light"].items():
+        lines.append(f"  static const Color {_camel(k)} = Color({_flutter_hex(v)});")
+    lines.append("}")
+    lines.append("")
+    lines.append("class AtelierDarkPalette {")
+    for k, v in preset["palette_dark"].items():
+        lines.append(f"  static const Color {_camel(k)} = Color({_flutter_hex(v)});")
+    lines.extend(["}", "*/", ""])
+    return "\n".join(lines)
+
+
+RENDERERS = {
+    "css": _render_css,
+    "tailwind": _render_tailwind,
+    "json": _render_json,
+    "client": _render_client,
+}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="导出 Huangjue UI Atelier 审美预设与跨平台设计令牌"
+    )
+    parser.add_argument(
+        "--preset",
+        default="precision-tool",
+        help="预设代号：precision-tool | fluid-consumer | dense-cockpit | editorial-narrative",
+    )
+    parser.add_argument(
+        "--format",
+        dest="fmt",
+        default="css",
+        help="导出格式：css | tailwind | json | client",
+    )
+    parser.add_argument(
+        "--accent",
+        default=None,
+        help="可选品牌点缀色覆盖（格式 #RRGGBB，严禁 #000000）",
+    )
+    parser.add_argument(
+        "--output",
+        default=None,
+        help="写入目标文件路径（默认输出到标准输出）",
+    )
+    parser.add_argument(
+        "--list",
+        action="store_true",
+        dest="list_presets",
+        help="列出全部内置审美预设及推荐场景",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        dest="as_json",
+        help="以结构化 JSON 输出预设清单或导出结果元数据",
+    )
+    return parser
+
+
+def _configure_utf8_stdio() -> None:
+    if sys.platform == "win32":
+        for stream in (sys.stdout, sys.stderr):
+            try:
+                stream.reconfigure(encoding="utf-8")
+            except (AttributeError, ValueError, OSError):
+                pass
+
+
+def main(argv: list[str] | None = None) -> int:
+    _configure_utf8_stdio()
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.list_presets:
+        items = [
+            {
+                "id": p["id"],
+                "name": p["name"],
+                "recommended_targets": p["recommended_targets"],
+                "atmosphere": p["atmosphere"],
+                "summary": p["summary"],
+            }
+            for p in PRESETS.values()
+        ]
+        if args.as_json:
+            print(json.dumps({"presets": items}, ensure_ascii=False, indent=2))
+        else:
+            for item in items:
+                atm = item["atmosphere"]
+                targets = "/".join(item["recommended_targets"])
+                print(
+                    f"- {item['id']} ({item['name']}) [{targets}] "
+                    f"density={atm['density']} variance={atm['variance']} motion={atm['motion']}\n"
+                    f"  {item['summary']}"
+                )
+        return 0
+
+    if args.preset not in PRESETS:
+        valid = ", ".join(PRESETS.keys())
+        print(f"错误：未知预设 '{args.preset}'。可选预设：{valid}", file=sys.stderr)
+        return 2
+
+    if args.fmt not in RENDERERS:
+        valid_fmt = ", ".join(RENDERERS.keys())
+        print(f"错误：未知导出格式 '{args.fmt}'。可选格式：{valid_fmt}", file=sys.stderr)
+        return 2
+
+    try:
+        preset = _resolve_preset(args.preset, args.accent)
+    except ValueError as exc:
+        print(f"错误：{exc}", file=sys.stderr)
+        return 2
+
+    rendered = RENDERERS[args.fmt](preset)
+
+    if args.output:
+        out_path = Path(args.output)
+        try:
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(rendered, encoding="utf-8")
+        except OSError as exc:
+            print(f"错误：无法写入文件 '{out_path}'：{exc}", file=sys.stderr)
+            return 1
+
+    if args.as_json:
+        envelope = {
+            "preset_id": preset["id"],
+            "preset_name": preset["name"],
+            "format": args.fmt,
+            "output_path": str(Path(args.output).as_posix()) if args.output else None,
+            "atmosphere": preset["atmosphere"],
+            "content": rendered,
+        }
+        print(json.dumps(envelope, ensure_ascii=False, indent=2))
+    elif not args.output:
+        sys.stdout.write(rendered)
+    else:
+        print(f"[OK] 已导出 {preset['id']} ({args.fmt}) 令牌至 {args.output}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

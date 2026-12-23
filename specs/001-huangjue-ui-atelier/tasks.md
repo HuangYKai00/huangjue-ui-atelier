@@ -25,8 +25,8 @@ description: "Task list for Huangjue UI Atelier full-scenario design skill imple
 
 **Purpose**: 初始化仓库 `.gitignore`、技能包标准目录骨架与自动化测试目录结构
 
-- [ ] T001 配置仓库级 `.gitignore`（忽略 `__pycache__/`、`*.pyc`、临时测试输出）于 `.gitignore`
-- [ ] T002 按 `plan.md` 创建技能包与测试目录骨架（`huangjue-ui-atelier/references/`、`huangjue-ui-atelier/scripts/`、`tests/fixtures/`）并在 `tests/__init__.py` 建立测试包入口
+- [X] T001 配置仓库级 `.gitignore`（忽略 `__pycache__/`、`*.pyc`、临时测试输出）于 `.gitignore`
+- [X] T002 按 `plan.md` 创建技能包与测试目录骨架（`huangjue-ui-atelier/references/`、`huangjue-ui-atelier/scripts/`、`tests/fixtures/`）并在 `tests/__init__.py` 建立测试包入口
 
 ---
 
@@ -36,8 +36,8 @@ description: "Task list for Huangjue UI Atelier full-scenario design skill imple
 
 **⚠️ CRITICAL**: 完成本阶段后，Agent 才能通过统一主入口路由至各用户故事对应的参考手册与脚本
 
-- [ ] T003 编写主技能入口文件 `huangjue-ui-atelier/SKILL.md`，严格遵循 `data-model.md` 中 `SkillManifest.name`、`SkillManifest.description`、`SkillManifest.version` 与 `SkillManifest.body_lines` 的定义，确立五大工作模式路由、阶段停止条件及 `references/` 与 `scripts/` 的按需读取链接
-- [ ] T004 [P] 编写设计契约与中英混排基础规范 `huangjue-ui-atelier/references/design-contract.md`，完整实现 `contracts/design-md-contract.md` 六大章节契约，并覆盖 `data-model.md` 中 `DesignContract.product_context`、`DesignContract.tokens_summary`、`DesignContract.component_states` 与 `DesignContract.anti_slop_rules` 的约束定义
+- [X] T003 编写主技能入口文件 `huangjue-ui-atelier/SKILL.md`，严格遵循 `data-model.md` 中 `SkillManifest.name`、`SkillManifest.description`、`SkillManifest.version` 与 `SkillManifest.body_lines` 的定义，确立五大工作模式路由、阶段停止条件及 `references/` 与 `scripts/` 的按需读取链接
+- [X] T004 [P] 编写设计契约与中英混排基础规范 `huangjue-ui-atelier/references/design-contract.md`，完整实现 `contracts/design-md-contract.md` 六大章节契约，并覆盖 `data-model.md` 中 `DesignContract.product_context`、`DesignContract.tokens_summary`、`DesignContract.component_states` 与 `DesignContract.anti_slop_rules` 的约束定义
 
 **Checkpoint**: 技能主入口与核心设计契约基线就绪，各用户故事可按优先级推进或并行开发
 
@@ -51,12 +51,12 @@ description: "Task list for Huangjue UI Atelier full-scenario design skill imple
 
 ### Tests for User Story 1
 
-- [ ] T005 [P] [US1] 按 `contracts/cli-contracts.md` 编写令牌导出工具单元测试（覆盖 `--list`、`--json` 结构化输出、四套预设、四种导出格式、自定义 `--accent` 覆盖及非法 `#000000` 退出码 `2` 校验）于 `tests/test_export_tokens.py`
+- [X] T005 [P] [US1] 按 `contracts/cli-contracts.md` 编写令牌导出工具单元测试（覆盖 `--list`、`--json` 结构化输出、四套预设、四种导出格式、自定义 `--accent` 覆盖及非法 `#000000` 退出码 `2` 校验）于 `tests/test_export_tokens.py`
 
 ### Implementation for User Story 1
 
-- [ ] T006 [P] [US1] 编写四大审美预设参考字典 `huangjue-ui-atelier/references/presets.md`（若超过 200 行须在顶部提供 `## 目录` 锚点导航），严格依据 `data-model.md` 中 `AestheticPreset.id`、`AestheticPreset.palette_light`、`AestheticPreset.palette_dark`、`AestheticPreset.typography`、`AestheticPreset.geometry` 与 `AestheticPreset.atmosphere` 定义四套预设的明暗色板、字阶、几何与气质参数
-- [ ] T007 [US1] 实现零第三方依赖的多平台设计令牌导出脚本 `huangjue-ui-atelier/scripts/export_tokens.py`，对齐 `contracts/cli-contracts.md` 签名（含 `--list` 与 `--json` 结构化输出）并与 `data-model.md` 中 `AestheticPreset.id`、`AestheticPreset.palette_light`、`AestheticPreset.palette_dark`、`AestheticPreset.typography`、`AestheticPreset.geometry`、`AestheticPreset.atmosphere` 保持单一语义映射（支持 `css`、`tailwind`、`json`、`client` 输出）
+- [X] T006 [P] [US1] 编写四大审美预设参考字典 `huangjue-ui-atelier/references/presets.md`（若超过 200 行须在顶部提供 `## 目录` 锚点导航），严格依据 `data-model.md` 中 `AestheticPreset.id`、`AestheticPreset.palette_light`、`AestheticPreset.palette_dark`、`AestheticPreset.typography`、`AestheticPreset.geometry` 与 `AestheticPreset.atmosphere` 定义四套预设的明暗色板、字阶、几何与气质参数
+- [X] T007 [US1] 实现零第三方依赖的多平台设计令牌导出脚本 `huangjue-ui-atelier/scripts/export_tokens.py`，对齐 `contracts/cli-contracts.md` 签名（含 `--list` 与 `--json` 结构化输出）并与 `data-model.md` 中 `AestheticPreset.id`、`AestheticPreset.palette_light`、`AestheticPreset.palette_dark`、`AestheticPreset.typography`、`AestheticPreset.geometry`、`AestheticPreset.atmosphere` 保持单一语义映射（支持 `css`、`tailwind`、`json`、`client` 输出）
 
 **Checkpoint**: User Story 1 独立可用——可查询四大预设并为 Web、桌面与移动客户端一键导出设计令牌及生成 `DESIGN.md`
 
@@ -70,8 +70,8 @@ description: "Task list for Huangjue UI Atelier full-scenario design skill imple
 
 ### Implementation for User Story 2
 
-- [ ] T008 [P] [US2] 编写桌面端与移动端物理交互规约手册 `huangjue-ui-atelier/references/desktop-and-mobile.md`，完整落实 `data-model.md` 中 `PlatformPhysicsProfile.target`、`PlatformPhysicsProfile.min_hit_target`、`PlatformPhysicsProfile.safe_zones` 与 `PlatformPhysicsProfile.input_constraints` 的双端硬约束及两阶段构思自审表
-- [ ] T009 [P] [US2] 编写跨技术栈与原生设计规范适配手册 `huangjue-ui-atelier/references/stack-adapters.md`，建立语义令牌与端侧规约在现代 Web/桌面容器（React/Vue/Tailwind/Electron/Tauri）、跨平台客户端与小程序（Flutter/React Native/微信小程序）及原生平台准则（Apple HIG / Material 3）中的落地映射
+- [X] T008 [P] [US2] 编写桌面端与移动端物理交互规约手册 `huangjue-ui-atelier/references/desktop-and-mobile.md`，完整落实 `data-model.md` 中 `PlatformPhysicsProfile.target`、`PlatformPhysicsProfile.min_hit_target`、`PlatformPhysicsProfile.safe_zones` 与 `PlatformPhysicsProfile.input_constraints` 的双端硬约束及两阶段构思自审表
+- [X] T009 [P] [US2] 编写跨技术栈与原生设计规范适配手册 `huangjue-ui-atelier/references/stack-adapters.md`，建立语义令牌与端侧规约在现代 Web/桌面容器（React/Vue/Tailwind/Electron/Tauri）、跨平台客户端与小程序（Flutter/React Native/微信小程序）及原生平台准则（Apple HIG / Material 3）中的落地映射
 
 **Checkpoint**: User Story 1 与 User Story 2 均独立闭环——具备从立规选型到桌面/移动新界面两阶段构建的完整指导能力
 
@@ -85,13 +85,13 @@ description: "Task list for Huangjue UI Atelier full-scenario design skill imple
 
 ### Tests & Fixtures for User Story 3
 
-- [ ] T010 [P] [US3] 创建包含 6 类典型违规特征（Emoji 图标、蓝紫霓虹渐变、虚假模板文案、非标尺魔法间距、硬编码纯黑背景、`100vh` 与缺失无障碍属性）的反例样本 `tests/fixtures/bad_ai_slop_sample.tsx` 及严格合规的正例样本 `tests/fixtures/clean_atelier_sample.tsx`
-- [ ] T011 [P] [US3] 按 `contracts/cli-contracts.md` 编写静态审计器单元测试（覆盖 6 类规则检出率 100%、正例严格模式零误报、`--json` 输出契约及路径不存在退出码 `2`）于 `tests/test_audit_ui_code.py`
+- [X] T010 [P] [US3] 创建包含 6 类典型违规特征（Emoji 图标、蓝紫霓虹渐变、虚假模板文案、非标尺魔法间距、硬编码纯黑背景、`100vh` 与缺失无障碍属性）的反例样本 `tests/fixtures/bad_ai_slop_sample.tsx` 及严格合规的正例样本 `tests/fixtures/clean_atelier_sample.tsx`
+- [X] T011 [P] [US3] 按 `contracts/cli-contracts.md` 编写静态审计器单元测试（覆盖 6 类规则检出率 100%、正例严格模式零误报、`--json` 输出契约及路径不存在退出码 `2`）于 `tests/test_audit_ui_code.py`
 
 ### Implementation for User Story 3
 
-- [ ] T012 [US3] 实现零第三方依赖的静态界面代码审计脚本 `huangjue-ui-atelier/scripts/audit_ui_code.py`，遵循 `contracts/cli-contracts.md` 参数与退出码契约，并严格按 `data-model.md` 中 `AuditDiagnostic.rule_id`、`AuditDiagnostic.severity`、`AuditDiagnostic.file`、`AuditDiagnostic.line`、`AuditDiagnostic.message`、`AuditReport.passed` 与 `AuditReport.summary` 输出诊断结果
-- [ ] T013 [US3] 在 `huangjue-ui-atelier/references/steering-and-audit.md` 中建立桌面 `1440px` 与移动 `375px` 双视口真实渲染视觉走查清单及无浏览器环境优雅降级核验规程（服务 US3 视觉验收闭环）
+- [X] T012 [US3] 实现零第三方依赖的静态界面代码审计脚本 `huangjue-ui-atelier/scripts/audit_ui_code.py`，遵循 `contracts/cli-contracts.md` 参数与退出码契约，并严格按 `data-model.md` 中 `AuditDiagnostic.rule_id`、`AuditDiagnostic.severity`、`AuditDiagnostic.file`、`AuditDiagnostic.line`、`AuditDiagnostic.message`、`AuditReport.passed` 与 `AuditReport.summary` 输出诊断结果
+- [X] T013 [US3] 在 `huangjue-ui-atelier/references/steering-and-audit.md` 中建立桌面 `1440px` 与移动 `375px` 双视口真实渲染视觉走查清单及无浏览器环境优雅降级核验规程（服务 US3 视觉验收闭环）
 
 **Checkpoint**: User Story 3 独立可用——既能通过 `audit_ui_code.py` 完成确定性静态质量扫描，也具备完整的双视口与无预览降级验收规程
 
@@ -105,7 +105,7 @@ description: "Task list for Huangjue UI Atelier full-scenario design skill imple
 
 ### Implementation for User Story 4
 
-- [ ] T014 [US4] 在 `huangjue-ui-atelier/references/steering-and-audit.md` 中补充五大总监调音动作与参考图解构章节，完整实现 `data-model.md` 中 `SteeringDirective.action`、`SteeringDirective.adjustments` 与 `SteeringDirective.invariants` 的参数映射及“借风格重组 vs 1:1 还原”执行准则
+- [X] T014 [US4] 在 `huangjue-ui-atelier/references/steering-and-audit.md` 中补充五大总监调音动作与参考图解构章节，完整实现 `data-model.md` 中 `SteeringDirective.action`、`SteeringDirective.adjustments` 与 `SteeringDirective.invariants` 的参数映射及“借风格重组 vs 1:1 还原”执行准则
 
 **Checkpoint**: 全部 4 个用户故事及五大工作模式均已完整实现并可独立验证
 
@@ -115,9 +115,9 @@ description: "Task list for Huangjue UI Atelier full-scenario design skill imple
 
 **Purpose**: 补齐面向公开发布的使用说明文档，执行跨文档去重、隐私扫描与端到端严格验收
 
-- [ ] T015 [P] 编写面向人类使用者的公开发布级说明文档 `huangjue-ui-atelier/README.md`（涵盖核心价值、Agent 与 `npx skills add` 双安装入口、无需额外密钥配置说明、五大模式与脚本用法、Windows/macOS/Linux 兼容范围及适用边界与数据隐私章节）
-- [ ] T016 对齐审查 `huangjue-ui-atelier/SKILL.md` 与 `huangjue-ui-atelier/references/*.md` 的双向链接、章节行数与目录锚点，确保无跨文件重复段落、无宿主品牌硬编码耦合且 `SKILL.md` 总行数 ≤ 150 行
-- [ ] T017 按 `specs/001-huangjue-ui-atelier/quickstart.md` 依次执行 `python -m unittest discover -s tests -v`、CLI 冒烟验证与 `validate_skill.py .\huangjue-ui-atelier --public --strict --weak-model --universal` 严格静态门禁校验，确保零错误零警告
+- [X] T015 [P] 编写面向人类使用者的公开发布级说明文档 `huangjue-ui-atelier/README.md`（涵盖核心价值、Agent 与 `npx skills add` 双安装入口、无需额外密钥配置说明、五大模式与脚本用法、Windows/macOS/Linux 兼容范围及适用边界与数据隐私章节）
+- [X] T016 对齐审查 `huangjue-ui-atelier/SKILL.md` 与 `huangjue-ui-atelier/references/*.md` 的双向链接、章节行数与目录锚点，确保无跨文件重复段落、无宿主品牌硬编码耦合且 `SKILL.md` 总行数 ≤ 150 行
+- [X] T017 按 `specs/001-huangjue-ui-atelier/quickstart.md` 依次执行 `python -m unittest discover -s tests -v`、CLI 冒烟验证与 `validate_skill.py .\huangjue-ui-atelier --public --strict --weak-model --universal` 严格静态门禁校验，确保零错误零警告
 
 ---
 
