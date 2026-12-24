@@ -9,7 +9,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT_PATH = REPO_ROOT / "huangjue-ui-atelier" / "scripts" / "export_tokens.py"
 EXPECTED_PRESETS = {
     "precision-tool",
-    "fluid-consumer",
+    "frosted-airy",
+    "tactile-control",
     "dense-cockpit",
     "editorial-narrative",
 }
@@ -53,13 +54,12 @@ class ExportTokensCliTests(unittest.TestCase):
                         self.assertIn("light", parsed["color"])
                         self.assertIn("dark", parsed["color"])
 
-    def test_json_envelope_flag_on_export(self) -> None:
-        res = self.run_cli("--preset", "dense-cockpit", "--format", "css", "--json")
+    def test_preset_aliases_resolve_cleanly(self) -> None:
+        res = self.run_cli("--preset", "fluid-consumer", "--format", "json")
         self.assertEqual(res.returncode, 0, res.stderr)
-        payload = json.loads(res.stdout)
-        self.assertEqual(payload["preset_id"], "dense-cockpit")
-        self.assertEqual(payload["format"], "css")
-        self.assertIn("--bg-canvas", payload["content"])
+        parsed = json.loads(res.stdout)
+        self.assertEqual(parsed["preset"]["id"], "frosted-airy")
+        self.assertIn("optional_pastel_surfaces", parsed["color"])
 
     def test_custom_accent_override_and_pure_black_rejection(self) -> None:
         ok = self.run_cli("--preset", "precision-tool", "--format", "css", "--accent", "#0F766E")
@@ -80,7 +80,7 @@ class ExportTokensCliTests(unittest.TestCase):
             out_file = Path(tmpdir) / "tokens" / "theme.css"
             res = self.run_cli(
                 "--preset",
-                "fluid-consumer",
+                "tactile-control",
                 "--format",
                 "css",
                 "--output",

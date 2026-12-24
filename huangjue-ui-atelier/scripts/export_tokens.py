@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""导出 Huangjue UI Atelier 四大审美预设与多平台设计令牌。
+"""导出 Huangjue UI Atelier 五大正交审美预设与多平台设计令牌（v0.3.0）。
 
-仅依赖 Python 3.10+ 标准库，支持导出 CSS Custom Properties、Tailwind 主题配置、
+仅依赖 Python 3.10+ 标准库，支持根据具体产品语境导出 CSS Custom Properties、Tailwind 主题配置、
 结构化 JSON 令牌及跨平台客户端（Flutter / React Native）主题常量。
 """
 
@@ -16,16 +16,24 @@ from typing import Any
 
 HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
+OPTIONAL_PASTEL_SURFACES: dict[str, dict[str, str]] = {
+    "mint": {"bg": "#DCF5EA", "ink": "#134E3A", "badge": "#2E9E66"},
+    "apricot": {"bg": "#FCECD8", "ink": "#6E3F12", "badge": "#E5882E"},
+    "sky": {"bg": "#DCEBFE", "ink": "#1A4378", "badge": "#3178DF"},
+    "lavender": {"bg": "#EAE5FE", "ink": "#372675", "badge": "#6E56CF"},
+    "blush": {"bg": "#FFE4EC", "ink": "#7A243C", "badge": "#E54D78"},
+}
+
 PRESETS: dict[str, dict[str, Any]] = {
     "precision-tool": {
         "id": "precision-tool",
-        "name": "克制精密工具感",
+        "name": "克制精密工具",
         "recommended_targets": ["desktop", "hybrid", "web"],
-        "summary": "对标 Raycast / Linear / Arc 的微冷外框内岛层次、深邃曜石暗色顶光内高光与电光鸢尾焦点体系",
-        "atmosphere": {"density": 6, "variance": 4, "motion": 6},
+        "summary": "面向桌面生产力客户端、AI 协作工具与通用 SaaS 的外框内岛层次、顶光微边与单一精准焦点体系",
+        "atmosphere": {"density": 6, "variance": 4, "motion": 5},
         "geometry": {
             "spacing_unit": "4px",
-            "radius_sm": "7px",
+            "radius_sm": "6px",
             "radius_md": "10px",
             "radius_lg": "12px",
             "border_width": "1px",
@@ -33,13 +41,13 @@ PRESETS: dict[str, dict[str, Any]] = {
         "typography": {
             "font_sans": "'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', sans-serif",
             "font_mono": "'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace",
-            "font_display": "'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', sans-serif",
+            "font_display": "'Geist', 'Inter', -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', sans-serif",
             "weights": [400, 500, 600],
             "cjk_body_line_height": 1.6,
             "tabular_nums": True,
         },
         "palette_light": {
-            "bg_canvas": "#F2F4F8",
+            "bg_canvas": "#F3F4F8",
             "bg_surface": "#FFFFFF",
             "bg_elevated": "#EAECEF",
             "text_primary": "#12141A",
@@ -54,9 +62,9 @@ PRESETS: dict[str, dict[str, Any]] = {
             "danger": "#BE123C",
         },
         "palette_dark": {
-            "bg_canvas": "#08090C",
-            "bg_surface": "#101217",
-            "bg_elevated": "#171A21",
+            "bg_canvas": "#090A0E",
+            "bg_surface": "#111319",
+            "bg_elevated": "#181B23",
             "text_primary": "#F4F5F8",
             "text_secondary": "#9499A6",
             "text_muted": "#636978",
@@ -69,54 +77,110 @@ PRESETS: dict[str, dict[str, Any]] = {
             "danger": "#FB7185",
         },
     },
-    "fluid-consumer": {
-        "id": "fluid-consumer",
-        "name": "现代灵动消费级应用",
-        "recommended_targets": ["mobile", "hybrid"],
-        "summary": "面向移动应用、小程序与大众消费产品的舒适触控圆角与清透青碧点缀体系",
-        "atmosphere": {"density": 4, "variance": 5, "motion": 6},
+    "frosted-airy": {
+        "id": "frosted-airy",
+        "name": "柔雾通透与温和色块",
+        "recommended_targets": ["desktop", "mobile", "hybrid", "web"],
+        "summary": "面向轻量协同看板、教育学习、日程与消费级应用的白润亚克力磨砂、温润大圆角留白与深炭反差锚点体系",
+        "atmosphere": {"density": 4, "variance": 6, "motion": 6},
         "geometry": {
             "spacing_unit": "4px",
-            "radius_sm": "8px",
-            "radius_md": "12px",
-            "radius_lg": "16px",
+            "radius_sm": "12px",
+            "radius_md": "16px",
+            "radius_lg": "22px",
             "border_width": "1px",
         },
         "typography": {
-            "font_sans": "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', sans-serif",
+            "font_sans": "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', sans-serif",
             "font_mono": "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace",
-            "font_display": "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', sans-serif",
+            "font_display": "'Plus Jakarta Sans', -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', sans-serif",
             "weights": [400, 500, 600],
             "cjk_body_line_height": 1.7,
             "tabular_nums": True,
         },
         "palette_light": {
-            "bg_canvas": "#F7F8FA",
+            "bg_canvas": "#F2F5F3",
             "bg_surface": "#FFFFFF",
-            "bg_elevated": "#FFFFFF",
-            "text_primary": "#111827",
-            "text_secondary": "#4B5563",
-            "text_muted": "#9CA3AF",
+            "bg_elevated": "#F6F8FA",
+            "anchor_surface": "#1E2025",
+            "anchor_foreground": "#F7F8FA",
+            "text_primary": "#14171F",
+            "text_secondary": "#5A6270",
+            "text_muted": "#8E96A4",
             "border_subtle": "#EEF0F4",
-            "border_strong": "#D1D5DB",
-            "accent_primary": "#0D9488",
+            "border_strong": "#DCE1E8",
+            "accent_primary": "#3E9B6C",
             "accent_foreground": "#FFFFFF",
-            "success": "#16A34A",
-            "warning": "#D97706",
-            "danger": "#DC2626",
+            "success": "#2E9E66",
+            "warning": "#E08A1E",
+            "danger": "#E24C4B",
         },
         "palette_dark": {
             "bg_canvas": "#0E1116",
-            "bg_surface": "#161B22",
-            "bg_elevated": "#1F2630",
-            "text_primary": "#F3F4F6",
-            "text_secondary": "#9CA3AF",
-            "text_muted": "#6B7280",
-            "border_subtle": "#242C37",
-            "border_strong": "#374151",
-            "accent_primary": "#14B8A6",
-            "accent_foreground": "#042F2E",
-            "success": "#22C55E",
+            "bg_surface": "#171B23",
+            "bg_elevated": "#202632",
+            "anchor_surface": "#262B38",
+            "anchor_foreground": "#F8FAFC",
+            "text_primary": "#F3F5F8",
+            "text_secondary": "#9BA3B2",
+            "text_muted": "#687080",
+            "border_subtle": "#232936",
+            "border_strong": "#333B4B",
+            "accent_primary": "#4CC38A",
+            "accent_foreground": "#082416",
+            "success": "#4ADE80",
+            "warning": "#FBBF24",
+            "danger": "#FB7185",
+        },
+    },
+    "tactile-control": {
+        "id": "tactile-control",
+        "name": "微立体物理触感",
+        "recommended_targets": ["mobile", "desktop", "hybrid"],
+        "summary": "面向智能硬件中控、音频/影像参数调节与独立实用工具的明暗双态软雕塑微立体键帽与刻度仪表体系",
+        "atmosphere": {"density": 4, "variance": 5, "motion": 6},
+        "geometry": {
+            "spacing_unit": "4px",
+            "radius_sm": "12px",
+            "radius_md": "16px",
+            "radius_lg": "26px",
+            "border_width": "1px",
+        },
+        "typography": {
+            "font_sans": "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', sans-serif",
+            "font_mono": "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace",
+            "font_display": "'Plus Jakarta Sans', -apple-system, 'PingFang SC', sans-serif",
+            "weights": [400, 500, 600],
+            "cjk_body_line_height": 1.65,
+            "tabular_nums": True,
+        },
+        "palette_light": {
+            "bg_canvas": "#E2EEF9",
+            "bg_surface": "#EDF5FC",
+            "bg_elevated": "#F7FBFF",
+            "text_primary": "#101824",
+            "text_secondary": "#4E637A",
+            "text_muted": "#8499B0",
+            "border_subtle": "#D4E4F3",
+            "border_strong": "#C2D7EC",
+            "accent_primary": "#0D7FE8",
+            "accent_foreground": "#FFFFFF",
+            "success": "#16A34A",
+            "warning": "#EA7A26",
+            "danger": "#E04646",
+        },
+        "palette_dark": {
+            "bg_canvas": "#0E141D",
+            "bg_surface": "#151D28",
+            "bg_elevated": "#1D2736",
+            "text_primary": "#F4F8FC",
+            "text_secondary": "#8EA2B8",
+            "text_muted": "#55687D",
+            "border_subtle": "#202C3D",
+            "border_strong": "#2A394D",
+            "accent_primary": "#1689F2",
+            "accent_foreground": "#FFFFFF",
+            "success": "#34D399",
             "warning": "#F59E0B",
             "danger": "#F87171",
         },
@@ -125,8 +189,8 @@ PRESETS: dict[str, dict[str, Any]] = {
         "id": "dense-cockpit",
         "name": "高密度专业工作台",
         "recommended_targets": ["desktop", "web"],
-        "summary": "面向多面板专业桌面软件、监控终端与复杂 B 端后台的紧凑网格与等宽数据对齐体系",
-        "atmosphere": {"density": 9, "variance": 2, "motion": 2},
+        "summary": "面向多面板专业桌面软件、监控终端与复杂 B 端后台的紧凑网格、通高细线分割与等宽数据对齐体系",
+        "atmosphere": {"density": 9, "variance": 2, "motion": 3},
         "geometry": {
             "spacing_unit": "4px",
             "radius_sm": "4px",
@@ -137,14 +201,14 @@ PRESETS: dict[str, dict[str, Any]] = {
         "typography": {
             "font_sans": "'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', sans-serif",
             "font_mono": "'JetBrains Mono', 'Geist Mono', Consolas, monospace",
-            "font_display": "'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', sans-serif",
+            "font_display": "'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei UI', sans-serif",
             "weights": [400, 500, 600],
             "cjk_body_line_height": 1.5,
             "tabular_nums": True,
         },
         "palette_light": {
-            "bg_canvas": "#F1F3F5",
-            "bg_surface": "#F8F9FA",
+            "bg_canvas": "#EEF1F5",
+            "bg_surface": "#F8FAFC",
             "bg_elevated": "#FFFFFF",
             "text_primary": "#0F172A",
             "text_secondary": "#334155",
@@ -158,16 +222,16 @@ PRESETS: dict[str, dict[str, Any]] = {
             "danger": "#BE123C",
         },
         "palette_dark": {
-            "bg_canvas": "#0B0D11",
-            "bg_surface": "#12151C",
-            "bg_elevated": "#1A1E28",
+            "bg_canvas": "#090B0F",
+            "bg_surface": "#11151C",
+            "bg_elevated": "#191E28",
             "text_primary": "#E2E8F0",
             "text_secondary": "#94A3B8",
             "text_muted": "#64748B",
             "border_subtle": "#1E2430",
             "border_strong": "#2E3748",
             "accent_primary": "#38BDF8",
-            "accent_foreground": "#082F49",
+            "accent_foreground": "#062436",
             "success": "#4ADE80",
             "warning": "#FBBF24",
             "danger": "#FB7185",
@@ -227,6 +291,14 @@ PRESETS: dict[str, dict[str, Any]] = {
     },
 }
 
+PRESET_ALIASES: dict[str, str] = {
+    "fluid-consumer": "frosted-airy",
+    "frosted-bento": "frosted-airy",
+    "airy-pastel-mobile": "frosted-airy",
+    "tactile-neumorph": "tactile-control",
+    "obsidian-cockpit": "dense-cockpit",
+}
+
 
 def _relative_luminance(hex_color: str) -> float:
     raw = hex_color.lstrip("#")
@@ -238,15 +310,24 @@ def _relative_luminance(hex_color: str) -> float:
 
 
 def _pick_foreground(hex_color: str) -> str:
-    return "#18181B" if _relative_luminance(hex_color) > 0.42 else "#FFFFFF"
+    return "#14171F" if _relative_luminance(hex_color) > 0.42 else "#FFFFFF"
+
+
+def _resolve_preset_key(raw_key: str) -> str | None:
+    if raw_key in PRESETS:
+        return raw_key
+    return PRESET_ALIASES.get(raw_key)
 
 
 def _resolve_preset(preset_id: str, accent: str | None) -> dict[str, Any]:
-    base = json.loads(json.dumps(PRESETS[preset_id]))
+    canonical = _resolve_preset_key(preset_id)
+    if canonical is None:
+        raise KeyError(preset_id)
+    base = json.loads(json.dumps(PRESETS[canonical]))
     if accent is not None:
         normalized = accent.strip().upper()
         if not HEX_COLOR_RE.fullmatch(normalized):
-            raise ValueError(f"非法十六进制色值 '{accent}'，请使用 #RRGGBB 格式（例如 #0F766E）。")
+            raise ValueError(f"非法十六进制色值 '{accent}'，请使用 #RRGGBB 格式（例如 #5E6AD2）。")
         if normalized == "#000000":
             raise ValueError("禁止使用死黑 #000000 作为点缀色，请改用具备层次感的深中性色或品牌色。")
         fg = _pick_foreground(normalized)
@@ -275,6 +356,10 @@ def _render_css(preset: dict[str, Any]) -> str:
     ]
     for k, v in preset["palette_light"].items():
         lines.append(f"  --{_kebab(k)}: {v};")
+    if preset["id"] == "frosted-airy":
+        for pname, pvals in OPTIONAL_PASTEL_SURFACES.items():
+            lines.append(f"  --pastel-{pname}-bg: {pvals['bg']};")
+            lines.append(f"  --pastel-{pname}-ink: {pvals['ink']};")
     lines.extend(
         [
             f"  --font-sans: {typo['font_sans']};",
@@ -287,9 +372,7 @@ def _render_css(preset: dict[str, Any]) -> str:
             f"  --radius-lg: {geom['radius_lg']};",
             f"  --border-width: {geom['border_width']};",
             "  --accent-subtle: color-mix(in srgb, var(--accent-primary) 12%, transparent);",
-            "  --ambient-top: color-mix(in srgb, var(--accent-primary) 8%, transparent);",
-            "  --specular-top: rgba(255, 255, 255, 0.88);",
-            "  --shadow-island: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -6px rgba(15, 23, 42, 0.07), inset 0 1px 0 0 rgba(255, 255, 255, 0.9);",
+            "  --shadow-surface: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 26px -8px rgba(15, 23, 42, 0.06), inset 0 1px 0 0 rgba(255, 255, 255, 0.9);",
             "  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);",
             "  --ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);",
             "}",
@@ -301,10 +384,8 @@ def _render_css(preset: dict[str, Any]) -> str:
         lines.append(f"  --{_kebab(k)}: {v};")
     lines.extend(
         [
-            "  --accent-subtle: color-mix(in srgb, var(--accent-primary) 15%, transparent);",
-            "  --ambient-top: color-mix(in srgb, var(--accent-primary) 14%, transparent);",
-            "  --specular-top: rgba(255, 255, 255, 0.09);",
-            "  --shadow-island: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.055), 0 18px 40px -12px rgba(0, 0, 0, 0.65);",
+            "  --accent-subtle: color-mix(in srgb, var(--accent-primary) 16%, transparent);",
+            "  --shadow-surface: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.055), 0 18px 40px -12px rgba(0, 0, 0, 0.62);",
             "}",
             "",
             ".atelier-numeric {",
@@ -346,6 +427,12 @@ def _render_tailwind(preset: dict[str, Any]) -> str:
 
 
 def _render_json(preset: dict[str, Any]) -> str:
+    color_section: dict[str, Any] = {
+        "light": preset["palette_light"],
+        "dark": preset["palette_dark"],
+    }
+    if preset["id"] == "frosted-airy":
+        color_section["optional_pastel_surfaces"] = OPTIONAL_PASTEL_SURFACES
     payload = {
         "preset": {
             "id": preset["id"],
@@ -353,10 +440,7 @@ def _render_json(preset: dict[str, Any]) -> str:
             "recommended_targets": preset["recommended_targets"],
             "atmosphere": preset["atmosphere"],
         },
-        "color": {
-            "light": preset["palette_light"],
-            "dark": preset["palette_dark"],
-        },
+        "color": color_section,
         "typography": preset["typography"],
         "geometry": preset["geometry"],
     }
@@ -434,7 +518,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--preset",
         default="precision-tool",
-        help="预设代号：precision-tool | fluid-consumer | dense-cockpit | editorial-narrative",
+        help="预设代号：precision-tool | frosted-airy | tactile-control | dense-cockpit | editorial-narrative",
     )
     parser.add_argument(
         "--format",
@@ -505,7 +589,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
         return 0
 
-    if args.preset not in PRESETS:
+    if _resolve_preset_key(args.preset) is None:
         valid = ", ".join(PRESETS.keys())
         print(f"错误：未知预设 '{args.preset}'。可选预设：{valid}", file=sys.stderr)
         return 2
@@ -535,6 +619,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.as_json:
         envelope = {
             "preset_id": preset["id"],
+            "requested_preset": args.preset,
             "preset_name": preset["name"],
             "format": args.fmt,
             "output_path": str(Path(args.output).as_posix()) if args.output else None,
