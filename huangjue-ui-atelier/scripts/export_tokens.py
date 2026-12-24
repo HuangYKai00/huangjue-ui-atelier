@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""导出 Huangjue UI Atelier 八大正交审美预设与多平台设计令牌（v0.8.0）。
+"""导出 Huangjue UI Atelier 八大正交审美预设与多平台设计令牌（v0.9.0）。
 
 仅依赖 Python 3.10+ 标准库，支持根据具体产品语境导出 CSS Custom Properties、Tailwind 主题配置、
 结构化 JSON 令牌及跨平台客户端（Flutter / React Native）主题常量。
@@ -30,7 +30,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "name": "克制精密工具",
         "recommended_targets": ["desktop", "hybrid", "web"],
         "summary": "面向桌面生产力客户端、AI 协作工具与通用 SaaS 的外框内岛层次、顶光微边与单一精准焦点体系",
-        "atmosphere": {"density": 6, "variance": 4, "motion": 5},
+        "atmosphere": {"density": 7, "variance": 3, "motion": 5},
         "geometry": {
             "spacing_unit": "4px",
             "radius_sm": "6px",
@@ -82,7 +82,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "name": "柔和情感玻璃与透明感数据",
         "recommended_targets": ["desktop", "mobile", "hybrid", "web"],
         "summary": "面向情感化健康/财务数据洞察、轻量协同 Bento 与生活应用的柔和渐变玻璃、半透明数据图形与深炭反差锚点体系",
-        "atmosphere": {"density": 4, "variance": 6, "motion": 6},
+        "atmosphere": {"density": 5, "variance": 6, "motion": 6},
         "geometry": {
             "spacing_unit": "4px",
             "radius_sm": "12px",
@@ -190,7 +190,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "name": "高密度专业工作台",
         "recommended_targets": ["desktop", "web"],
         "summary": "面向多面板专业桌面软件、监控终端与复杂 B 端后台的紧凑网格、通高细线分割与等宽数据对齐体系",
-        "atmosphere": {"density": 9, "variance": 2, "motion": 3},
+        "atmosphere": {"density": 9, "variance": 3, "motion": 3},
         "geometry": {
             "spacing_unit": "4px",
             "radius_sm": "4px",

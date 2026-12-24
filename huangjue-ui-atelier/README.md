@@ -5,7 +5,7 @@
 ## 核心能力亮点
 
 - **八大正交审美预设（覆盖桌面、移动、官网、硬件屏幕与复古专题）**：内置 `precision-tool`（克制精密工具与极简高密度后台）、`frosted-airy`（柔和情感玻璃、透明感数据与节奏 Bento）、`tactile-control`（微立体物理触感）、`dense-cockpit`（高密度专业控制台、海事地图调度与三栏决策舱）、`immersive-void`（深色沉浸、内容溶色与电影/电竞舞台）、`editorial-narrative`（报刊级文字密集阅读、画册式静奢电商与数字艺术策展）、`industrial-hud`（工业未来主义与软硬一体设备屏幕 HUD）及 `retro-nostalgic`（80s 复古数字桌面与怀旧系统语言），支持一键导出 CSS 变量、Tailwind 配置、JSON 令牌及 Flutter / React Native 主题常量。
-- **桌面与移动双端物理优先**：拒绝把网页落地页模板硬套进桌面软件和手机应用，严格约束桌面窗口拖拽安全区、多栏独立滚动、键盘焦点环，以及移动端异形屏安全区、`44pt/48dp/88rpx` 最小触控热区、拇指操作带与零悬停依赖。
+- **确定性蓝图路由与零混搭防歧义引擎（`v0.9.0` 新增）**：内置零依赖 `scripts/resolve_blueprint.py`（Code-as-Router），将 13 类正交业务域与 5 类载体（`desktop / mobile / web / hybrid / hardware`）确定性锁定为**唯一预设 + 唯一允许的 CSS 光学模块切片（`Module A–G`）+ 语境豁免白名单 + 互斥禁用清单 + 最小按需阅读章节**，省去 70% 无关文档读取并彻底杜绝多风格串味。
 - **情感化透明感数据、温暖颗粒与清爽金融数字（`v0.8.0` 升级）**：在 `assets/atelier-craft.css` 与 `references/craft-recipes.md` 中沉淀三栏极简文字/AI 浮岛工作台、柔和渐变半透明数据图形与克制阻尼动效、温暖燕麦微颗粒肌理、瑞士国际主义单功能网格、四级金融数字防乱层次（整数小数明度分离）以及“正文退隐、节点出场”的柔和语义角色插画规范。
 - **全链路流程与成套多页面同构系统（`v0.8.0` 升级）**：通过 `references/product-flows-and-cohesion.md` 规范“单一任务原子·多视图同构投影”（告别逐页割裂设计）、围绕截止时间与分工的多任务执行流、人性化家庭责任共担流、问诊渐进降维、选座锁位至入场码闭环、画册式静奢混排、博物馆策展双轨导航、多品牌共用 Bento 面积权重及海事“地图·列表·准备度”三向联动。
 - **确定性去 AI 味与扁平度审计**：附带零第三方依赖的 Python 标准库扫描工具，机械拦截六类典型 AI 味与可访问性硬伤，并自动预警缺乏微交互与光学层次的扁平寡淡组件；支持 `quieter`、`bolder`、`polish`、`compact`、`touch-fit` 五种总监级语义微调。
@@ -37,16 +37,19 @@
 
 ### 命令行辅助工具单独调用
 
-你也可以在终端直接运行内置的两个零依赖脚本：
+你也可以在终端直接运行内置的三个零依赖脚本：
 
 ```bash
-# 查看八大正交预设清单（支持附加 --json）
-python huangjue-ui-atelier/scripts/export_tokens.py --list
+# 1) 根据业务需求确定性锁定预设、切片提取唯一允许的 CSS 材质模块并输出互斥边界
+python huangjue-ui-atelier/scripts/resolve_blueprint.py --query "三栏AI笔记和任务管理桌面软件" --include-css
 
-# 导出指定预设的样式令牌（支持 css | tailwind | json | client）
+# 查看全部 13 类正交业务蓝图清单（支持附加 --json）
+python huangjue-ui-atelier/scripts/resolve_blueprint.py --list
+
+# 2) 查看八大正交预设清单并导出指定预设令牌（支持 css | tailwind | json | client）
 python huangjue-ui-atelier/scripts/export_tokens.py --preset precision-tool --format css --output src/styles/tokens.css
 
-# 对界面目录或文件运行静态去 AI 味与跨端隐患审计
+# 3) 对界面目录或文件运行静态去 AI 味与跨端隐患审计
 python huangjue-ui-atelier/scripts/audit_ui_code.py src/components --strict
 ```
 

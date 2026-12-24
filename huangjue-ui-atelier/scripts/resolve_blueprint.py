@@ -1,0 +1,641 @@
+#!/usr/bin/env python3
+"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v0.9.0）。
+
+仅依赖 Python 3.10+ 标准库。将业务域（Domain / 自然语言需求描述）与目标端侧载体（Target）
+确定性收敛为：
+1. 唯一锁定的审美预设（Preset ID）与令牌导出命令；
+2. 唯一允许加载的 CSS 光学材质模块（Module A–G），物理阻断多风格混搭串味；
+3. 当前语境下的“豁免白名单”与“互斥禁用红线”（消除前后规则歧义）；
+4. 端侧物理硬约束与最小按需阅读章节定位（减少 70% 无关参考文档加载）。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+SKILL_ROOT = Path(__file__).resolve().parent.parent
+CRAFT_CSS_PATH = SKILL_ROOT / "assets" / "atelier-craft.css"
+
+TARGET_ALIASES: dict[str, str] = {
+    "desktop": "desktop",
+    "pc": "desktop",
+    "electron": "desktop",
+    "tauri": "desktop",
+    "macos": "desktop",
+    "windows": "desktop",
+    "mobile": "mobile",
+    "ios": "mobile",
+    "android": "mobile",
+    "miniapp": "mobile",
+    "wechat": "mobile",
+    "app": "mobile",
+    "web": "web",
+    "responsive-web": "web",
+    "landing": "web",
+    "site": "web",
+    "hybrid": "hybrid",
+    "responsive": "hybrid",
+    "cross-platform": "hybrid",
+    "hardware": "hardware",
+    "hardware-screen": "hardware",
+    "oled": "hardware",
+    "embedded": "hardware",
+}
+
+TARGET_CONSTRAINTS: dict[str, dict[str, Any]] = {
+    "desktop": {
+        "target_id": "desktop",
+        "label": "桌面客户端 / 大屏专业工作台",
+        "viewport_baseline": "1440x900",
+        "min_hit_target": "28x28px（常规按钮高 32px–36px）",
+        "body_typography": "正文 13px–14px，行高 1.5–1.6，数字强制 tabular-nums",
+        "physical_rules": [
+            "锁定根视口高度，采用多栏独立滚动，严禁侧边栏随整页长滚动",
+            "自定义标题栏预留 36px–44px 拖拽区，内部所有交互控件显式声明 no-drag",
+            "高频操作支持键盘快捷键（Cmd/Ctrl+K、Esc 关闭）与清晰 :focus-visible 焦点环",
+        ],
+        "reference_section": "references/desktop-and-mobile.md#2-桌面端物理交互规约desktop-app--workbench",
+    },
+    "mobile": {
+        "target_id": "mobile",
+        "label": "移动应用 / 微信小程序 / 手机 H5",
+        "viewport_baseline": "375x812（兼容 320px–390px 零横向溢出）",
+        "min_hit_target": "44x44pt / 48x48dp / 88x88rpx（相邻可点间距 >= 8px）",
+        "body_typography": "正文 15px–16px（输入框 >= 16px 防自动缩放），中文行高 1.65–1.75",
+        "physical_rules": [
+            "全屏容器使用 100dvh / SafeArea，严禁硬写 100vh 导致底栏被裁切",
+            "彻底零悬停依赖（Zero-Hover）：严禁把任何操作入口藏在 hover 态",
+            "主操作下沉至拇指热区并叠加 safe-area-inset-bottom，次级筛选优先用底部半屏抽屉（Bottom Sheet）",
+        ],
+        "reference_section": "references/desktop-and-mobile.md#3-移动端物理交互规约mobile-app--小程序--h5",
+    },
+    "web": {
+        "target_id": "web",
+        "label": "品牌官网 / 响应式 Web 应用",
+        "viewport_baseline": "1440x900 桌面与 375x812 移动双视口闭环",
+        "min_hit_target": "桌面 >= 32px，移动断点下自动扩容至 >= 44px",
+        "body_typography": "标题鲜明字阶反差（中文标题字距 >= -0.01em），正文行宽控制在 22–38 汉字 / 65ch",
+        "physical_rules": [
+            "悬停反馈包裹在 @media (hover: hover) 中，并兼容 prefers-reduced-motion",
+            "移动端断点下多栏/宽表重构为单列流或双行结构化卡片，严禁 375px 下出现水平滚动条",
+        ],
+        "reference_section": "references/desktop-and-mobile.md#4-双端响应式跨界协同responsive--hybrid",
+    },
+    "hybrid": {
+        "target_id": "hybrid",
+        "label": "跨端自适应产品（桌面 + 移动统一设计体系）",
+        "viewport_baseline": "1440x900 & 375x812 双视口同步验收",
+        "min_hit_target": "桌面紧凑态 >= 32px，触控态 >= 44pt / 48dp",
+        "body_typography": "跨端锁定品牌几何基因与字重（最多 3 档），桌面行高 1.55–1.6，移动行高 1.68",
+        "physical_rules": [
+            "导航拓扑随断点重构（桌面常驻侧栏 -> 平板窄图标轨 -> 手机底部 Tab 栏/半屏抽屉）",
+            "跨端共享同一套语义色彩令牌与原子状态胶囊，禁止桌面直角硬朗风到手机突变为卡通风",
+        ],
+        "reference_section": "references/desktop-and-mobile.md#4-双端响应式跨界协同responsive--hybrid",
+    },
+    "hardware": {
+        "target_id": "hardware",
+        "label": "AI 智能硬件内嵌屏幕 / 车载穿戴触控 HUD",
+        "viewport_baseline": "按物理屏幕比例（方屏/圆屏安全内接区）锁定无滚动单屏",
+        "min_hit_target": "52x52px 以上大模块盲操热区",
+        "body_typography": "核心遥测参数、频率、电量与时间全面启用等宽技术字体 tabular-nums",
+        "physical_rules": [
+            "采用 #050608 深曜石底实现 OLED 无界融边，消除“屏幕内套网页框”割裂感",
+            "单指盲操瞬时反馈，禁止多层深菜单与细小关闭叉号",
+        ],
+        "reference_section": "references/product-flows-and-cohesion.md#3-工业未来主义与软硬一体嵌入式屏幕-hud-规范",
+    },
+}
+
+PRESET_TO_DEFAULT_MODULE: dict[str, str] = {
+    "precision-tool": "Module A",
+    "frosted-airy": "Module B",
+    "tactile-control": "Module C",
+    "dense-cockpit": "Module A",
+    "immersive-void": "Module D",
+    "editorial-narrative": "Module E",
+    "industrial-hud": "Module F",
+    "retro-nostalgic": "Module G",
+}
+
+ALL_MODULES: dict[str, str] = {
+    "Module A": "精密顶光薄边、三栏浮岛工作台、瑞士理性细线与金融角分降噪",
+    "Module B": "柔和情感玻璃、低饱和弥散底、半透明渐变数据柱、节奏 Bento 与温暖燕麦微颗粒",
+    "Module C": "软雕塑微立体物理按键与刻度触控",
+    "Module D": "深空静默暗底、克制暗紫微光与浅色空间悬浮 HUD",
+    "Module E": "内容主色动态聚光舞台、封面溶色暗玻璃与先锋巨字取景器网格",
+    "Module F": "工业未来主义与嵌入式硬件 OLED 无界准星 HUD",
+    "Module G": "80s 复古米灰横纹窗口、零模糊硬像素投影与琥珀 CRT",
+}
+
+BLUEPRINTS: dict[str, dict[str, Any]] = {
+    "ai-notes-workbench": {
+        "id": "ai-notes-workbench",
+        "title": "现代极简三栏文字与 AI 知识工作台",
+        "default_target": "desktop",
+        "preset": "precision-tool",
+        "css_module": "Module A",
+        "primary_classes": [".atelier-tri-workbench", ".atelier-doc-canvas", ".atelier-side-pane", ".atelier-kbd"],
+        "layout_archetype": "references/craft-recipes.md §4.14 现代极简三栏文字与 AI 知识工作台",
+        "flow_cohesion": "references/product-flows-and-cohesion.md §2 法则 7（成套页面同构·单一原子多视图投影）",
+        "scoped_exemptions": [
+            "允许外层画布使用 8%–10% 极淡顶光径向微晕托起中央纯白正文浮岛（#FFFFFF）",
+        ],
+        "forbidden_mixes": [
+            "严禁给左右侧栏套重边框或彩色卡片底（侧栏必须退入浅灰画布让位于中央正文岛）",
+            "严禁混入半透明彩色渐变柱、多巴胺几何插画、拟物 3D 键帽或复古像素框",
+        ],
+        "keywords": ["笔记", "文档", "写作", "知识库", "三栏", "编辑器", "notis", "notion", "ai工作台", "markdown", "workspace"],
+    },
+    "multi-view-productivity": {
+        "id": "multi-view-productivity",
+        "title": "成套项目/任务管理与云端资料模块化工作台",
+        "default_target": "desktop",
+        "preset": "precision-tool",
+        "css_module": "Module A",
+        "primary_classes": [".atelier-framed-shell", ".atelier-island", ".atelier-bulk-bar", ".atelier-kbd"],
+        "layout_archetype": "references/craft-recipes.md §4.1 极简高密度四段式后台流 & §4.15 模块化云端资料后台",
+        "flow_cohesion": "references/product-flows-and-cohesion.md §1.5 多任务时限执行流 & §2 法则 4/7（原位抽屉 + 多视图同构投影）",
+        "scoped_exemptions": [
+            "允许在表格选中 >=1 行时从底部弹性浮出深色批量操作坞（.atelier-bulk-bar）",
+            "允许使用水平多色分段容量条表达配额占比（替代低效 3D 饼图）",
+        ],
+        "forbidden_mixes": [
+            "严禁逐页孤立设计不同风格的顶栏和状态标签（列表/看板/时间轴必须锁定 48px 顶栏与同一任务原子）",
+            "严禁未选中行时常驻展示批量删除条挤占空间",
+        ],
+        "keywords": ["项目管理", "任务", "看板", "云盘", "文件管理", "资料库", "crm", "saas", "后台", "表格", "审批流", "flows", "orchestr"],
+    },
+    "swiss-single-utility": {
+        "id": "swiss-single-utility",
+        "title": "瑞士国际主义单核心功能高信任工具",
+        "default_target": "web",
+        "preset": "precision-tool",
+        "css_module": "Module A",
+        "primary_classes": [".atelier-swiss-grid", ".atelier-kbd", ".atelier-interactive"],
+        "layout_archetype": "references/craft-recipes.md §4.16 瑞士国际主义单核心功能理性网格",
+        "flow_cohesion": "references/design-contract.md §3 组件七态交互闭环矩阵",
+        "scoped_exemptions": [
+            "允许将圆角收紧至 2px–4px 并使用单一高穿透理性信号色（如瑞士钴蓝 #0047FF）",
+        ],
+        "forbidden_mixes": [
+            "严禁堆砌装饰插画、多色粉彩卡片、毛玻璃眩光或空洞营销楼层，一切围绕唯一核心操作容器",
+        ],
+        "keywords": ["文件传输", "快传", "汇款", "换算", "签章", "加密", "瑞士", "swiss", "transfer", "单功能", "安全工具"],
+    },
+    "finance-budget-tracker": {
+        "id": "finance-budget-tracker",
+        "title": "清爽个人金融、收支记账与多模块资产应用",
+        "default_target": "mobile",
+        "preset": "precision-tool",
+        "css_module": "Module A",
+        "primary_classes": [".atelier-island", ".atelier-num-cents", ".atelier-interactive"],
+        "layout_archetype": "references/craft-recipes.md §5.3 清爽金融与多数字界面的四级防乱法则",
+        "flow_cohesion": "references/product-flows-and-cohesion.md §2 法则 3（超级应用跨模块三大锚定物）",
+        "scoped_exemptions": [
+            "品牌需要破局时可选用深橄榄绿 #1F2A1C + 荧光黄绿 #D4FF33 专业双色替代同质化科技蓝",
+        ],
+        "forbidden_mixes": [
+            "严禁把收支卡片整张涂满刺眼大红大绿（金额保持深中性墨色，仅用微箭头区分收支，角分位用 .atelier-num-cents 降灰）",
+            "严禁同屏出现多个同等字号的大金额互相抢夺视觉焦点",
+        ],
+        "keywords": ["记账", "预算", "金融", "钱包", "理财", "收支", "账单", "fintech", "paylix", "资产", "交易"],
+    },
+    "emotional-data-app": {
+        "id": "emotional-data-app",
+        "title": "柔和情感玻璃、透明感数据洞察与语义角色生活应用",
+        "default_target": "mobile",
+        "preset": "frosted-airy",
+        "css_module": "Module B",
+        "primary_classes": [".atelier-soft-aura-canvas", ".atelier-soft-glass-card", ".atelier-glass-bar", ".atelier-persona-badge"],
+        "layout_archetype": "references/craft-recipes.md §5.1 情感化柔和玻璃与透明感数据图形 & §5.2 语义化几何角色插画",
+        "flow_cohesion": "references/product-flows-and-cohesion.md §1.1 高复杂度问诊/健康评估三段渐进式降维",
+        "scoped_exemptions": [
+            "【重点豁免】允许使用低饱和暖桃/天青/薄荷多点柔和弥散底（.atelier-soft-aura-canvas）与半透明磨砂渐变数据图形（.atelier-glass-bar）",
+            "允许在保证 70% 以上纯净留白的前提下，用多巴胺几何角色插画编码性格或习惯状态",
+        ],
+        "forbidden_mixes": [
+            "严禁滑向高饱和刺眼蓝紫/荧光粉赛博霓虹横幅（#8B5CF6 -> #EC4899 仍属一票否决）",
+            "严禁在浅粉彩底上写白字（必须配同色系高对比深墨字 >= 5.5:1），严禁混入冷硬终端细框",
+        ],
+        "keywords": ["睡眠", "健康", "情绪", "心率", "透明数据", "柔和玻璃", "情感化", "习惯", "多巴胺", "角色插画", "冥想", "医疗问诊"],
+    },
+    "warm-family-and-reader": {
+        "id": "warm-family-and-reader",
+        "title": "温暖微颗粒家庭日程助手与沉浸式极简阅读器",
+        "default_target": "mobile",
+        "preset": "frosted-airy",
+        "css_module": "Module B",
+        "primary_classes": [".atelier-warm-grain", ".atelier-bento-card", ".atelier-persona-badge"],
+        "layout_archetype": "references/craft-recipes.md §5.2 沉浸阅读界面退隐铁律",
+        "flow_cohesion": "references/product-flows-and-cohesion.md §1.5 人性化家庭日程与家务共担流",
+        "scoped_exemptions": [
+            "允许在暖燕麦底（#F7F3EB）叠加极克制纸感微颗粒肌理（.atelier-warm-grain）传递人文亲和力",
+        ],
+        "forbidden_mixes": [
+            "阅读器进入正文态后严禁常驻悬浮花哨工具栏或让角色插画侵入正文区（插画仅在空书架与里程碑节点出场）",
+            "家庭协作严禁做成冰冷企业工单考核表",
+        ],
+        "keywords": ["家庭", "日程", "家务", "育儿", "阅读", "电子书", "读书", "颗粒质感", "温暖", "booki", "niva"],
+    },
+    "bento-collab-and-spatial": {
+        "id": "bento-collab-and-spatial",
+        "title": "节奏 Bento 审批台、多品牌共用 Bento 与浅色空间玻璃画布",
+        "default_target": "hybrid",
+        "preset": "frosted-airy",
+        "css_module": "Module B",
+        "primary_classes": [".atelier-bento-card", ".atelier-contrast-anchor", ".atelier-frosted-glass", ".atelier-fluorescent-pill"],
+        "layout_archetype": "references/craft-recipes.md §4.2 行动优先节奏 Bento & §4.3 通底空间画布 + 浅色玻璃 HUD",
+        "flow_cohesion": "references/product-flows-and-cohesion.md §2 法则 5（多品牌共用 Bento 骨架·面积定权重）",
+        "scoped_exemptions": [
+            "允许在浅色 Bento 中嵌入 1 个 #1E2025 深炭反差模块稳住重心，并用单一荧光青柠胶囊（#B4F535 配黑字）高亮待审批锚点",
+            "若包含 3D 模型主视觉（如医疗器官/BIM），仅主对象用 3D，周边卡片必须极简扁平退让",
+        ],
+        "forbidden_mixes": [
+            "严禁所有 Bento 卡片做成一模一样的均等尺寸，必须按 2x2 / 2x1 / 1x1 面积表达信息优先级",
+        ],
+        "keywords": ["bento", "便当盒", "客服", "待办审批", "多品牌", "bim", "工程图纸", "三维模型", "空间画布"],
+    },
+    "tactile-device-control": {
+        "id": "tactile-device-control",
+        "title": "软雕塑微立体智能家居遥控与参数调节器",
+        "default_target": "mobile",
+        "preset": "tactile-control",
+        "css_module": "Module C",
+        "primary_classes": [".atelier-tactile-key", ".atelier-interactive"],
+        "layout_archetype": "references/craft-recipes.md §4.7 移动端圆弧刻度中控台",
+        "flow_cohesion": "references/desktop-and-mobile.md §3 移动端物理交互规约",
+        "scoped_exemptions": [
+            "允许使用 145deg 微体积光与 <=11% 冷调双向空气柔影塑造实体按键按压微缩感（scale(0.96)）",
+        ],
+        "forbidden_mixes": [
+            "严禁做成厚重油腻的老式重阴影拟物风，严禁把微立体按键用于多列数据大表或长文阅读页",
+        ],
+        "keywords": ["遥控", "智能家居", "iot", "空调", "灯光", "调音", "均衡器", "计算器", "旋钮", "相机参数"],
+    },
+    "fleet-and-ops-cockpit": {
+        "id": "fleet-and-ops-cockpit",
+        "title": "海事/物流全域地图调度台与三栏高密度监控决策舱",
+        "default_target": "desktop",
+        "preset": "dense-cockpit",
+        "css_module": "Module A",
+        "primary_classes": [".atelier-island", ".atelier-kbd", ".atelier-interactive"],
+        "layout_archetype": "references/craft-recipes.md §4.5 左-中-右三栏指挥舱 & §4.13 海事/物流地图·列表·准备度协同台",
+        "flow_cohesion": "references/product-flows-and-cohesion.md §2 法则 6（地图·实体列表·准备度三向联动）",
+        "scoped_exemptions": [
+            "地图底座强制采用低饱和深海/暗岩色，仅将亮青、琥珀、珊瑚红留给航迹信标与异常告警",
+        ],
+        "forbidden_mixes": [
+            "严禁大圆角大留白与装饰性毛玻璃投影浪费宝贵监控面积（圆角收敛至 4px–8px，用 1px 分割线最大化信息吞吐）",
+        ],
+        "keywords": ["海事", "船队", "物流调度", "地图监控", "指挥舱", "能源", "电力", "运维终端", "交易终端", "oceanix", "gis"],
+    },
+    "immersive-stage-and-booking": {
+        "id": "immersive-stage-and-booking",
+        "title": "深空微光 AI/电竞预订流、拍品动态聚光舞台与封面溶色媒体",
+        "default_target": "mobile",
+        "preset": "immersive-void",
+        "css_module": "Module D",
+        "primary_classes": [".atelier-immersive-void", ".atelier-chameleon-stage", ".atelier-media-glass"],
+        "layout_archetype": "references/craft-recipes.md §4.6 深色沉浸任务流 / §4.8 电影级单品聚光舞台 / §4.11 封面溶色一体界面",
+        "flow_cohesion": "references/product-flows-and-cohesion.md §1.2 实时选位->锁位倒计时->支付->动态入场凭证完整状态机",
+        "scoped_exemptions": [
+            "允许在 85% 深空暗底（#09080E）上围绕单一焦点点缀 12%–20% 克制暗紫微光，或提取拍品/专辑封面主色驱动舞台径向背光（--content-aura）",
+        ],
+        "forbidden_mixes": [
+            "严禁使用死黑 #000000 背景，严禁让背景光效糊掉前景任务勾选、选座状态或核销二维码的锐利对比度",
+        ],
+        "keywords": ["音乐", "播放器", "播客", "拍卖", "藏品", "电竞", "选座", "订场", "游戏", "暗黑沉浸"],
+    },
+    "editorial-commerce-and-media": {
+        "id": "editorial-commerce-and-media",
+        "title": "报刊强排版深度媒体、画册式静奢电商、多频道双气质与数字策展",
+        "default_target": "web",
+        "preset": "editorial-narrative",
+        "css_module": "Module E",
+        "primary_classes": [".atelier-display-giant", ".atelier-viewfinder-cell"],
+        "layout_archetype": "references/craft-recipes.md §4.9 自然暖调摄影企业站 / §4.10 巨字先锋网格 / §4.12 报刊级文字密集网格",
+        "flow_cohesion": "references/product-flows-and-cohesion.md §1.3 画册式静奢电商流 / §1.4 博物馆策展双轨导航 / §2 法则 1&2（双气质同骨架 & 黑白跨端守恒）",
+        "scoped_exemptions": [
+            "展示大标题允许启用高对比衬线体（中文配思源宋体/宋刻体）或先锋粗体巨字（英文可紧字距 -0.04em，中文标题字距不低于 -0.01em）",
+            "暗色阅读态切换为护眼暖炭纸墨底（#121110 / #141311）配柔和米白字",
+        ],
+        "forbidden_mixes": [
+            "静奢电商与博物馆策展严禁塞入闪烁促销红签、倒计时弹窗与死板 1-2-3 分页器",
+            "文字密集报刊界面严禁给每段新闻套沉重圆角阴影灰卡片（统一改用 1px 报刊墨线分栏）",
+        ],
+        "keywords": ["新闻", "报刊", "杂志", "媒体", "电商", "轻奢", "静奢", "画册", "博物馆", "展览", "策展", "地产", "品牌官网", "作品集", "复古编辑"],
+    },
+    "hardware-oled-hud": {
+        "id": "hardware-oled-hud",
+        "title": "工业未来主义与 AI 智能硬件内嵌 OLED 屏幕 HUD",
+        "default_target": "hardware",
+        "preset": "industrial-hud",
+        "css_module": "Module F",
+        "primary_classes": [".atelier-oled-hud", ".atelier-hud-reticle"],
+        "layout_archetype": "references/product-flows-and-cohesion.md §3 工业未来主义与软硬一体嵌入式屏幕 HUD 规范",
+        "flow_cohesion": "references/product-flows-and-cohesion.md §3.1–3.3 无界融边、工业安全橙呼应与 >=52px 盲操方块",
+        "scoped_exemptions": [
+            "允许采用 #050608 近黑底与硬件黑玻璃面板无界融合，配四角精密准星刻度与单一工业安全橙（#FF5500）或仪器荧光青（#00E5FF）",
+        ],
+        "forbidden_mixes": [
+            "严禁出现传统网页顶栏菜单、细碎小按钮或粉彩圆润卡片",
+        ],
+        "keywords": ["智能硬件", "设备屏幕", "圆屏", "方屏", "hud", "车载", "手表", "穿戴", "机器人", "工业未来", "oled"],
+    },
+    "retro-80s-desktop": {
+        "id": "retro-80s-desktop",
+        "title": "80s 复古数字桌面重构与琥珀荧光 CRT 系统语言",
+        "default_target": "desktop",
+        "preset": "retro-nostalgic",
+        "css_module": "Module G",
+        "primary_classes": [".atelier-retro-window", ".atelier-retro-titlebar", ".atelier-retro-btn"],
+        "layout_archetype": "references/presets.md §9 retro-nostalgic 系统级复古语法完整性",
+        "flow_cohesion": "references/design-contract.md §3 组件七态交互闭环矩阵（按压硬位移 translate(2px,2px)）",
+        "scoped_exemptions": [
+            "允许全面采用 0px 直角、横纹标题栏与零高斯模糊的 2px/4px 硬边像素投影，暗色态切换为琥珀荧光 CRT（#FFB000）",
+        ],
+        "forbidden_mixes": [
+            "【系统语法自洽铁律】严禁一半现代毛玻璃圆角卡片、一半复古像素窗口混搭；非明确怀旧/合成器/创意专题严禁擅自选用本蓝图",
+        ],
+        "keywords": ["80年代", "80s", "90s", "复古", "怀旧", "像素", "crt", "macintosh", "老式电脑", "合成器", "retro"],
+    },
+}
+
+
+def _configure_utf8_stdio() -> None:
+    if sys.platform == "win32":
+        for stream in (sys.stdout, sys.stderr):
+            try:
+                stream.reconfigure(encoding="utf-8")
+            except (AttributeError, ValueError, OSError):
+                pass
+
+
+def _infer_target_from_query(query: str) -> str | None:
+    q = query.lower()
+    if any(k in q for k in ("圆屏", "方屏", "硬件屏", "车载", "手表", "穿戴", "oled", "hud", "嵌入式")):
+        return "hardware"
+    has_mobile = any(k in q for k in ("手机", "移动", "小程序", "app", "ios", "android", "h5", "触控"))
+    has_desktop = any(k in q for k in ("桌面", "客户端", "electron", "tauri", "mac", "windows", "pc", "工作台", "三栏", "后台"))
+    if has_mobile and has_desktop:
+        return "hybrid"
+    if has_mobile:
+        return "mobile"
+    if has_desktop:
+        return "desktop"
+    if any(k in q for k in ("官网", "落地页", "网站", "landing", "门户", "展览")):
+        return "web"
+    return None
+
+
+def _match_blueprint_by_query(query: str) -> tuple[str, list[str]]:
+    q = query.lower()
+    best_id = "multi-view-productivity"
+    best_score = 0
+    matched_terms: list[str] = []
+
+    for bp_id, bp in BLUEPRINTS.items():
+        hits = [kw for kw in bp["keywords"] if kw.lower() in q]
+        score = sum(len(kw) + 2 for kw in hits)
+        if score > best_score:
+            best_score = score
+            best_id = bp_id
+            matched_terms = hits
+
+    return best_id, matched_terms
+
+
+def extract_css_module_slice(module_id: str) -> str:
+    """从 assets/atelier-craft.css 精确切片提取 :root + 指定 Module + 通用微交互，物理剔除无关材质模块。"""
+    if not CRAFT_CSS_PATH.is_file():
+        return ""
+    raw = CRAFT_CSS_PATH.read_text(encoding="utf-8")
+    header_re = re.compile(
+        r"/\* -+\n\s*(Module [A-G]:[^\n]+|Shared Micro-Interaction[^\n]+)\n\s*-+ \*/"
+    )
+    matches = list(header_re.finditer(raw))
+    if not matches:
+        return raw
+
+    root_prelude = raw[: matches[0].start()].strip()
+    selected_blocks: list[str] = [root_prelude]
+
+    for idx, match in enumerate(matches):
+        block_start = match.start()
+        block_end = matches[idx + 1].start() if idx + 1 < len(matches) else len(raw)
+        title = match.group(1)
+        if title.startswith(f"{module_id}:") or title.startswith("Shared Micro-Interaction"):
+            selected_blocks.append(raw[block_start:block_end].strip())
+
+    return "\n\n".join(selected_blocks) + "\n"
+
+
+def resolve_blueprint(
+    domain: str | None,
+    query: str | None,
+    target: str | None,
+    preset_override: str | None,
+    include_css: bool,
+) -> dict[str, Any]:
+    matched_keywords: list[str] = []
+    if domain:
+        if domain not in BLUEPRINTS:
+            valid = ", ".join(BLUEPRINTS.keys())
+            raise ValueError(f"未知业务蓝图代号 '{domain}'。可选值：{valid}")
+        bp_id = domain
+    elif query and query.strip():
+        bp_id, matched_keywords = _match_blueprint_by_query(query)
+    else:
+        bp_id = "multi-view-productivity"
+
+    bp = BLUEPRINTS[bp_id]
+
+    canonical_target: str
+    if target:
+        t_key = TARGET_ALIASES.get(target.strip().lower())
+        if t_key is None:
+            valid_t = ", ".join(TARGET_CONSTRAINTS.keys())
+            raise ValueError(f"未知目标载体 '{target}'。可选值：{valid_t}")
+        canonical_target = t_key
+    elif query:
+        canonical_target = _infer_target_from_query(query) or bp["default_target"]
+    else:
+        canonical_target = bp["default_target"]
+
+    locked_preset = bp["preset"]
+    allowed_module = bp["css_module"]
+    compatibility_note: str | None = None
+
+    if preset_override:
+        p_clean = preset_override.strip().lower()
+        if p_clean not in PRESET_TO_DEFAULT_MODULE:
+            valid_p = ", ".join(PRESET_TO_DEFAULT_MODULE.keys())
+            raise ValueError(f"未知预设覆盖 '{preset_override}'。可选预设：{valid_p}")
+        if p_clean != locked_preset:
+            compatibility_note = (
+                f"已按显式指令将预设从默认 '{locked_preset}' 切换为 '{p_clean}'；"
+                f"为防止材质混搭冲突，允许的光学模块已同步重锁定为 '{PRESET_TO_DEFAULT_MODULE[p_clean]}'。"
+            )
+            locked_preset = p_clean
+            allowed_module = PRESET_TO_DEFAULT_MODULE[p_clean]
+
+    excluded_modules = [
+        f"{m_id}（{desc}）" for m_id, desc in ALL_MODULES.items() if m_id != allowed_module
+    ]
+    t_spec = TARGET_CONSTRAINTS[canonical_target]
+
+    result: dict[str, Any] = {
+        "blueprint_id": bp["id"],
+        "blueprint_title": bp["title"],
+        "matched_keywords": matched_keywords,
+        "target": t_spec,
+        "locked_preset": locked_preset,
+        "token_command": f"python scripts/export_tokens.py --preset {locked_preset} --format css",
+        "allowed_css_module": {
+            "module_id": allowed_module,
+            "description": ALL_MODULES[allowed_module],
+            "recommended_classes": bp["primary_classes"] if not compatibility_note else [],
+        },
+        "excluded_css_modules": excluded_modules,
+        "scoped_exemptions": bp["scoped_exemptions"],
+        "forbidden_mixes": bp["forbidden_mixes"],
+        "targeted_reading": [
+            f"references/presets.md（仅读 `{locked_preset}` 章节）",
+            bp["layout_archetype"],
+            bp["flow_cohesion"],
+            t_spec["reference_section"],
+        ],
+        "compatibility_note": compatibility_note,
+    }
+    if include_css:
+        result["extracted_css"] = extract_css_module_slice(allowed_module)
+    return result
+
+
+def _render_human(plan: dict[str, Any]) -> str:
+    t = plan["target"]
+    mod = plan["allowed_css_module"]
+    lines = [
+        f"=== Huangjue UI Atelier 确定性执行蓝图：{plan['blueprint_id']} ({plan['blueprint_title']}) ===",
+        f"• 锁定载体：{t['target_id']} — {t['label']} | 基准视口：{t['viewport_baseline']} | 最小热区：{t['min_hit_target']}",
+        f"• 锁定预设：{plan['locked_preset']}  (令牌导出：`{plan['token_command']}`)",
+        f"• 唯一允许 CSS 材质模块：{mod['module_id']} — {mod['description']}",
+    ]
+    if mod["recommended_classes"]:
+        lines.append(f"  推荐样式原语：{', '.join(mod['recommended_classes'])}")
+    if plan["compatibility_note"]:
+        lines.append(f"• 预设覆盖提示：{plan['compatibility_note']}")
+    lines.append("• 语境豁免白名单（允许使用的光学/色彩手法）：")
+    for item in plan["scoped_exemptions"]:
+        lines.append(f"  + {item}")
+    lines.append("• 互斥禁用红线（严禁跨风格串味混搭）：")
+    for item in plan["forbidden_mixes"]:
+        lines.append(f"  - {item}")
+    lines.append("• 端侧物理必守规则：")
+    for item in t["physical_rules"]:
+        lines.append(f"  * {item}")
+    lines.append("• 最小按需阅读路径（无需通读其余无关行业章节）：")
+    for idx, ref in enumerate(plan["targeted_reading"], start=1):
+        lines.append(f"  {idx}. {ref}")
+    if "extracted_css" in plan:
+        lines.extend(["", "/* --- 按需提取的纯净单模块光学 CSS 原语 --- */", plan["extracted_css"].rstrip()])
+    return "\n".join(lines) + "\n"
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="根据业务场景与目标载体，确定性锁定唯一预设、唯一 CSS 光学模块、豁免边界与最小阅读路径"
+    )
+    parser.add_argument(
+        "--domain",
+        default=None,
+        help="精确业务蓝图代号（运行 --list 查看全部 13 类正交业务蓝图）",
+    )
+    parser.add_argument(
+        "--query",
+        default=None,
+        help="自然语言需求描述（如 '三栏AI笔记和任务管理桌面端' 或 '柔和玻璃睡眠数据App'）",
+    )
+    parser.add_argument(
+        "--target",
+        default=None,
+        help="目标载体：desktop | mobile | web | hybrid | hardware（未传时自动从需求或蓝图推导）",
+    )
+    parser.add_argument(
+        "--preset",
+        default=None,
+        help="可选：显式指定预设覆盖并自动重锁对应 CSS 材质模块，防止混搭",
+    )
+    parser.add_argument(
+        "--include-css",
+        action="store_true",
+        help="直接切片输出当前唯一允许的 CSS 光学材质模块源码，物理屏蔽其余 6 类材质",
+    )
+    parser.add_argument(
+        "--list",
+        action="store_true",
+        dest="list_blueprints",
+        help="列出全部正交业务蓝图、默认载体、锁定预设与对应 CSS 模块",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        dest="as_json",
+        help="以结构化 JSON 输出完整执行蓝图",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    _configure_utf8_stdio()
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.list_blueprints:
+        items = [
+            {
+                "id": bp["id"],
+                "title": bp["title"],
+                "default_target": bp["default_target"],
+                "preset": bp["preset"],
+                "css_module": bp["css_module"],
+            }
+            for bp in BLUEPRINTS.values()
+        ]
+        if args.as_json:
+            print(json.dumps({"blueprints": items}, ensure_ascii=False, indent=2))
+        else:
+            for item in items:
+                print(
+                    f"- {item['id']} [{item['default_target']}] -> preset={item['preset']}, css={item['css_module']}\n"
+                    f"  {item['title']}"
+                )
+        return 0
+
+    try:
+        plan = resolve_blueprint(
+            domain=args.domain,
+            query=args.query,
+            target=args.target,
+            preset_override=args.preset,
+            include_css=args.include_css,
+        )
+    except ValueError as exc:
+        print(f"错误：{exc}", file=sys.stderr)
+        return 2
+
+    if args.as_json:
+        print(json.dumps(plan, ensure_ascii=False, indent=2))
+    else:
+        sys.stdout.write(_render_human(plan))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Huangjue UI Atelier — Modular Materiality & Motion Toolkit (v0.8.0)
-   IMPORTANT: Pick ONLY the material module matching the project's context!
-   Do NOT mix dark terminal rims, pastel cards, retro OS chrome, and 3D keys.
+   Huangjue UI Atelier — Modular Materiality & Motion Toolkit (v0.9.0)
+   IMPORTANT: Run `scripts/resolve_blueprint.py --include-css` to slice ONLY
+   the single CSS module (Module A–G) matching the current product context!
    ========================================================================== */
 
 :root {
@@ -96,7 +96,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Module B: Milky Frosted Acrylic & Airy Bento (Collaborative / Consumer / Life)
+   Module B: Frosted Glass, Emotional Soft-Glass Data, Spatial HUD & Warm Grain
    -------------------------------------------------------------------------- */
 .atelier-frosted-glass {
   background: var(--bg-glass, rgba(255, 255, 255, 0.66));
@@ -193,6 +193,22 @@
   color: #231f1b;
 }
 
+.atelier-spatial-hud {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-md, 16px);
+  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08);
+}
+
+.atelier-fluorescent-pill {
+  background: #b4f535;
+  color: #111317;
+  font-weight: 600;
+  border-radius: 9999px;
+}
+
 /* --------------------------------------------------------------------------
    Module C: Soft-3D Tactile Controls (Smart Hardware / Audio / Utility Apps)
    -------------------------------------------------------------------------- */
@@ -215,7 +231,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Module D: Deep Immersive Nebula & Spatial Floating HUD (AI / Gaming / BIM)
+   Module D: Deep Immersive Nebula, Chameleon Stage & Content-Fused Media Glass
    -------------------------------------------------------------------------- */
 .atelier-immersive-void {
   background-color: var(--bg-canvas, #09080e);
@@ -227,18 +243,6 @@
   color: var(--text-primary, #f5f4fa);
 }
 
-.atelier-spatial-hud {
-  background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: var(--radius-md, 16px);
-  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08);
-}
-
-/* --------------------------------------------------------------------------
-   Module E: Content-Driven Chameleon Stage, Media Glass & Avant-Garde Grid
-   -------------------------------------------------------------------------- */
 .atelier-chameleon-stage {
   /* Dynamically set --content-aura from product/album dominant color */
   background-color: #0b0b0e;
@@ -262,11 +266,25 @@
     0 16px 36px -10px rgba(0, 0, 0, 0.48);
 }
 
+/* --------------------------------------------------------------------------
+   Module E: Editorial Broadsheet Rules, Lookbook & Avant-Garde Viewfinder Grid
+   -------------------------------------------------------------------------- */
+.atelier-broadsheet-col {
+  border-right: 1px solid var(--border-subtle, #e7e2da);
+  padding-right: 16px;
+}
+
 .atelier-display-giant {
   font-size: clamp(2.5rem, 7.5vw, 5.5rem);
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.04em;
+}
+
+.atelier-display-giant:lang(zh),
+:lang(zh) .atelier-display-giant {
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 .atelier-viewfinder-cell {
@@ -374,12 +392,6 @@
     opacity var(--duration-fast) ease;
 }
 
-.atelier-fluorescent-pill {
-  background: #b4f535;
-  color: #111317;
-  font-weight: 600;
-  border-radius: 9999px;
-}
 .atelier-interactive {
   transition:
     transform var(--duration-fast) var(--ease-out-expo),
@@ -393,11 +405,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .atelier-bento-card,
-  .atelier-glass-bar,
-  .atelier-tactile-key,
-  .atelier-retro-btn,
-  .atelier-interactive {
+  [class^="atelier-"],
+  [class*=" atelier-"] {
     transition: none !important;
   }
 }

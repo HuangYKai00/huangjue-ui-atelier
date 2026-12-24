@@ -4,7 +4,7 @@ description: 全场景通用、桌面端与移动端优先的高定软件 UI/UX 
 license: MIT
 compatibility: 遵循通用 Agent Skill 规范，宿主中立；内置令牌导出与静态审计脚本仅使用 Python 3.10+ 标准库，支持 Windows、macOS 与 Linux，无需外部 API 密钥；浏览器实时渲染走查在无预览工具时自动优雅降级。
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
 ---
 
 # Huangjue UI Atelier
@@ -19,8 +19,8 @@ metadata:
 
 | 模式 | 适用场景 | 按需加载资源 | 默认交付与停止点 |
 | --- | --- | --- | --- |
-| **1. 立规 (`init`)** | 定基调、建设计系统、导主题变量 | [设计契约](references/design-contract.md)、[预设字典](references/presets.md)、`scripts/export_tokens.py` | 落盘 `DESIGN.md` 与设计令牌 |
-| **2. 新建 (`build`)** | 实现桌面、移动/小程序或网页界面 | [预设字典](references/presets.md)、[质感与版式抽屉](references/craft-recipes.md)、[设计契约](references/design-contract.md)、[双端规约](references/desktop-and-mobile.md)、按栈读 [技术栈](references/stack-adapters.md) | 按业务选配质感与构图后交付代码 |
+| **1. 立规 (`init`)** | 定基调、建设计系统、导主题变量 | `scripts/resolve_blueprint.py`、[设计契约](references/design-contract.md)、[预设字典](references/presets.md)、`scripts/export_tokens.py` | 落盘 `DESIGN.md` 与设计令牌 |
+| **2. 新建 (`build`)** | 实现桌面、移动/小程序、网页或硬件屏 | `scripts/resolve_blueprint.py`（先跑路由，再仅按输出定位读 [预设](references/presets.md) / [质感版式](references/craft-recipes.md) / [全链路流](references/product-flows-and-cohesion.md) / [双端规约](references/desktop-and-mobile.md) / [设计契约](references/design-contract.md) / [技术栈](references/stack-adapters.md)） | 锁定单一材质与构图后交付代码 |
 | **3. 调音 (`steer`)** | 界面拉高质感、降噪、增张力或紧凑化 | [总监调音与走查](references/steering-and-audit.md)、[质感与版式抽屉](references/craft-recipes.md) | 无损业务逻辑下完成视觉升级 |
 | **4. 重构 (`reconstruct`)** | 按参考截图借鉴风格或 1:1 还原 | [总监调音与走查](references/steering-and-audit.md)、[双端规约](references/desktop-and-mobile.md) | 区分借风格与还原后交付代码 |
 | **5. 体检 (`audit`)** | 排查 AI 味、扁平寡淡或无障碍隐患 | `scripts/audit_ui_code.py`、[总监调音与走查](references/steering-and-audit.md) | 输出分级报告（未授权修改时不改码） |
@@ -29,7 +29,10 @@ metadata:
 
 1. **自动探查优先**：静默检查目标仓库是否已有 `DESIGN.md`、主题变量、组件库与路由，优先继承现存品牌资产与设计体系，不擅自推翻存量规范。
 2. **最小打扰确认**：信息足够时直接执行；仅当“业务主体不明、目标载体（桌面 vs 移动）未知或覆盖现有设计存在风险”时，集中一次提问不超过 3 项。
-3. **因品制宜选方向（严禁所有项目套同一风格）**：若未指定风格，须按**产品自身性格**从 [预设字典](references/presets.md) 匹配起点——三栏文字/AI 工作台、成套任务/云盘后台、清爽金融与瑞士理性工具选 `precision-tool`，柔和玻璃透明数据、温暖颗粒家庭助手、极简阅读与 Bento 选 `frosted-airy`，设备调参选 `tactile-control`，海事地图调度与三栏监控选 `dense-cockpit`，电影单品/溶色媒体/电竞与 AI 应用选 `immersive-void`，文字密集报刊/画册静奢/艺术策展选 `editorial-narrative`，AI 硬件屏幕选 `industrial-hud`，80s 怀旧重构选 `retro-nostalgic`。
+3. **确定性蓝图路由（消除风格混搭与整库盲读）**：在 `init` 或 `build` 选型前，先运行零依赖路由引擎锁定**唯一预设、唯一允许的 CSS 光学模块（`Module A–G`）、语境豁免白名单与最小阅读章节**，严禁跨模块混搭冲突材质：
+   ```text
+   <python> scripts/resolve_blueprint.py --query "<业务与端侧描述>" --include-css
+   ```
 
 ## 第三步：核心执行流程
 
@@ -44,8 +47,8 @@ metadata:
 
 ### 模式 2：新建构建 (`build`) —— 语境驱动的两阶段（Two-Pass）
 
-1. **Pass 1（语境定调与全链路自审）**：动代码前先根据当前行业属性确立四要素——**端侧物理边界、单一主导材质语言（择一不混搭）、字阶主次反差、以及业务原生视觉主角**。若涉及多步骤复杂流程、多品牌共用 Bento、地图·列表·状态协同、策展式导航或智能硬件屏幕，须加读 [全链路流程与多模块统一](references/product-flows-and-cohesion.md)；若方案只是“均分灰框 + 均质列表”，立即按 [质感与版式抽屉](references/craft-recipes.md) 推翻重排。
-2. **Pass 2（令牌注入与分块精修）**：若项目尚无令牌则先运行 `scripts/export_tokens.py` 并按所选材质方向从 `assets/atelier-craft.css` 按需取用对应光学原语（只取匹配当前风格的模块，不堆砌无关样式）。分块落实中英混排标尺、`tabular-nums` 数字对齐、七态闭环与阻尼过渡（`cubic-bezier(0.16, 1, 0.3, 1)`），确保交互真实可用。
+1. **Pass 1（蓝图锁定与反模板自审）**：运行 `scripts/resolve_blueprint.py` 获取当前场景锁定的唯一材质模块、豁免边界与指定章节，仅按其返回的章节定位读取 [质感与版式抽屉](references/craft-recipes.md) 或 [全链路流程与多模块统一](references/product-flows-and-cohesion.md)，不加载无关行业的版式描述。对照端侧边界、单一材质语言、字阶反差与业务原生主角自审；若方案只是“均分灰框 + 均质列表”，立即推翻重排。
+2. **Pass 2（单模块原语注入与分块精修）**：运行 `scripts/export_tokens.py` 导出所锁预设令牌，并仅注入 `resolve_blueprint.py --include-css` 切片输出的**单一光学模块**（物理隔绝其余 6 类材质）。分块落实中英混排标尺、`tabular-nums` 数字对齐、七态闭环与阻尼过渡（`cubic-bezier(0.16, 1, 0.3, 1)`），确保交互真实可用。
 3. 构建完成后自动衔接**第四步验收门禁**，修完阻塞项再交付。
 
 ### 模式 3 & 4：总监调音 (`steer`) 与参考重构 (`reconstruct`)
