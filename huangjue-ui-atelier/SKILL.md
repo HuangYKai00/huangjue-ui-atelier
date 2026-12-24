@@ -4,7 +4,7 @@ description: 全场景通用、桌面端与移动端优先的高定软件 UI/UX 
 license: MIT
 compatibility: 遵循通用 Agent Skill 规范，宿主中立；内置令牌导出与静态审计脚本仅使用 Python 3.10+ 标准库，支持 Windows、macOS 与 Linux，无需外部 API 密钥；浏览器实时渲染走查在无预览工具时自动优雅降级。
 metadata:
-  version: "0.6.0"
+  version: "0.8.0"
 ---
 
 # Huangjue UI Atelier
@@ -29,7 +29,7 @@ metadata:
 
 1. **自动探查优先**：静默检查目标仓库是否已有 `DESIGN.md`、主题变量、组件库与路由，优先继承现存品牌资产与设计体系，不擅自推翻存量规范。
 2. **最小打扰确认**：信息足够时直接执行；仅当“业务主体不明、目标载体（桌面 vs 移动）未知或覆盖现有设计存在风险”时，集中一次提问不超过 3 项。
-3. **因品制宜选方向（严禁所有项目套同一风格）**：若未指定风格，须按**产品自身性格**从 [预设字典](references/presets.md) 匹配起点——资料库/评测后台与桌面效率工具选 `precision-tool`，空间玻璃/审批 Bento 与生活应用选 `frosted-airy`，设备遥控/调参工具选 `tactile-control`，三栏决策舱与重度终端选 `dense-cockpit`，电影级单品舞台/溶色流媒体/电竞与 AI 个性化应用选 `immersive-void`，黑白极简/轻奢电商/复古频道/自然企业站与先锋作品集选 `editorial-narrative`，AI 智能硬件内嵌屏幕与车载穿戴选 `industrial-hud`。
+3. **因品制宜选方向（严禁所有项目套同一风格）**：若未指定风格，须按**产品自身性格**从 [预设字典](references/presets.md) 匹配起点——三栏文字/AI 工作台、成套任务/云盘后台、清爽金融与瑞士理性工具选 `precision-tool`，柔和玻璃透明数据、温暖颗粒家庭助手、极简阅读与 Bento 选 `frosted-airy`，设备调参选 `tactile-control`，海事地图调度与三栏监控选 `dense-cockpit`，电影单品/溶色媒体/电竞与 AI 应用选 `immersive-void`，文字密集报刊/画册静奢/艺术策展选 `editorial-narrative`，AI 硬件屏幕选 `industrial-hud`，80s 怀旧重构选 `retro-nostalgic`。
 
 ## 第三步：核心执行流程
 
@@ -44,7 +44,7 @@ metadata:
 
 ### 模式 2：新建构建 (`build`) —— 语境驱动的两阶段（Two-Pass）
 
-1. **Pass 1（语境定调与全链路自审）**：动代码前先根据当前行业属性确立四要素——**端侧物理边界、单一主导材质语言（择一不混搭）、字阶主次反差、以及业务原生视觉主角**。若涉及多步骤复杂流程（问诊/选座锁位支付/电商闭环）、多模块/多频道统一或智能硬件内嵌屏幕，须加读 [全链路流程与多模块统一](references/product-flows-and-cohesion.md)；若方案只是“均分灰框 + 均质列表”，立即按 [质感与版式抽屉](references/craft-recipes.md) 推翻重排。
+1. **Pass 1（语境定调与全链路自审）**：动代码前先根据当前行业属性确立四要素——**端侧物理边界、单一主导材质语言（择一不混搭）、字阶主次反差、以及业务原生视觉主角**。若涉及多步骤复杂流程、多品牌共用 Bento、地图·列表·状态协同、策展式导航或智能硬件屏幕，须加读 [全链路流程与多模块统一](references/product-flows-and-cohesion.md)；若方案只是“均分灰框 + 均质列表”，立即按 [质感与版式抽屉](references/craft-recipes.md) 推翻重排。
 2. **Pass 2（令牌注入与分块精修）**：若项目尚无令牌则先运行 `scripts/export_tokens.py` 并按所选材质方向从 `assets/atelier-craft.css` 按需取用对应光学原语（只取匹配当前风格的模块，不堆砌无关样式）。分块落实中英混排标尺、`tabular-nums` 数字对齐、七态闭环与阻尼过渡（`cubic-bezier(0.16, 1, 0.3, 1)`），确保交互真实可用。
 3. 构建完成后自动衔接**第四步验收门禁**，修完阻塞项再交付。
 

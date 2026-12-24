@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""导出 Huangjue UI Atelier 五大正交审美预设与多平台设计令牌（v0.3.0）。
+"""导出 Huangjue UI Atelier 八大正交审美预设与多平台设计令牌（v0.8.0）。
 
 仅依赖 Python 3.10+ 标准库，支持根据具体产品语境导出 CSS Custom Properties、Tailwind 主题配置、
 结构化 JSON 令牌及跨平台客户端（Flutter / React Native）主题常量。
@@ -79,9 +79,9 @@ PRESETS: dict[str, dict[str, Any]] = {
     },
     "frosted-airy": {
         "id": "frosted-airy",
-        "name": "柔雾通透与温和色块",
+        "name": "柔和情感玻璃与透明感数据",
         "recommended_targets": ["desktop", "mobile", "hybrid", "web"],
-        "summary": "面向轻量协同看板、教育学习、日程与消费级应用的白润亚克力磨砂、温润大圆角留白与深炭反差锚点体系",
+        "summary": "面向情感化健康/财务数据洞察、轻量协同 Bento 与生活应用的柔和渐变玻璃、半透明数据图形与深炭反差锚点体系",
         "atmosphere": {"density": 4, "variance": 6, "motion": 6},
         "geometry": {
             "spacing_unit": "4px",
@@ -393,14 +393,68 @@ PRESETS: dict[str, dict[str, Any]] = {
             "danger": "#FF3D57",
         },
     },
+    "retro-nostalgic": {
+        "id": "retro-nostalgic",
+        "name": "80s 复古数字桌面与怀旧系统",
+        "recommended_targets": ["desktop", "web", "mobile"],
+        "summary": "面向 80s/90s 怀旧桌面重构、独立合成器/创意工具与复古互动专题的米灰横纹窗口、零模糊硬像素投影与琥珀荧光 CRT 体系",
+        "atmosphere": {"density": 6, "variance": 8, "motion": 4},
+        "geometry": {
+            "spacing_unit": "4px",
+            "radius_sm": "0px",
+            "radius_md": "0px",
+            "radius_lg": "2px",
+            "border_width": "2px",
+        },
+        "typography": {
+            "font_sans": "'JetBrains Mono', 'Geist Mono', 'IBM Plex Mono', Consolas, 'PingFang SC', 'Microsoft YaHei UI', monospace",
+            "font_mono": "'JetBrains Mono', 'Geist Mono', ui-monospace, Consolas, monospace",
+            "font_display": "'JetBrains Mono', 'IBM Plex Mono', Consolas, 'PingFang SC', monospace",
+            "weights": [400, 500, 700],
+            "cjk_body_line_height": 1.6,
+            "tabular_nums": True,
+        },
+        "palette_light": {
+            "bg_canvas": "#D8D0C0",
+            "bg_surface": "#F5F0E3",
+            "bg_elevated": "#FCF9F0",
+            "text_primary": "#1A1917",
+            "text_secondary": "#4A463E",
+            "text_muted": "#787266",
+            "border_subtle": "#B8B09E",
+            "border_strong": "#1A1917",
+            "accent_primary": "#2B5B84",
+            "accent_foreground": "#FFFFFF",
+            "success": "#2E6F40",
+            "warning": "#C86D1F",
+            "danger": "#B83227",
+        },
+        "palette_dark": {
+            "bg_canvas": "#12110E",
+            "bg_surface": "#1B1914",
+            "bg_elevated": "#24211A",
+            "text_primary": "#FFB000",
+            "text_secondary": "#CC8D00",
+            "text_muted": "#8C6200",
+            "border_subtle": "#4D3800",
+            "border_strong": "#FFB000",
+            "accent_primary": "#FFB000",
+            "accent_foreground": "#12110E",
+            "success": "#33FF66",
+            "warning": "#FFD166",
+            "danger": "#FF595E",
+        },
+    },
 }
 
 PRESET_ALIASES: dict[str, str] = {
     "fluid-consumer": "frosted-airy",
     "frosted-bento": "frosted-airy",
     "airy-pastel-mobile": "frosted-airy",
+    "emotional-glass": "frosted-airy",
     "tactile-neumorph": "tactile-control",
     "obsidian-cockpit": "dense-cockpit",
+    "retro-80s": "retro-nostalgic",
 }
 
 
@@ -464,6 +518,8 @@ def _render_css(preset: dict[str, Any]) -> str:
         for pname, pvals in OPTIONAL_PASTEL_SURFACES.items():
             lines.append(f"  --pastel-{pname}-bg: {pvals['bg']};")
             lines.append(f"  --pastel-{pname}-ink: {pvals['ink']};")
+        lines.append("  --glass-bar-top: rgba(78, 172, 248, 0.72);")
+        lines.append("  --glass-bar-bottom: rgba(126, 218, 194, 0.18);")
     lines.extend(
         [
             f"  --font-sans: {typo['font_sans']};",
@@ -622,7 +678,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--preset",
         default="precision-tool",
-        help="预设代号：precision-tool | frosted-airy | tactile-control | dense-cockpit | immersive-void | editorial-narrative | industrial-hud",
+        help="预设代号：precision-tool | frosted-airy | tactile-control | dense-cockpit | immersive-void | editorial-narrative | industrial-hud | retro-nostalgic",
     )
     parser.add_argument(
         "--format",

@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Huangjue UI Atelier — Modular Materiality & Motion Toolkit (v0.3.0)
+   Huangjue UI Atelier — Modular Materiality & Motion Toolkit (v0.8.0)
    IMPORTANT: Pick ONLY the material module matching the project's context!
-   Do NOT mix dark terminal rims, pastel cards, and 3D neumorphic keys together.
+   Do NOT mix dark terminal rims, pastel cards, retro OS chrome, and 3D keys.
    ========================================================================== */
 
 :root {
@@ -31,6 +31,44 @@
   background-color: var(--bg-surface);
   border-radius: var(--radius-lg, 12px);
   box-shadow: var(--shadow-surface);
+}
+
+/* Notis-style 3-Pane AI Writing & Knowledge Workbench */
+.atelier-tri-workbench {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr) 288px;
+  gap: 8px;
+  padding: 8px;
+  background-color: var(--bg-canvas, #f3f4f8);
+}
+
+.atelier-doc-canvas {
+  background-color: var(--bg-surface, #ffffff);
+  border-radius: var(--radius-lg, 14px);
+  padding: 32px 40px;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 28px -10px rgba(15, 23, 42, 0.06);
+}
+
+.atelier-side-pane {
+  padding: 12px;
+  border-radius: var(--radius-md, 10px);
+  color: var(--text-secondary);
+}
+
+/* Swiss International Style Rational Hairline Grid */
+.atelier-swiss-grid {
+  background-color: var(--bg-canvas, #f5f5f3);
+  border-top: 2px solid var(--text-primary, #111214);
+  border-bottom: 1px solid var(--border-strong, #c8cbd2);
+}
+
+/* Paylix-style Integer / Cents De-cluttered Finance Numerals */
+.atelier-num-cents {
+  font-size: 0.76em;
+  font-weight: 400;
+  color: var(--text-muted, #7e8596);
 }
 
 .atelier-well {
@@ -89,6 +127,70 @@
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.10),
     0 18px 36px -10px rgba(15, 18, 24, 0.30);
+}
+
+/* Emotional Soft-Glass, Ambient Pastel Gradient & Translucent Data Viz */
+.atelier-soft-aura-canvas {
+  background-color: var(--bg-canvas, #f5f6fb);
+  background-image:
+    radial-gradient(46% 42% at 16% 14%, rgba(255, 192, 172, 0.30), transparent 72%),
+    radial-gradient(48% 46% at 86% 20%, rgba(164, 210, 255, 0.30), transparent 74%),
+    radial-gradient(50% 48% at 52% 88%, rgba(176, 232, 212, 0.26), transparent 76%);
+  color: var(--text-primary, #161922);
+}
+
+.atelier-soft-glass-card {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: var(--radius-lg, 24px);
+  padding: 20px;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    0 16px 38px -12px rgba(31, 45, 72, 0.07);
+}
+
+.atelier-glass-bar {
+  background: linear-gradient(
+    180deg,
+    var(--glass-bar-top, rgba(78, 172, 248, 0.72)) 0%,
+    var(--glass-bar-bottom, rgba(126, 218, 194, 0.18)) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 12px 12px 6px 6px;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+    0 8px 20px -6px rgba(45, 112, 178, 0.14);
+  transform-origin: bottom center;
+  transition:
+    height 320ms var(--ease-out-expo),
+    transform var(--duration-normal) var(--ease-out-expo),
+    filter var(--duration-fast) ease;
+}
+
+.atelier-persona-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: var(--persona-bg, #fff0e6);
+  color: var(--persona-ink, #9a3412);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.08);
+}
+
+/* Niva-style Warm Organic Surface with Subtle Tactile Grain */
+.atelier-warm-grain {
+  background-color: #f7f3eb;
+  background-image:
+    radial-gradient(rgba(120, 92, 64, 0.055) 1px, transparent 0),
+    radial-gradient(rgba(120, 92, 64, 0.04) 1px, #f7f3eb 0);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+  color: #231f1b;
 }
 
 /* --------------------------------------------------------------------------
@@ -206,6 +308,53 @@
 }
 
 /* --------------------------------------------------------------------------
+   Module G: 80s Retro Desktop Window & Crisp Pixel Bevel Grammar
+   -------------------------------------------------------------------------- */
+.atelier-retro-window {
+  background: var(--bg-surface, #f5f0e3);
+  color: var(--text-primary, #1a1917);
+  border: 2px solid var(--border-strong, #1a1917);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 0 var(--border-strong, #1a1917);
+}
+
+.atelier-retro-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-bottom: 2px solid var(--border-strong, #1a1917);
+  background-color: var(--bg-elevated, #fcf9f0);
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0,
+    transparent 2px,
+    rgba(26, 25, 23, 0.18) 2px,
+    rgba(26, 25, 23, 0.18) 3px
+  );
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.atelier-retro-btn {
+  background: var(--bg-elevated, #fcf9f0);
+  color: var(--text-primary, #1a1917);
+  border: 2px solid var(--border-strong, #1a1917);
+  border-radius: 0;
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  box-shadow: 2px 2px 0 0 var(--border-strong, #1a1917);
+  transition: transform 80ms steps(2, end), box-shadow 80ms steps(2, end);
+}
+
+.atelier-retro-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 0 var(--border-strong, #1a1917);
+}
+
+/* --------------------------------------------------------------------------
    Shared Micro-Interaction Utilities (incl. Contextual Floating Bulk Bar)
    -------------------------------------------------------------------------- */
 .atelier-bulk-bar {
@@ -245,7 +394,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .atelier-bento-card,
+  .atelier-glass-bar,
   .atelier-tactile-key,
+  .atelier-retro-btn,
   .atelier-interactive {
     transition: none !important;
   }

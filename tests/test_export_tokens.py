@@ -15,6 +15,7 @@ EXPECTED_PRESETS = {
     "immersive-void",
     "editorial-narrative",
     "industrial-hud",
+    "retro-nostalgic",
 }
 
 
