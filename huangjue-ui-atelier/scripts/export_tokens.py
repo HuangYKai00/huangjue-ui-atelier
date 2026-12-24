@@ -341,6 +341,58 @@ PRESETS: dict[str, dict[str, Any]] = {
             "danger": "#EF4444",
         },
     },
+    "industrial-hud": {
+        "id": "industrial-hud",
+        "name": "工业未来主义与软硬一体设备 HUD",
+        "recommended_targets": ["desktop", "mobile", "hybrid"],
+        "summary": "面向 AI 智能硬件内嵌屏幕、车载穿戴、3D 硬件配套控制台的无界深曜石底、钛灰刻度与工业安全橙体系",
+        "atmosphere": {"density": 7, "variance": 6, "motion": 5},
+        "geometry": {
+            "spacing_unit": "4px",
+            "radius_sm": "4px",
+            "radius_md": "8px",
+            "radius_lg": "14px",
+            "border_width": "1px",
+        },
+        "typography": {
+            "font_sans": "'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', sans-serif",
+            "font_mono": "'JetBrains Mono', 'Geist Mono', ui-monospace, SFMono-Regular, Consolas, monospace",
+            "font_display": "'Geist', 'Inter', -apple-system, 'PingFang SC', sans-serif",
+            "weights": [400, 500, 700],
+            "cjk_body_line_height": 1.55,
+            "tabular_nums": True,
+        },
+        "palette_light": {
+            "bg_canvas": "#E6E8EC",
+            "bg_surface": "#F2F4F7",
+            "bg_elevated": "#FFFFFF",
+            "text_primary": "#111317",
+            "text_secondary": "#4A515E",
+            "text_muted": "#7C8494",
+            "border_subtle": "#D0D5DD",
+            "border_strong": "#98A2B3",
+            "accent_primary": "#E64A00",
+            "accent_foreground": "#FFFFFF",
+            "success": "#059669",
+            "warning": "#D97706",
+            "danger": "#E11D48",
+        },
+        "palette_dark": {
+            "bg_canvas": "#050608",
+            "bg_surface": "#0E1116",
+            "bg_elevated": "#171C24",
+            "text_primary": "#F4F6F9",
+            "text_secondary": "#8E96A4",
+            "text_muted": "#525A68",
+            "border_subtle": "#1C222D",
+            "border_strong": "#2E3747",
+            "accent_primary": "#FF5500",
+            "accent_foreground": "#FFFFFF",
+            "success": "#00E676",
+            "warning": "#FFB300",
+            "danger": "#FF3D57",
+        },
+    },
 }
 
 PRESET_ALIASES: dict[str, str] = {
@@ -570,7 +622,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--preset",
         default="precision-tool",
-        help="预设代号：precision-tool | frosted-airy | tactile-control | dense-cockpit | immersive-void | editorial-narrative",
+        help="预设代号：precision-tool | frosted-airy | tactile-control | dense-cockpit | immersive-void | editorial-narrative | industrial-hud",
     )
     parser.add_argument(
         "--format",

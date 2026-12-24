@@ -14,6 +14,7 @@ EXPECTED_PRESETS = {
     "dense-cockpit",
     "immersive-void",
     "editorial-narrative",
+    "industrial-hud",
 }
 
 
