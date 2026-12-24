@@ -12,6 +12,7 @@ EXPECTED_PRESETS = {
     "frosted-airy",
     "tactile-control",
     "dense-cockpit",
+    "immersive-void",
     "editorial-narrative",
 }
 

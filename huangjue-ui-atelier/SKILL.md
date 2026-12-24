@@ -4,7 +4,7 @@ description: 全场景通用、桌面端与移动端优先的高定软件 UI/UX 
 license: MIT
 compatibility: 遵循通用 Agent Skill 规范，宿主中立；内置令牌导出与静态审计脚本仅使用 Python 3.10+ 标准库，支持 Windows、macOS 与 Linux，无需外部 API 密钥；浏览器实时渲染走查在无预览工具时自动优雅降级。
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Huangjue UI Atelier
@@ -29,7 +29,7 @@ metadata:
 
 1. **自动探查优先**：静默检查目标仓库是否已有 `DESIGN.md`、主题变量、组件库与路由，优先继承现存品牌资产与设计体系，不擅自推翻存量规范。
 2. **最小打扰确认**：信息足够时直接执行；仅当“业务主体不明、目标载体（桌面 vs 移动）未知或覆盖现有设计存在风险”时，集中一次提问不超过 3 项。
-3. **因品制宜选方向（严禁所有项目套同一风格）**：若用户未指定风格，必须依据**产品自身性格**从 [预设字典](references/presets.md) 匹配最贴切的基础起点并按业务定制——专业效率/开发工具倾向 `precision-tool`，轻量协作/教育生活/个人日常倾向 `frosted-airy`，硬件智控/参数工具倾向 `tactile-control`，严肃高密度数据后台倾向 `dense-cockpit`，品牌官网/内容阅读倾向 `editorial-narrative`。
+3. **因品制宜选方向（严禁所有项目套同一风格）**：若用户未指定风格，必须依据**产品自身性格**从 [预设字典](references/presets.md) 匹配最贴切的基础起点并按业务定制——企业资料库/评测后台与桌面效率工具倾向 `precision-tool`，空间玻璃画布/节奏审批 Bento 与轻量生活应用倾向 `frosted-airy`，硬件智控/参数工具倾向 `tactile-control`，能源/工业三栏决策舱与重度多面板终端倾向 `dense-cockpit`，AI 原生软件/个人成长/游戏化工具倾向 `immersive-void`，品牌官网/深度阅读倾向 `editorial-narrative`。
 
 ## 第三步：核心执行流程
 
