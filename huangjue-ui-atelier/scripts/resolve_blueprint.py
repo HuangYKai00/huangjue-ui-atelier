@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v1.0.0）。
+"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v1.1.0）。
 
 仅依赖 Python 3.10+ 标准库。将业务域（Domain / 自然语言需求描述）与目标端侧载体（Target）
 确定性收敛为：
@@ -55,9 +55,9 @@ TARGET_CONSTRAINTS: dict[str, dict[str, Any]] = {
         "min_hit_target": "28x28px（常规按钮高 32px–36px）",
         "body_typography": "正文 13px–14px，行高 1.5–1.6，数字强制 tabular-nums",
         "physical_rules": [
-            "采用外框退让画布（padding: 8px）包裹纯白圆角悬浮主工作岛，顶部锁定 48px 单行紧凑命令栏（严禁写占屏 300px 的营销口号大页头与套娃统计大白卡）",
-            "锁定根视口高度，采用多栏独立滚动，严禁侧边栏随整页长滚动或手写老式通天政务深蓝条（#192943）",
-            "自定义标题栏预留 36px–44px 拖拽区，内部控件显式声明 no-drag；高频操作配 Cmd/Ctrl+K、Esc 与 :focus-visible",
+            "【正式生产软件铁律】严禁标注‘原型演示/交互原型/示例数据/模拟操作/非真实预览’等任何免责文案；一级导航页面严禁左上角加‘工作空间 / XXX’假面包屑，同屏严禁双标题或双搜索框",
+            "采用柔雾外框画布（padding: 8px）+ 液态微磨砂侧栏（.atelier-liquid-sidebar）+ 纯白悬浮主工作岛，通过 1 张 #141722 深色压舱主卡或 C 位宽幅画布打破全白寡淡感",
+            "锁定根视口高度与多栏独立滚动；自定义顶栏预留拖拽区与 no-drag，高频操作配 Cmd/Ctrl+K、Esc 与 :focus-visible",
         ],
         "reference_section": "references/desktop-and-mobile.md#2-桌面端物理交互规约desktop-app--workbench",
     },
@@ -136,40 +136,39 @@ ALL_MODULES: dict[str, str] = {
 BLUEPRINTS: dict[str, dict[str, Any]] = {
     "ai-notes-workbench": {
         "id": "ai-notes-workbench",
-        "title": "现代极简三栏文字、文档排版与 AI 知识工作台",
+        "title": "现代三栏文字、文档排版与 AI 创作工作坊",
         "default_target": "desktop",
         "preset": "precision-tool",
         "css_module": "Module A",
-        "primary_classes": [".atelier-tri-workbench", ".atelier-doc-canvas", ".atelier-compact-bar", ".atelier-paper-stage", ".atelier-a4-sheet"],
-        "domain_protagonist": "中央纯白高清晰正文浮岛，或右侧随排版格式实时联动的微缩 A4 纸张版式舞台（.atelier-paper-stage + .atelier-a4-sheet），严禁只摆 3 行文件名留半屏白板",
-        "layout_archetype": "references/golden-skeletons.md §2–§3（外框悬浮主岛 + 实时微缩 A4 纸张对照台） & references/craft-recipes.md §4.14",
+        "primary_classes": [".atelier-framed-shell", ".atelier-liquid-sidebar", ".atelier-compact-bar", ".atelier-paper-stage", ".atelier-a4-sheet", ".atelier-duotone-icon"],
+        "domain_protagonist": "【主舞台面积倒置】严禁左大宽表+右小邮票！采用‘196px 磨砂导航 + 300px 紧凑文件卡片轨 + 50%+ 宽幅高仿真 A4 纸张主舞台（420px+ 纸宽，含排版前后切换、红头印章环与字阶标尺批注）’",
+        "layout_archetype": "references/golden-skeletons.md §1–§2（三栏工作坊·C位宽幅纸张主舞台构图） & references/craft-recipes.md §4.14",
         "flow_cohesion": "references/product-flows-and-cohesion.md §2 法则 7（成套页面同构·单一原子多视图投影）",
         "scoped_exemptions": [
-            "允许外层画布使用 8%–10% 极淡顶光径向微晕托起中央纯白正文浮岛（#FFFFFF）",
+            "允许外层画布使用双点柔和微光氛围配液态微磨砂侧栏（.atelier-liquid-sidebar）与底部深色执行控制坞",
         ],
         "forbidden_mixes": [
-            "严禁写网页营销大口号页头、严禁用 ▦/▤/⌕ 伪字符冒充 SVG 图标、严禁挂 01/02 导航尾号与 ENGLISH / 01 眉标",
-            "严禁给左右侧栏套重边框或彩色卡片底，严禁混入玻璃渐变柱、多巴胺插画或复古像素框",
+            "严禁任何‘原型演示/示例数据/模拟处理/非真实预览’文案，严禁左上角加‘工作空间 /’假面包屑，严禁用 .paper-line 灰横条充当纸张正文",
+            "严禁让单调的文件表格占满大半个屏幕把纸张挤成小缩略图",
         ],
         "keywords": ["笔记", "文档", "写作", "排版", "批量打印", "公文", "知识库", "三栏", "编辑器", "notis", "notion", "ai工作台", "markdown", "workspace"],
     },
     "multi-view-productivity": {
         "id": "multi-view-productivity",
-        "title": "成套项目/资料/标书核验与云端模块化工作台",
+        "title": "成套项目/资料库/标书核验与云端模块化工作台",
         "default_target": "desktop",
         "preset": "precision-tool",
         "css_module": "Module A",
-        "primary_classes": [".atelier-framed-shell", ".atelier-island", ".atelier-compact-bar", ".atelier-metric-strip", ".atelier-evidence-canvas", ".atelier-ocr-bbox", ".atelier-bulk-bar"],
-        "domain_protagonist": "1px 一体式细线指标带 + 6–8 行饱满多状态列表 + 右侧原位仿真单据/证照高亮识别锚点画布（.atelier-evidence-canvas + .atelier-ocr-bbox），彻底取代虚线‘原件预览占位框’",
-        "layout_archetype": "references/golden-skeletons.md §2 & §4（48px 紧凑顶栏 + 原件高亮锚点切片核对台） & references/craft-recipes.md §4.1/§4.15",
+        "primary_classes": [".atelier-framed-shell", ".atelier-liquid-sidebar", ".atelier-dark-anchor", ".atelier-spectrum-bar", ".atelier-duotone-icon", ".atelier-evidence-canvas", ".atelier-ocr-bbox", ".atelier-bulk-bar"],
+        "domain_protagonist": "【拒绝全屏惨白单调表格】顶部采用‘1 张 #141722 深曜石高反差环形齐套率压舱主卡（.atelier-dark-anchor）+ 分段彩色健康度光谱卡（.atelier-spectrum-bar）’；列表配双色图标底座与效期进度微条；右侧渲染完整拟真证照版式与多锚点高亮框",
+        "layout_archetype": "references/golden-skeletons.md §1 & §3（深色压舱 Bento 概览 + 富图形清单 + 拟真证照台） & references/craft-recipes.md §4.15",
         "flow_cohesion": "references/product-flows-and-cohesion.md §1.5 多任务时限执行流 & §2 法则 4/7（原位抽屉 + 多视图同构投影）",
         "scoped_exemptions": [
-            "允许在表格选中 >=1 行时从底部弹性浮出深色批量操作坞（.atelier-bulk-bar）",
-            "允许使用水平多色分段容量条表达配额占比（替代低效 3D 饼图）",
+            "允许在浅色工作台中嵌入 1 张 #141722 深色压舱主卡与分段彩色光谱条打破全白寡淡感，选中行浮出深色批量操作坞",
         ],
         "forbidden_mixes": [
-            "严禁使用通天深蓝政务侧栏（#192943）、占屏营销大标语、灰框套三张统计白卡或虚线空预览占位框",
-            "严禁用 Unicode 方块符号冒充图标，严禁逐页孤立设计不同风格的顶栏和状态标签",
+            "严禁出现‘交互原型/虚构资料/示例预览’等任何免责字样，严禁左上角加假面包屑，严禁同屏出现两个页面标题或两个 Ctrl K 搜索框",
+            "严禁顶部拉一排苍白空洞的四等分白底数字格，严禁用灰色假横条（.paper-line）敷衍证照原件",
         ],
         "keywords": ["项目管理", "任务", "看板", "云盘", "文件管理", "资料库", "标书", "投标", "证照", "合同审查", "收录", "归档", "crm", "saas", "后台", "表格", "审批流", "flows", "orchestr"],
     },

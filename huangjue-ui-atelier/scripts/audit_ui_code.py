@@ -79,6 +79,26 @@ HOLLOW_PREVIEW_RE = re.compile(
     re.IGNORECASE,
 )
 
+PROTOTYPE_DISCLAIMER_RE = re.compile(
+    r"(?:"
+    r"原型演示|交互原型|交互演示模式|演示模式|演示操作|"
+    r"示例数据|虚构数据|虚构资料|示例材料|添加示例|示例批次|示例项目|示例预览|示例结果|"
+    r"模拟结果|模拟处理|模拟提交|模拟保存|模拟使用|"
+    r"示意\s*[·・]\s*非真实|非真实预览|仅供界面演示|"
+    r"不会读取或修改|不会修改或生成文件|不代表真实证照|不连接\s*AI"
+    r")"
+)
+
+MECHANICAL_BREADCRUMB_RE = re.compile(
+    r"(?:>\s*(?:工作空间|工作区|主工作区|首页|主菜单|主导航)\s*</(?:span|a|div)>\s*<(?:span|i)[^>]*>\s*/\s*</(?:span|i)>)|"
+    r"(?:class=['\"][^'\"]*\bbreadcrumbs?\b[^'\"]*['\"][^>]*>\s*(?:<button[^>]*>.*?</button>\s*)?<(?:span|a)[^>]*>\s*(?:工作空间|工作区|首页)\s*</(?:span|a)>)",
+    re.IGNORECASE,
+)
+
+WIREFRAME_PAPER_LINE_RE = re.compile(
+    r"class=['\"][^'\"]*\b(?:paper-line|mini-line)\b[^'\"]*['\"]"
+)
+
 NEON_GRADIENT_PATTERNS = (
     re.compile(
         r"bg-gradient-to-(?:[a-z]{1,2})\b[^\n\"'`]*\b(?:from|via|to)-(?:indigo|purple|violet|fuchsia)-\d{2,3}\b",
@@ -257,6 +277,49 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                     message=(
                         "检测到空洞的‘原件/图表预览占位框’套路；严禁用虚线空框应付核心业务对象，"
                         "必须构建真实可感知的业务视觉主角（如微缩 A4 排版纸张画布、带高亮识别框的单据切片或真实数据微图）。"
+                    ),
+                )
+            )
+
+        disclaimer_match = PROTOTYPE_DISCLAIMER_RE.search(line)
+        if disclaimer_match:
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="anti-slop.prototype-disclaimer",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        f"检测到破坏真实软件质感的演示免责字样 '{disclaimer_match.group(0)}'；"
+                        "交互原型必须作为直接指导研发落地的正式生产级软件界面，严禁在界面中标注‘原型演示/示例数据/模拟操作/非真实预览’等元文案。"
+                    ),
+                )
+            )
+
+        if MECHANICAL_BREADCRUMB_RE.search(line):
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="anti-slop.mechanical-breadcrumb",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        "检测到左上角机械拼接的伪层级面包屑（如 '工作空间 / XXX'）；"
+                        "一级导航页面严禁无脑塞入假面包屑或与下方主标题重复，面包屑仅限真正钻入 2 层以上子目录/子标段时使用。"
+                    ),
+                )
+            )
+
+        if WIREFRAME_PAPER_LINE_RE.search(line):
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="anti-slop.wireframe-paper-line",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        "检测到用灰色假横条（.paper-line / .mini-line）敷衍文档/证照预览；"
+                        "仿真纸张与证照画布必须呈现真实的版头、印章几何环与可阅读的中文排版正文，严禁画线框灰条凑数。"
                     ),
                 )
             )

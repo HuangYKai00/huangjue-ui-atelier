@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""导出 Huangjue UI Atelier 八大正交审美预设与多平台设计令牌（v1.0.0）。
+"""导出 Huangjue UI Atelier 八大正交审美预设与多平台设计令牌（v1.1.0）。
 
 仅依赖 Python 3.10+ 标准库，支持根据具体产品语境导出 CSS Custom Properties、Tailwind 主题配置、
 结构化 JSON 令牌及跨平台客户端（Flutter / React Native）主题常量。

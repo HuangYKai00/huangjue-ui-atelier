@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Huangjue UI Atelier — Modular Materiality & Motion Toolkit (v1.0.0)
+   Huangjue UI Atelier — Modular Materiality & Motion Toolkit (v1.1.0)
    IMPORTANT: Run `scripts/resolve_blueprint.py --include-css` to slice ONLY
    the single CSS module (Module A–G) matching the current product context!
    ========================================================================== */
@@ -15,16 +15,53 @@
    Module A: Precision Optical Rim & Framed Island (Productivity / Dev / SaaS)
    -------------------------------------------------------------------------- */
 .atelier-framed-shell {
-  background-color: var(--bg-canvas);
-  background-image: radial-gradient(
-    75% 45% at 50% -8%,
-    color-mix(in srgb, var(--accent-primary) 10%, transparent),
-    transparent 70%
-  );
+  background-color: var(--bg-canvas, #eef1f7);
+  background-image:
+    radial-gradient(52% 42% at 12% 0%, color-mix(in srgb, var(--accent-primary, #4f5de4) 11%, transparent), transparent 72%),
+    radial-gradient(46% 38% at 88% 4%, rgba(46, 158, 102, 0.07), transparent 72%);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   padding: 8px;
   gap: 8px;
+}
+
+.atelier-liquid-sidebar {
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: var(--radius-lg, 14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.atelier-dark-anchor {
+  background-color: #141722;
+  background-image: radial-gradient(75% 75% at 100% 0%, rgba(94, 106, 210, 0.24), transparent 70%);
+  color: #f4f6fb;
+  border-radius: var(--radius-lg, 14px);
+  padding: 16px 18px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 14px 28px -10px rgba(15, 20, 34, 0.28);
+}
+
+.atelier-spectrum-bar {
+  height: 8px;
+  border-radius: 9999px;
+  display: flex;
+  gap: 2px;
+  overflow: hidden;
+  background: var(--bg-elevated, #e8ebf2);
+}
+
+.atelier-duotone-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
 }
 
 .atelier-island {
@@ -105,14 +142,14 @@
 
 .atelier-a4-sheet {
   width: 100%;
-  max-width: 280px;
+  max-width: 440px;
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 4px;
-  padding: 24px 20px;
+  border-radius: 6px;
+  padding: 28px 32px;
   box-shadow:
     0 2px 6px rgba(15, 23, 42, 0.05),
-    0 16px 32px -12px rgba(15, 23, 42, 0.12);
+    0 20px 44px -12px rgba(15, 23, 42, 0.14);
   transition: padding var(--duration-normal) var(--ease-out-expo);
 }
 

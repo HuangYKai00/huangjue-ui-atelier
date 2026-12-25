@@ -106,6 +106,27 @@ class AuditUiCodeCliTests(unittest.TestCase):
             self.assertIn("anti-slop.eyebrow-and-index-cliche", rules)
             self.assertIn("anti-slop.hollow-preview-box", rules)
 
+    def test_v11_disclaimers_fake_breadcrumbs_and_wireframe_lines_blocked(self) -> None:
+        v2_slop_html = "\n".join(
+            [
+                "<header class='topbar'>",
+                "  <div class='top-left'><span class='crumb'>工作空间</span><span class='crumb-sep'>/</span><strong>批量排版</strong></div>",
+                "  <span class='demo-badge'>原型演示</span>",
+                "</header>",
+                "<div class='paper'><div class='paper-line'></div><p>示意 · 非真实预览</p></div>",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            sample = Path(tmpdir) / "V2Slop.html"
+            sample.write_text(v2_slop_html, encoding="utf-8")
+            res = self.run_cli(str(sample), "--strict", "--json")
+            self.assertEqual(res.returncode, 1)
+            report = json.loads(res.stdout)
+            rules = {item["rule_id"] for item in report["diagnostics"]}
+            self.assertIn("anti-slop.prototype-disclaimer", rules)
+            self.assertIn("anti-slop.mechanical-breadcrumb", rules)
+            self.assertIn("anti-slop.wireframe-paper-line", rules)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,7 +4,7 @@ description: 全场景通用、桌面端与移动端优先的高定软件 UI/UX 
 license: MIT
 compatibility: 遵循通用 Agent Skill 规范，宿主中立；内置令牌导出与静态审计脚本仅使用 Python 3.10+ 标准库，支持 Windows、macOS 与 Linux，无需外部 API 密钥；浏览器实时渲染走查在无预览工具时自动优雅降级。
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Huangjue UI Atelier
@@ -47,7 +47,7 @@ metadata:
 
 ### 模式 2：新建构建 (`build`) —— 语境驱动的两阶段（Two-Pass）
 
-1. **Pass 1（蓝图锁定与视觉主角建模）**：运行 `scripts/resolve_blueprint.py` 获取唯一材质模块与必配视觉主角，必读 [黄金骨架](references/golden-skeletons.md) 并仅按路由返回定位读 [质感与版式抽屉](references/craft-recipes.md) 或 [全链路流程与多模块统一](references/product-flows-and-cohesion.md)。**严禁桌面工具写占屏营销口号大页头、手写通天政务深蓝侧栏、只摆 3 行干瘪文字列表或画虚线空预览占位框**（文档类必做微缩 A4 纸张舞台，核验类必做原件高亮锚点切片）。
+1. **Pass 1（蓝图锁定、主舞台倒置与正式软件铁律）**：运行 `scripts/resolve_blueprint.py` 获取唯一材质模块与必配主角，必读 [黄金骨架](references/golden-skeletons.md)。**严守三条铁律**：① **100% 正式生产级软件界面**——即使交付静态交互原型，也严禁在界面任何角落标注“原型演示/示例数据/模拟操作/非真实预览”等免责字样；② **一级页面严禁左上角加“工作空间 / XXX”假面包屑**，同屏严禁双标题或双搜索框；③ **打破 95% 惨白大表格**——文档/创作类须把 `50%+` 主视野交给宽幅纸张/画布舞台（文件列收为紧凑卡片轨），资料/SaaS 类须配 `#141722` 深色压舱主卡与分段彩色光谱条，严禁画 `.paper-line` 假灰条。
 2. **Pass 2（单模块原语注入与精细矢量精修）**：运行 `scripts/export_tokens.py` 导出预设令牌，注入 `resolve_blueprint.py --include-css` 切片出的**单一光学模块**；所有图标统一使用 `1.5px–1.75px` 纯净 `<svg>`（严禁用 `▦/▤/⌕` 等字符凑数，严禁挂 `01/02` 导航尾号或 `ENGLISH / 01` 眉标），落实 `4px/8px` 标尺、`tabular-nums`、七态闭环与指数阻尼过渡。
 3. 构建完成后自动衔接**第四步验收门禁**，修完阻塞项再交付。
 
@@ -58,7 +58,7 @@ metadata:
 
 ## 第四步：确定性扫描与双视口验收门禁（所有写码任务必经）
 
-1. **静态严格零警告扫描（`--strict` 硬门禁）**：对新增或修改的 UI 文件（含 `.html/.css/.js/.tsx/.vue` 等）运行零依赖严格审计，机械拦截 Emoji 与 `▦/▤/⌕` 伪字符图标、`ENGLISH / 01` 眉标与 `01/02` 导航尾号、空洞虚线预览框、刺眼霓虹渐变、非 `4px/8px` 魔法间距、纯黑硬编码与无障碍硬伤：
+1. **静态严格零警告扫描（`--strict` 硬门禁）**：对新增或修改的 UI 文件（含 `.html/.css/.js/.tsx/.vue` 等）运行零依赖严格审计，机械硬拦截“原型演示/示例数据/非真实预览”免责字样、左上角“工作空间 /”机械假面包屑、`.paper-line` 假灰横条、Emoji 与 `▦/▤/⌕` 伪字符图标、`ENGLISH / 01` 眉标与 `01/02` 尾号、魔法间距及纯黑硬编码：
    ```text
    <python> scripts/audit_ui_code.py <目标文件或目录> --strict --json
    ```
