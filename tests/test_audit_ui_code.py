@@ -85,6 +85,27 @@ class AuditUiCodeCliTests(unittest.TestCase):
             rules = {item["rule_id"] for item in report["diagnostics"]}
             self.assertIn("craft.flat-monotony", rules)
 
+    def test_v1_oa_slop_shortcuts_are_hard_blocked(self) -> None:
+        slop_html = "\n".join(
+            [
+                "<div class='atelier-framed-shell'>",
+                "  <button data-page='format'><span>▤</span><span>批量排版</span><i>01</i></button>",
+                "  <div class='eyebrow'>MATERIAL LIBRARY / 资料管理</div>",
+                "  <div class='doc-box'><span>DOCUMENT PREVIEW</span><strong>原件预览区域</strong></div>",
+                "</div>",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            sample = Path(tmpdir) / "OaSlop.html"
+            sample.write_text(slop_html, encoding="utf-8")
+            res = self.run_cli(str(sample), "--strict", "--json")
+            self.assertEqual(res.returncode, 1)
+            report = json.loads(res.stdout)
+            rules = {item["rule_id"] for item in report["diagnostics"]}
+            self.assertIn("anti-slop.pseudo-glyph-icon", rules)
+            self.assertIn("anti-slop.eyebrow-and-index-cliche", rules)
+            self.assertIn("anti-slop.hollow-preview-box", rules)
+
 
 if __name__ == "__main__":
     unittest.main()

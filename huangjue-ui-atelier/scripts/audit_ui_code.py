@@ -18,6 +18,8 @@ SUPPORTED_EXTENSIONS = {
     ".html",
     ".css",
     ".scss",
+    ".js",
+    ".mjs",
     ".jsx",
     ".tsx",
     ".vue",
@@ -26,6 +28,14 @@ SUPPORTED_EXTENSIONS = {
     ".wxml",
     ".wxss",
 }
+SKIP_FILE_SUFFIXES = (
+    ".min.js",
+    ".min.css",
+    ".config.js",
+    ".config.mjs",
+    ".test.js",
+    ".spec.js",
+)
 DEFAULT_EXCLUDES = {
     ".git",
     "node_modules",
@@ -43,6 +53,30 @@ EMOJI_RE = re.compile(
     "\u2600-\u26FF"
     "\u2700-\u27BF"
     "]"
+)
+
+PSEUDO_GLYPH_ICON_RE = re.compile(
+    "["
+    "\u25A0-\u25FF"
+    "\u2315\u2304\u2318\u2328\u238B\u2399"
+    "\u23F0-\u23FA"
+    "]"
+)
+
+EYEBROW_SLOP_RE = re.compile(
+    r"(?:>\s*|['\"`])"
+    r"(?:0[1-9]\s*/\s*[A-Z][A-Z0-9 &_-]{2,}|[A-Z][A-Z0-9 &_-]{3,}\s*/\s*(?:0[1-9]\d*|[\u4e00-\u9fff]{2,}))"
+    r"(?:\s*<|['\"`])"
+)
+
+NAV_INDEX_CLICHE_RE = re.compile(
+    r"<(?:span|i)\b[^>]*class=['\"][^'\"]*(?:nav-tail|nav-index)[^'\"]*['\"][^>]*>\s*0[1-9]\s*</(?:span|i)>|"
+    r"<button\b[^>]*data-page=[^>]*>[^\n]*?<(?:i|span)\b[^>]*>\s*0[1-9]\s*</(?:i|span)>\s*</button>"
+)
+
+HOLLOW_PREVIEW_RE = re.compile(
+    r"(?:原件预览区域|文档预览占位|预览占位区|图表占位区|DOCUMENT\s+PREVIEW\s*<)",
+    re.IGNORECASE,
 )
 
 NEON_GRADIENT_PATTERNS = (
@@ -182,6 +216,51 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                 )
             )
 
+        glyph_match = PSEUDO_GLYPH_ICON_RE.search(line)
+        if glyph_match:
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="anti-slop.pseudo-glyph-icon",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        f"检测到用粗糙 Unicode 几何/符号字符 '{glyph_match.group(0)}' 冒充矢量图标；"
+                        "严禁用文本符号替代图标，请改用 1.5px–1.75px 统一描边的 <svg> 或标准矢量图标组件。"
+                    ),
+                )
+            )
+
+        eyebrow_match = EYEBROW_SLOP_RE.search(line)
+        nav_idx_match = NAV_INDEX_CLICHE_RE.search(line)
+        if eyebrow_match or nav_idx_match:
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="anti-slop.eyebrow-and-index-cliche",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        "检测到机械的全大写英文斜杠眉标（如 'SECTION / 01'）或导航栏 '01/02/03' 装饰尾号；"
+                        "桌面与现代软件应直接展示清晰中文业务标题，删除无意义的编号与英文眉标套路。"
+                    ),
+                )
+            )
+
+        if HOLLOW_PREVIEW_RE.search(line):
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="anti-slop.hollow-preview-box",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        "检测到空洞的‘原件/图表预览占位框’套路；严禁用虚线空框应付核心业务对象，"
+                        "必须构建真实可感知的业务视觉主角（如微缩 A4 排版纸张画布、带高亮识别框的单据切片或真实数据微图）。"
+                    ),
+                )
+            )
+
         for pattern in NEON_GRADIENT_PATTERNS:
             if pattern.search(line):
                 findings.append(
@@ -317,7 +396,12 @@ def _collect_targets(target: Path, excludes: set[str]) -> list[tuple[Path, str]]
 
     collected: list[tuple[Path, str]] = []
     for path in sorted(target.rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in SUPPORTED_EXTENSIONS:
+        lower_name = path.name.lower()
+        if (
+            not path.is_file()
+            or path.suffix.lower() not in SUPPORTED_EXTENSIONS
+            or lower_name.endswith(SKIP_FILE_SUFFIXES)
+        ):
             continue
         rel_parts = path.relative_to(target).parts
         if any(part in excludes for part in rel_parts):

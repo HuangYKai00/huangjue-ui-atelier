@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v0.9.0）。
+"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v1.0.0）。
 
 仅依赖 Python 3.10+ 标准库。将业务域（Domain / 自然语言需求描述）与目标端侧载体（Target）
 确定性收敛为：
@@ -55,9 +55,9 @@ TARGET_CONSTRAINTS: dict[str, dict[str, Any]] = {
         "min_hit_target": "28x28px（常规按钮高 32px–36px）",
         "body_typography": "正文 13px–14px，行高 1.5–1.6，数字强制 tabular-nums",
         "physical_rules": [
-            "锁定根视口高度，采用多栏独立滚动，严禁侧边栏随整页长滚动",
-            "自定义标题栏预留 36px–44px 拖拽区，内部所有交互控件显式声明 no-drag",
-            "高频操作支持键盘快捷键（Cmd/Ctrl+K、Esc 关闭）与清晰 :focus-visible 焦点环",
+            "采用外框退让画布（padding: 8px）包裹纯白圆角悬浮主工作岛，顶部锁定 48px 单行紧凑命令栏（严禁写占屏 300px 的营销口号大页头与套娃统计大白卡）",
+            "锁定根视口高度，采用多栏独立滚动，严禁侧边栏随整页长滚动或手写老式通天政务深蓝条（#192943）",
+            "自定义标题栏预留 36px–44px 拖拽区，内部控件显式声明 no-drag；高频操作配 Cmd/Ctrl+K、Esc 与 :focus-visible",
         ],
         "reference_section": "references/desktop-and-mobile.md#2-桌面端物理交互规约desktop-app--workbench",
     },
@@ -136,40 +136,42 @@ ALL_MODULES: dict[str, str] = {
 BLUEPRINTS: dict[str, dict[str, Any]] = {
     "ai-notes-workbench": {
         "id": "ai-notes-workbench",
-        "title": "现代极简三栏文字与 AI 知识工作台",
+        "title": "现代极简三栏文字、文档排版与 AI 知识工作台",
         "default_target": "desktop",
         "preset": "precision-tool",
         "css_module": "Module A",
-        "primary_classes": [".atelier-tri-workbench", ".atelier-doc-canvas", ".atelier-side-pane", ".atelier-kbd"],
-        "layout_archetype": "references/craft-recipes.md §4.14 现代极简三栏文字与 AI 知识工作台",
+        "primary_classes": [".atelier-tri-workbench", ".atelier-doc-canvas", ".atelier-compact-bar", ".atelier-paper-stage", ".atelier-a4-sheet"],
+        "domain_protagonist": "中央纯白高清晰正文浮岛，或右侧随排版格式实时联动的微缩 A4 纸张版式舞台（.atelier-paper-stage + .atelier-a4-sheet），严禁只摆 3 行文件名留半屏白板",
+        "layout_archetype": "references/golden-skeletons.md §2–§3（外框悬浮主岛 + 实时微缩 A4 纸张对照台） & references/craft-recipes.md §4.14",
         "flow_cohesion": "references/product-flows-and-cohesion.md §2 法则 7（成套页面同构·单一原子多视图投影）",
         "scoped_exemptions": [
             "允许外层画布使用 8%–10% 极淡顶光径向微晕托起中央纯白正文浮岛（#FFFFFF）",
         ],
         "forbidden_mixes": [
-            "严禁给左右侧栏套重边框或彩色卡片底（侧栏必须退入浅灰画布让位于中央正文岛）",
-            "严禁混入半透明彩色渐变柱、多巴胺几何插画、拟物 3D 键帽或复古像素框",
+            "严禁写网页营销大口号页头、严禁用 ▦/▤/⌕ 伪字符冒充 SVG 图标、严禁挂 01/02 导航尾号与 ENGLISH / 01 眉标",
+            "严禁给左右侧栏套重边框或彩色卡片底，严禁混入玻璃渐变柱、多巴胺插画或复古像素框",
         ],
-        "keywords": ["笔记", "文档", "写作", "知识库", "三栏", "编辑器", "notis", "notion", "ai工作台", "markdown", "workspace"],
+        "keywords": ["笔记", "文档", "写作", "排版", "批量打印", "公文", "知识库", "三栏", "编辑器", "notis", "notion", "ai工作台", "markdown", "workspace"],
     },
     "multi-view-productivity": {
         "id": "multi-view-productivity",
-        "title": "成套项目/任务管理与云端资料模块化工作台",
+        "title": "成套项目/资料/标书核验与云端模块化工作台",
         "default_target": "desktop",
         "preset": "precision-tool",
         "css_module": "Module A",
-        "primary_classes": [".atelier-framed-shell", ".atelier-island", ".atelier-bulk-bar", ".atelier-kbd"],
-        "layout_archetype": "references/craft-recipes.md §4.1 极简高密度四段式后台流 & §4.15 模块化云端资料后台",
+        "primary_classes": [".atelier-framed-shell", ".atelier-island", ".atelier-compact-bar", ".atelier-metric-strip", ".atelier-evidence-canvas", ".atelier-ocr-bbox", ".atelier-bulk-bar"],
+        "domain_protagonist": "1px 一体式细线指标带 + 6–8 行饱满多状态列表 + 右侧原位仿真单据/证照高亮识别锚点画布（.atelier-evidence-canvas + .atelier-ocr-bbox），彻底取代虚线‘原件预览占位框’",
+        "layout_archetype": "references/golden-skeletons.md §2 & §4（48px 紧凑顶栏 + 原件高亮锚点切片核对台） & references/craft-recipes.md §4.1/§4.15",
         "flow_cohesion": "references/product-flows-and-cohesion.md §1.5 多任务时限执行流 & §2 法则 4/7（原位抽屉 + 多视图同构投影）",
         "scoped_exemptions": [
             "允许在表格选中 >=1 行时从底部弹性浮出深色批量操作坞（.atelier-bulk-bar）",
             "允许使用水平多色分段容量条表达配额占比（替代低效 3D 饼图）",
         ],
         "forbidden_mixes": [
-            "严禁逐页孤立设计不同风格的顶栏和状态标签（列表/看板/时间轴必须锁定 48px 顶栏与同一任务原子）",
-            "严禁未选中行时常驻展示批量删除条挤占空间",
+            "严禁使用通天深蓝政务侧栏（#192943）、占屏营销大标语、灰框套三张统计白卡或虚线空预览占位框",
+            "严禁用 Unicode 方块符号冒充图标，严禁逐页孤立设计不同风格的顶栏和状态标签",
         ],
-        "keywords": ["项目管理", "任务", "看板", "云盘", "文件管理", "资料库", "crm", "saas", "后台", "表格", "审批流", "flows", "orchestr"],
+        "keywords": ["项目管理", "任务", "看板", "云盘", "文件管理", "资料库", "标书", "投标", "证照", "合同审查", "收录", "归档", "crm", "saas", "后台", "表格", "审批流", "flows", "orchestr"],
     },
     "swiss-single-utility": {
         "id": "swiss-single-utility",
@@ -502,6 +504,10 @@ def resolve_blueprint(
             "description": ALL_MODULES[allowed_module],
             "recommended_classes": bp["primary_classes"] if not compatibility_note else [],
         },
+        "domain_protagonist": bp.get(
+            "domain_protagonist",
+            "必须在主视口呈现具象的业务核心视觉主角（严禁仅放 3 行干瘪文字列表或虚线空预览占位框）",
+        ),
         "excluded_css_modules": excluded_modules,
         "scoped_exemptions": bp["scoped_exemptions"],
         "forbidden_mixes": bp["forbidden_mixes"],
@@ -529,6 +535,7 @@ def _render_human(plan: dict[str, Any]) -> str:
     ]
     if mod["recommended_classes"]:
         lines.append(f"  推荐样式原语：{', '.join(mod['recommended_classes'])}")
+    lines.append(f"• 必配业务视觉主角：{plan['domain_protagonist']}")
     if plan["compatibility_note"]:
         lines.append(f"• 预设覆盖提示：{plan['compatibility_note']}")
     lines.append("• 语境豁免白名单（允许使用的光学/色彩手法）：")

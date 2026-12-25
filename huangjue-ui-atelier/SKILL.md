@@ -4,7 +4,7 @@ description: 全场景通用、桌面端与移动端优先的高定软件 UI/UX 
 license: MIT
 compatibility: 遵循通用 Agent Skill 规范，宿主中立；内置令牌导出与静态审计脚本仅使用 Python 3.10+ 标准库，支持 Windows、macOS 与 Linux，无需外部 API 密钥；浏览器实时渲染走查在无预览工具时自动优雅降级。
 metadata:
-  version: "0.9.0"
+  version: "1.0.0"
 ---
 
 # Huangjue UI Atelier
@@ -20,9 +20,9 @@ metadata:
 | 模式 | 适用场景 | 按需加载资源 | 默认交付与停止点 |
 | --- | --- | --- | --- |
 | **1. 立规 (`init`)** | 定基调、建设计系统、导主题变量 | `scripts/resolve_blueprint.py`、[设计契约](references/design-contract.md)、[预设字典](references/presets.md)、`scripts/export_tokens.py` | 落盘 `DESIGN.md` 与设计令牌 |
-| **2. 新建 (`build`)** | 实现桌面、移动/小程序、网页或硬件屏 | `scripts/resolve_blueprint.py`（先跑路由，再仅按输出定位读 [预设](references/presets.md) / [质感版式](references/craft-recipes.md) / [全链路流](references/product-flows-and-cohesion.md) / [双端规约](references/desktop-and-mobile.md) / [设计契约](references/design-contract.md) / [技术栈](references/stack-adapters.md)） | 锁定单一材质与构图后交付代码 |
-| **3. 调音 (`steer`)** | 界面拉高质感、降噪、增张力或紧凑化 | [总监调音与走查](references/steering-and-audit.md)、[质感与版式抽屉](references/craft-recipes.md) | 无损业务逻辑下完成视觉升级 |
-| **4. 重构 (`reconstruct`)** | 按参考截图借鉴风格或 1:1 还原 | [总监调音与走查](references/steering-and-audit.md)、[双端规约](references/desktop-and-mobile.md) | 区分借风格与还原后交付代码 |
+| **2. 新建 (`build`)** | 实现桌面、移动/小程序、网页或硬件屏 | `scripts/resolve_blueprint.py`、[黄金骨架](references/golden-skeletons.md)，再按路由定位读 [预设](references/presets.md) / [质感版式](references/craft-recipes.md) / [全链路流](references/product-flows-and-cohesion.md) / [双端规约](references/desktop-and-mobile.md) / [设计契约](references/design-contract.md) / [技术栈](references/stack-adapters.md) | 落实业务视觉主角并零警告交付 |
+| **3. 调音 (`steer`)** | 界面拉高质感、降噪、增张力或紧凑化 | [总监调音与走查](references/steering-and-audit.md)、[黄金骨架](references/golden-skeletons.md)、[质感版式](references/craft-recipes.md) | 无损业务逻辑下完成视觉升级 |
+| **4. 重构 (`reconstruct`)** | 按参考截图借鉴风格或 1:1 还原 | [总监调音与走查](references/steering-and-audit.md)、[黄金骨架](references/golden-skeletons.md)、[双端规约](references/desktop-and-mobile.md) | 区分借风格与还原后交付代码 |
 | **5. 体检 (`audit`)** | 排查 AI 味、扁平寡淡或无障碍隐患 | `scripts/audit_ui_code.py`、[总监调音与走查](references/steering-and-audit.md) | 输出分级报告（未授权修改时不改码） |
 
 ## 第二步：业务语境推导与静默准备纪律
@@ -47,8 +47,8 @@ metadata:
 
 ### 模式 2：新建构建 (`build`) —— 语境驱动的两阶段（Two-Pass）
 
-1. **Pass 1（蓝图锁定与反模板自审）**：运行 `scripts/resolve_blueprint.py` 获取当前场景锁定的唯一材质模块、豁免边界与指定章节，仅按其返回的章节定位读取 [质感与版式抽屉](references/craft-recipes.md) 或 [全链路流程与多模块统一](references/product-flows-and-cohesion.md)，不加载无关行业的版式描述。对照端侧边界、单一材质语言、字阶反差与业务原生主角自审；若方案只是“均分灰框 + 均质列表”，立即推翻重排。
-2. **Pass 2（单模块原语注入与分块精修）**：运行 `scripts/export_tokens.py` 导出所锁预设令牌，并仅注入 `resolve_blueprint.py --include-css` 切片输出的**单一光学模块**（物理隔绝其余 6 类材质）。分块落实中英混排标尺、`tabular-nums` 数字对齐、七态闭环与阻尼过渡（`cubic-bezier(0.16, 1, 0.3, 1)`），确保交互真实可用。
+1. **Pass 1（蓝图锁定与视觉主角建模）**：运行 `scripts/resolve_blueprint.py` 获取唯一材质模块与必配视觉主角，必读 [黄金骨架](references/golden-skeletons.md) 并仅按路由返回定位读 [质感与版式抽屉](references/craft-recipes.md) 或 [全链路流程与多模块统一](references/product-flows-and-cohesion.md)。**严禁桌面工具写占屏营销口号大页头、手写通天政务深蓝侧栏、只摆 3 行干瘪文字列表或画虚线空预览占位框**（文档类必做微缩 A4 纸张舞台，核验类必做原件高亮锚点切片）。
+2. **Pass 2（单模块原语注入与精细矢量精修）**：运行 `scripts/export_tokens.py` 导出预设令牌，注入 `resolve_blueprint.py --include-css` 切片出的**单一光学模块**；所有图标统一使用 `1.5px–1.75px` 纯净 `<svg>`（严禁用 `▦/▤/⌕` 等字符凑数，严禁挂 `01/02` 导航尾号或 `ENGLISH / 01` 眉标），落实 `4px/8px` 标尺、`tabular-nums`、七态闭环与指数阻尼过渡。
 3. 构建完成后自动衔接**第四步验收门禁**，修完阻塞项再交付。
 
 ### 模式 3 & 4：总监调音 (`steer`) 与参考重构 (`reconstruct`)
@@ -58,11 +58,11 @@ metadata:
 
 ## 第四步：确定性扫描与双视口验收门禁（所有写码任务必经）
 
-1. **静态确定性扫描**：对新增或修改的 UI 文件运行零依赖审计脚本，排查 Emoji 图标、刺眼霓虹渐变、虚假占位词、非 4px/8px 魔法间距、纯黑硬编码、缺乏微交互层次及视口/无障碍硬伤：
+1. **静态严格零警告扫描（`--strict` 硬门禁）**：对新增或修改的 UI 文件（含 `.html/.css/.js/.tsx/.vue` 等）运行零依赖严格审计，机械拦截 Emoji 与 `▦/▤/⌕` 伪字符图标、`ENGLISH / 01` 眉标与 `01/02` 导航尾号、空洞虚线预览框、刺眼霓虹渐变、非 `4px/8px` 魔法间距、纯黑硬编码与无障碍硬伤：
    ```text
-   <python> scripts/audit_ui_code.py <目标文件或目录> --json
+   <python> scripts/audit_ui_code.py <目标文件或目录> --strict --json
    ```
-   检出 `error` 级问题时必须先行修复并复跑至通过。
+   检出任何 `error` 或 `warning` 时必须全部修复并复跑至 `passed: true`（零错误、零警告）后才允许交付。
 2. **双视口视觉闭环（支持优雅降级）**：
    - 若宿主具备本地预览与浏览器截图能力：在目标逻辑视口（桌面端 `1440×900`、移动端 `375×812`）实际渲染截图，对照 [总监调音与走查](references/steering-and-audit.md) 检查文字重叠、横向溢出、触控热区与视觉重心，修正偏差后交付。
    - 若宿主无浏览器渲染能力：如实说明已完成静态代码审计、未执行实时画面截图，并附带针对本次界面的 3～5 条关键人工视觉核验点，严禁伪造“已截图验证”结论。
