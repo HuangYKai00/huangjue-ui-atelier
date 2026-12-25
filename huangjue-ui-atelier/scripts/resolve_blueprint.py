@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v1.1.0）。
+"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v2.0.0）。
 
 仅依赖 Python 3.10+ 标准库。将业务域（Domain / 自然语言需求描述）与目标端侧载体（Target）
 确定性收敛为：
@@ -55,9 +55,9 @@ TARGET_CONSTRAINTS: dict[str, dict[str, Any]] = {
         "min_hit_target": "28x28px（常规按钮高 32px–36px）",
         "body_typography": "正文 13px–14px，行高 1.5–1.6，数字强制 tabular-nums",
         "physical_rules": [
-            "【正式生产软件铁律】严禁标注‘原型演示/交互原型/示例数据/模拟操作/非真实预览’等任何免责文案；一级导航页面严禁左上角加‘工作空间 / XXX’假面包屑，同屏严禁双标题或双搜索框",
-            "采用柔雾外框画布（padding: 8px）+ 液态微磨砂侧栏（.atelier-liquid-sidebar）+ 纯白悬浮主工作岛，通过 1 张 #141722 深色压舱主卡或 C 位宽幅画布打破全白寡淡感",
-            "锁定根视口高度与多栏独立滚动；自定义顶栏预留拖拽区与 no-drag，高频操作配 Cmd/Ctrl+K、Esc 与 :focus-visible",
+            "【正式上线生产视图契约】严禁出现‘设计评审版/原型演示/虚构材料/未连接设备/纸面为示意/TEST-001’等任何免责字样；一级页面严禁左上角加假面包屑，全面禁用裸 <select> 原生下拉框",
+            "【去边框空气感 Bento】告别满屏 1px 灰线切框！优先采用 97% 清透微雾大画布 + 60px 悬浮窄胶囊图标轨/居中胶囊页签 + 24px 无边框大圆角白卡（border: 0）+ 内部 #F6F7F9 无框软托盘",
+            "自定义顶栏预留拖拽区与 no-drag，高频操作配 Cmd/Ctrl+K、Esc 关闭浮层与清晰 :focus-visible 焦点环",
         ],
         "reference_section": "references/desktop-and-mobile.md#2-桌面端物理交互规约desktop-app--workbench",
     },
@@ -136,39 +136,39 @@ ALL_MODULES: dict[str, str] = {
 BLUEPRINTS: dict[str, dict[str, Any]] = {
     "ai-notes-workbench": {
         "id": "ai-notes-workbench",
-        "title": "现代三栏文字、文档排版与 AI 创作工作坊",
+        "title": "现代无框空气感文档工作坊、批量排版与 AI 创作空间",
         "default_target": "desktop",
-        "preset": "precision-tool",
-        "css_module": "Module A",
-        "primary_classes": [".atelier-framed-shell", ".atelier-liquid-sidebar", ".atelier-compact-bar", ".atelier-paper-stage", ".atelier-a4-sheet", ".atelier-duotone-icon"],
-        "domain_protagonist": "【主舞台面积倒置】严禁左大宽表+右小邮票！采用‘196px 磨砂导航 + 300px 紧凑文件卡片轨 + 50%+ 宽幅高仿真 A4 纸张主舞台（420px+ 纸宽，含排版前后切换、红头印章环与字阶标尺批注）’",
-        "layout_archetype": "references/golden-skeletons.md §1–§2（三栏工作坊·C位宽幅纸张主舞台构图） & references/craft-recipes.md §4.14",
+        "preset": "frosted-airy",
+        "css_module": "Module B",
+        "primary_classes": [".atelier-airy-canvas", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-lime-cta", ".atelier-pill-select"],
+        "domain_protagonist": "【无框空气感 Bento + 宽幅洁净纸面画布】左侧 60px 悬浮窄胶囊图标轨 + 中左 24px 无框大圆角队列白卡（内嵌 .atelier-soft-tray 文件软托盘与自定义胶囊格式菜单）+ 右侧宽幅洁净排版纸面主卡与 #161920 悬浮胶囊执行坞",
+        "layout_archetype": "references/golden-skeletons.md §1–§3（悬浮胶囊导航 + 无框大圆角 Bento 与洁净文档台）",
         "flow_cohesion": "references/product-flows-and-cohesion.md §2 法则 7（成套页面同构·单一原子多视图投影）",
         "scoped_exemptions": [
-            "允许外层画布使用双点柔和微光氛围配液态微磨砂侧栏（.atelier-liquid-sidebar）与底部深色执行控制坞",
+            "允许采用 97% 清透珍珠薄荷雾底或柔和桃雾/天青弥散玻璃底，配活力荧光青柠胶囊主按钮（#A3F53B 配 #111418 纯黑字）",
         ],
         "forbidden_mixes": [
-            "严禁任何‘原型演示/示例数据/模拟处理/非真实预览’文案，严禁左上角加‘工作空间 /’假面包屑，严禁用 .paper-line 灰横条充当纸张正文",
-            "严禁让单调的文件表格占满大半个屏幕把纸张挤成小缩略图",
+            "严禁任何‘设计评审版/虚构材料/未连接打印设备/纸面为示意’免责文案，严禁裸用原生 <select> 下拉框，严禁左上角塞‘工作空间 /’假面包屑",
+            "严禁满屏画 1px 灰色硬线框套框切格子，严禁用山寨 CSS 假红章或 .paper-line 假灰条",
         ],
         "keywords": ["笔记", "文档", "写作", "排版", "批量打印", "公文", "知识库", "三栏", "编辑器", "notis", "notion", "ai工作台", "markdown", "workspace"],
     },
     "multi-view-productivity": {
         "id": "multi-view-productivity",
-        "title": "成套项目/资料库/标书核验与云端模块化工作台",
+        "title": "现代无框 Bento 资料/标书/项目与云端协同套件",
         "default_target": "desktop",
-        "preset": "precision-tool",
-        "css_module": "Module A",
-        "primary_classes": [".atelier-framed-shell", ".atelier-liquid-sidebar", ".atelier-dark-anchor", ".atelier-spectrum-bar", ".atelier-duotone-icon", ".atelier-evidence-canvas", ".atelier-ocr-bbox", ".atelier-bulk-bar"],
-        "domain_protagonist": "【拒绝全屏惨白单调表格】顶部采用‘1 张 #141722 深曜石高反差环形齐套率压舱主卡（.atelier-dark-anchor）+ 分段彩色健康度光谱卡（.atelier-spectrum-bar）’；列表配双色图标底座与效期进度微条；右侧渲染完整拟真证照版式与多锚点高亮框",
-        "layout_archetype": "references/golden-skeletons.md §1 & §3（深色压舱 Bento 概览 + 富图形清单 + 拟真证照台） & references/craft-recipes.md §4.15",
-        "flow_cohesion": "references/product-flows-and-cohesion.md §1.5 多任务时限执行流 & §2 法则 4/7（原位抽屉 + 多视图同构投影）",
+        "preset": "frosted-airy",
+        "css_module": "Module B",
+        "primary_classes": [".atelier-airy-canvas", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-contrast-anchor", ".atelier-lime-cta", ".atelier-pill-select"],
+        "domain_protagonist": "【告别灰线框传统后台】采用 60px 悬浮窄胶囊图标轨 + 居中悬浮胶囊页签 + 24px 无边框大圆角 Bento 矩阵（34px 大字阶指标 + 内部无框软托盘分类块 + 90% 灰雾陪衬单柱青柠聚光图 + 1 张暖绿微光晕染的 #161920 深炭焦点卡 + 2x2 无框软托盘档案详情卡）",
+        "layout_archetype": "references/golden-skeletons.md §1–§2 & §4（旗舰无框 Bento 骨架 + 单柱聚光图表 + 自定义胶囊下拉）",
+        "flow_cohesion": "references/product-flows-and-cohesion.md §1.5 多任务时限执行流 & §2 法则 5/7（Bento 面积权重 + 成套视图同构）",
         "scoped_exemptions": [
-            "允许在浅色工作台中嵌入 1 张 #141722 深色压舱主卡与分段彩色光谱条打破全白寡淡感，选中行浮出深色批量操作坞",
+            "允许使用活力荧光青柠（#A3F53B 配黑字）主行动胶囊、高明度薄荷/暖杏/薰衣草微染色块（配深墨字）以及 1 张带微光晕染的深炭焦点卡",
         ],
         "forbidden_mixes": [
-            "严禁出现‘交互原型/虚构资料/示例预览’等任何免责字样，严禁左上角加假面包屑，严禁同屏出现两个页面标题或两个 Ctrl K 搜索框",
-            "严禁顶部拉一排苍白空洞的四等分白底数字格，严禁用灰色假横条（.paper-line）敷衍证照原件",
+            "严禁‘设计评审版/虚构样例/不连接本地文件/TEST-001’等任何免责字样与假编号，严禁裸用原生 <select>，严禁山寨黄框假红章证照画框",
+            "严禁满屏 1px 灰色边框表格切格子，严禁左上角机械假面包屑与同屏双搜索框",
         ],
         "keywords": ["项目管理", "任务", "看板", "云盘", "文件管理", "资料库", "标书", "投标", "证照", "合同审查", "收录", "归档", "crm", "saas", "后台", "表格", "审批流", "flows", "orchestr"],
     },

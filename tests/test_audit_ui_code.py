@@ -111,9 +111,11 @@ class AuditUiCodeCliTests(unittest.TestCase):
             [
                 "<header class='topbar'>",
                 "  <div class='top-left'><span class='crumb'>工作空间</span><span class='crumb-sep'>/</span><strong>批量排版</strong></div>",
-                "  <span class='demo-badge'>原型演示</span>",
+                "  <span class='demo-badge'>设计评审版</span>",
                 "</header>",
-                "<div class='paper'><div class='paper-line'></div><p>示意 · 非真实预览</p></div>",
+                "<div>当前内容为虚构材料，未连接文件处理与打印设备。编号 LX-TEST-SP-003</div>",
+                "<select><option>全部分类</option></select>",
+                "<div class='paper'><div class='paper-line'></div><p>纸面为示意</p></div>",
             ]
         )
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -126,6 +128,7 @@ class AuditUiCodeCliTests(unittest.TestCase):
             self.assertIn("anti-slop.prototype-disclaimer", rules)
             self.assertIn("anti-slop.mechanical-breadcrumb", rules)
             self.assertIn("anti-slop.wireframe-paper-line", rules)
+            self.assertIn("craft.raw-native-select", rules)
 
 
 if __name__ == "__main__":

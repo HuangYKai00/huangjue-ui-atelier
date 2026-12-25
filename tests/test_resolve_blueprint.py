@@ -45,8 +45,9 @@ class ResolveBlueprintAndConsistencyTests(unittest.TestCase):
         self.assertGreaterEqual(len(items), 12)
 
         cases = [
-            ("三栏AI笔记和知识工作台桌面端", "ai-notes-workbench", "desktop", "precision-tool", "Module A"),
+            ("三栏AI笔记和文档排版工作台桌面端", "ai-notes-workbench", "desktop", "frosted-airy", "Module B"),
             ("柔和玻璃睡眠与心率透明数据手机App", "emotional-data-app", "mobile", "frosted-airy", "Module B"),
+            ("加密大文件快传瑞士极简工具", "swiss-single-utility", "web", "precision-tool", "Module A"),
             ("海事船队地图监控调度台", "fleet-and-ops-cockpit", "desktop", "dense-cockpit", "Module A"),
             ("AI智能硬件圆屏OLED交互", "hardware-oled-hud", "hardware", "industrial-hud", "Module F"),
             ("80年代复古桌面合成器", "retro-80s-desktop", "desktop", "retro-nostalgic", "Module G"),
@@ -62,35 +63,35 @@ class ResolveBlueprintAndConsistencyTests(unittest.TestCase):
                 self.assertEqual(plan["allowed_css_module"]["module_id"], exp_mod)
 
     def test_css_module_slice_physically_isolates_unrelated_styles(self) -> None:
-        res_a = self.run_cli("--domain", "ai-notes-workbench", "--include-css", "--json")
+        res_a = self.run_cli("--domain", "swiss-single-utility", "--include-css", "--json")
         self.assertEqual(res_a.returncode, 0, res_a.stderr)
         css_a = json.loads(res_a.stdout)["extracted_css"]
-        self.assertIn(".atelier-tri-workbench", css_a)
-        self.assertIn(".atelier-doc-canvas", css_a)
+        self.assertIn(".atelier-swiss-grid", css_a)
         self.assertNotIn(".atelier-glass-bar", css_a)
         self.assertNotIn(".atelier-retro-window", css_a)
         self.assertNotIn(".atelier-oled-hud", css_a)
 
-        res_b = self.run_cli("--domain", "emotional-data-app", "--include-css", "--json")
+        res_b = self.run_cli("--domain", "multi-view-productivity", "--include-css", "--json")
         self.assertEqual(res_b.returncode, 0, res_b.stderr)
         css_b = json.loads(res_b.stdout)["extracted_css"]
-        self.assertIn(".atelier-soft-aura-canvas", css_b)
-        self.assertIn(".atelier-glass-bar", css_b)
-        self.assertNotIn(".atelier-tri-workbench", css_b)
+        self.assertIn(".atelier-airy-card", css_b)
+        self.assertIn(".atelier-pill-rail", css_b)
+        self.assertIn(".atelier-lime-cta", css_b)
+        self.assertNotIn(".atelier-swiss-grid", css_b)
         self.assertNotIn(".atelier-retro-window", css_b)
 
     def test_preset_override_relocks_css_module_to_prevent_conflict(self) -> None:
         res = self.run_cli(
             "--domain",
-            "ai-notes-workbench",
+            "multi-view-productivity",
             "--preset",
-            "frosted-airy",
+            "precision-tool",
             "--json",
         )
         self.assertEqual(res.returncode, 0, res.stderr)
         plan = json.loads(res.stdout)
-        self.assertEqual(plan["locked_preset"], "frosted-airy")
-        self.assertEqual(plan["allowed_css_module"]["module_id"], "Module B")
+        self.assertEqual(plan["locked_preset"], "precision-tool")
+        self.assertEqual(plan["allowed_css_module"]["module_id"], "Module A")
         self.assertTrue(plan["compatibility_note"])
 
     def test_every_blueprint_primary_class_exists_in_its_sliced_css_module(self) -> None:

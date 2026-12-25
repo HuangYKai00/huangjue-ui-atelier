@@ -1,117 +1,104 @@
-# 黄金结构骨架、C 位主舞台构图与正式软件真实度铁律（v1.1.0）
+# 黄金现代 Bento 骨架、悬浮胶囊导航与正式上线视图契约（v2.0.0）
 
-> 上级入口：[SKILL.md](../SKILL.md)（在 `build` 新建构建与 `reconstruct` 重构桌面/工作台界面时必读本文件，用于彻底消除“满屏惨白大表格 + 右侧小邮票预览 + 原型免责小广告 + 左上角无脑假面包屑”的平庸感）
+> 上级入口：[SKILL.md](../SKILL.md)（在 `build` 新建构建与 `reconstruct` 重构桌面/Web/移动工作台时必读本文件，彻底根除“满屏 1px 灰线框套框、死板 200px 左树菜单、原生 `<select>` 下拉框、山寨 CSS 假公章、以及自证免责小广告”的传统后台感）
 
 ## 目录
 
-- [1. 正式软件真实度与反平庸三大铁律（一票否决）](#1-正式软件真实度与反平庸三大铁律一票否决)
-- [2. 范式 I（文档/排版/创作类）：三栏工作坊 · C 位宽幅纸张主舞台构图](#2-范式-i文档排版创作类三栏工作坊--c-位宽幅纸张主舞台构图)
-- [3. 范式 II（资料库/标书/SaaS 类）：深色压舱 Bento 概览 + 富图形清单 + 拟真证照台](#3-范式-ii资料库标书saas-类深色压舱-bento-概览--富图形清单--拟真证照台)
-- [4. 标准 1.5px 纯净内联 SVG 矢量图标速查基线](#4-标准-15px-纯净内联-svg-矢量图标速查基线)
+- [1. 正式上线生产视图契约与反 ERP 框线四大铁律](#1-正式上线生产视图契约与反-erp-框线四大铁律)
+- [2. 旗舰骨架 A：60px 悬浮窄胶囊图标轨 + 居中胶囊页签 + 无边框空气感 Bento](#2-旗舰骨架-a60px-悬浮窄胶囊图标轨--居中胶囊页签--无边框空气感-bento)
+- [3. 旗舰骨架 B：柔和玻璃渐变工作坊与无边框软托盘文档台（拒绝山寨假公章）](#3-旗舰骨架-b柔和玻璃渐变工作坊与无边框软托盘文档台拒绝山寨假公章)
+- [4. 现代高精微组件规范（胶囊下拉、单柱聚光图表与纯净 1.6px SVG）](#4-现代高精微组件规范胶囊下拉单柱聚光图表与纯净-16px-svg)
 
 ---
 
-## 1. 正式软件真实度与反平庸三大铁律（一票否决）
+## 1. 正式上线生产视图契约与反 ERP 框线四大铁律
 
-实战对比证明，普通原型之所以跟一线 Behance 商业作品有巨大差距，根源不在代码没跑通，而在于犯了以下 3 类致命的“草稿化与白开水化”错误（均已接入 `scripts/audit_ui_code.py --strict` 硬报错拦截）：
+即使使用最强推理模型，只要掉进“画灰线切格子 + 写免责提示”的惯性，界面就会立刻变成丑陋压抑的传统后台。编码前必须 100% 遵守以下四条铁律（均由 `scripts/audit_ui_code.py --strict` 硬报错拦截）：
 
-1. **铁律一：100% 正式生产软件界面，绝对禁止任何“原型/示例/模拟”免责文案！**
-   - **定位**：交付的交互原型是**直接供后续研发 1:1 照着制作的正式软件界面**，绝不是低保真线框说明文档！
-   - **硬性封杀（出现即 `error`）**：界面任何角落（侧栏底、顶栏徽标、预览角标、按钮小字、弹窗、数据名）**严禁出现** `原型演示`、`交互原型`、`演示模式`、`演示操作`、`示例数据`、`虚构资料`、`添加示例材料`、`示例批次`、`模拟处理/结果`、`示意·非真实预览`、`仅供界面演示`、`不会读取或修改本机文件`！
-   - **正道**：所有按钮、状态与数据全部按真实正式产品撰写（如 `导入文档`、`扫描文件夹`、`开始批量排版`、`本地排版引擎就绪`）。若需向用户说明“静态页面未连接后端”，只能在对话回复或独立文档里说，**半个字都不准写进软件 UI 画面**！
-2. **铁律二：严禁左上角无脑塞假面包屑，严禁同屏双标题与双搜索框！**
-   - **硬性封杀（出现即 `error`）**：只要当前处于侧栏一级模块页（如“批量排版”“资料管理”），**严禁在顶栏左上角机械拼接 `工作空间 / XXX`、`工作区 / XXX`、`首页 / XXX` 伪面包屑**！面包屑仅限真正钻入 2 层以上深层子目录或具体标段子页时在列表区按需提供返回路径。
-   - **零重复原则**：同一视口内，当前模块标题**只准出现 1 次**，搜索框（`Ctrl K`）**只准出现 1 个**——绝不允许顶栏写一遍标题和搜索框，往下 50px 又写一遍大号 `<h1>` 和第二个搜索框！
-3. **铁律三：打破“95% 惨白大表格”，执行【C 位主舞台倒置 + 深色压舱锚点 + 图形化微组件】！**
-   - **为什么全白界面平庸寡淡**：如果把 75% 屏幕画成白底灰线的大表格，把真正的文档预览挤在右上角做成 `164px` 小邮票，或者在纸面上画几根灰色假横条（`.paper-line` 已硬报错拦截！），再好看的字体也会退化成无聊的电子表格。
-   - **视觉丰富度三件套（必配）**：
-     1. **主次面积倒置**：编辑/排版/预览类软件必须把 **50%+ 的中央/主右侧黄金面积交给 `400px–460px` 宽幅高仿真纸张主舞台**，文件队列收敛为 `280px–310px` 紧凑高密度卡片轨；
-     2. **深色反差压舱卡（`.atelier-dark-anchor`）**：在大面积浅色界面中，引入 **1 张 `#141722` 深曜石高反差状态主卡**（内嵌环形进度仪或核心指标）稳住整屏视觉重心，彻底告别苍白；
-     3. **数据图形化替代干瘪纯文字**：用**分段彩色健康度光谱条（`.atelier-spectrum-bar`）**、**剩余效期进度微条**、**双色柔光圆角文档徽章（`.atelier-duotone-icon`）**与**真实红头/红章几何环/排版标尺气泡**取代单调文字行。
+1. **铁律一：正式上线生产视图契约（Production View Layer — 零免责文字、零假测试编号）**
+   - **身份定位**：无论用户说“做界面”还是“做交互原型”，你交付的**就是最终上线给真实用户日常使用的正式版软件视图层**（底层文件读写、OCR 与打印驱动由客户端宿主层直接绑定）。
+   - **严厉封杀（命中即 `error`）**：界面像素内**绝对禁止**出现任何解释“这是评审/演示/未连设备”的免责文字与假编号——包括 `设计评审版`、`原型演示`、`交互原型`、`离线工作台`、`虚构材料/资料/样例`、`示例数据/材料/批次/项目`、`模拟处理/结果`、`纸面为示意`、`未连接文件处理与打印设备`、`不连接本地文件` 以及 `TEST-2026-0001` / `LX-TEST-003` 等测试假编号！按钮、文案、单号必须 100% 与正式商用软件一致。
+2. **铁律二：去边框化大圆角空气感（Zero-Border Airy Surfaces — 严禁满屏 1px 灰线框套框！）**
+   - **为什么之前像老后台**：满屏用 `1px solid #e3e6ee` 和 `8px` 小方框切出顶栏、左栏、外面板、内列表，框里套框、线割线，天然就是老式 ERP 账本。
+   - **现代高审美法则**：在明度 `97%` 的清透微雾大底板（`#F4F6F4`）上，所有主卡片一律采用 **`border: 0` 无边框 + `24px` 饱满大圆角 + 空气漫射浅柔影（`.atelier-airy-card`）+ `18px–22px` 充沛呼吸间距**；白卡片内部的子块一律采用 **`#F6F7F9` 无框圆角软托盘（`.atelier-soft-tray`，`border-radius: 16px`）** 或高明度微染色块（薄荷 `#DCF5EA` / 暖杏 `#FCECD8` / 柔紫 `#EAE5FE` 配深墨字），**彻底消灭框套框灰线**！
+3. **铁律三：悬浮胶囊导航拓扑（告别“200px 死板左菜单树 + 48px 通栏横线顶条”与左上假面包屑）**
+   - 一级模块页面**严禁在左上角塞 `工作空间 / XXX` 假面包屑**，严禁拉一条横跨全屏的 `border-bottom` 死板白顶条！
+   - 优先采用 **左侧独立悬浮的 `60px` 宽圆角胶囊图标轨（`.atelier-pill-rail` 纯白柔影轨或 `.atelier-pill-rail-dark` `#14161D` 纯黑胶囊轨）** + **顶部居中悬浮胶囊分段页签（`.atelier-floating-tabs`）**，让整个画布通透舒展。
+4. **铁律四：全面禁用浏览器原生 `<select>` 与山寨 CSS 假公章/假证件画框！**
+   - **禁止裸 `<select>`（命中即 `error`）**：原生 Windows 下拉黑三角框会瞬间摧毁设计感，一律改用胶囊分段器或自定义圆角胶囊弹出选择器（`.atelier-pill-select`）；
+   - **禁止山寨假公章框**：严禁用 HTML 粗糙拼贴黄框红圈“资料核验专用章”或医院挂号单式绿框表！改用**现代结构化 Bento 档案洞察卡（双色圆章图标 + `2×2` 无框软托盘元数据块 + 分段圆润胶囊健康度条）**与**洁净优雅的现代排版纸面卡**。
 
 ---
 
-## 2. 范式 I（文档/排版/创作类）：三栏工作坊 · C 位宽幅纸张主舞台构图
+## 2. 旗舰骨架 A：60px 悬浮窄胶囊图标轨 + 居中胶囊页签 + 无边框空气感 Bento
 
-适用于《文档工作台》、公文/标书排版器、PDF 工具、AI 写作与知识工作台。**严禁做成“左大宽表 + 右窄栏小邮票”**，必须采用 **三栏精密工作坊拓扑（`196px 柔雾磨砂导航 : 300px 紧凑批次卡片轨 : Fluid 宽幅双态纸张主舞台`）**：
+适用于《标书助手》、资料资产库、项目协同、金融看板与现代桌面办公套件（对齐一线商业案例的通透呼吸布局与鲜活青柠/深炭反差节奏）：
 
 ```html
-<div class="atelier-framed-shell" style="display:grid;grid-template-columns:196px 304px minmax(0,1fr);height:100dvh;">
-  <!-- 1. 左侧液态磨砂导航栏：零假文案，零 01/02 尾号 -->
-  <aside class="atelier-liquid-sidebar" style="display:flex;flex-direction:column;justify-content:space-between;padding:12px;">
-    <nav aria-label="主功能导航" style="display:flex;flex-direction:column;gap:4px;">
-      <!-- 1.6px 纯净 SVG 图标 + 真实待处理文件计数 -->
-    </nav>
-    <!-- 底部放真实引擎/配额状态卡，严禁写“原型演示” -->
-  </aside>
-
-  <!-- 2. 中栏：304px 紧凑高密度文件队列轨（取代霸占全屏的空旷白表格） -->
-  <section class="atelier-island" style="display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border-subtle);">
-    <!-- 顶栏直接放模块标题 + 导入按钮，不加“工作空间 /”假面包屑 -->
-    <header class="atelier-compact-bar">
-      <h1 style="font-size:14px;font-weight:600;margin:0;">待排版队列 (8)</h1>
-      <button type="button" class="atelier-interactive">导入文档</button>
-    </header>
-    <!-- 紧凑双行文档卡片流：双色柔光图标 + 文件名 + 诊断标签（如“3处字号待统一”） -->
-  </section>
-
-  <!-- 3. 右侧主舞台（占 50%+ 宽度）：C 位宽幅高仿真 A4 纸张舞台 + 顶部版式控制带 + 底部深色执行坞 -->
-  <main class="atelier-island" style="display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border-subtle);">
-    <header class="atelier-compact-bar">
-      <!-- 规范方案胶囊切换（单位红头通知 / 会议纪要 / 商务简报） + 排版前/排版后对照开关 -->
-    </header>
-    <div class="atelier-paper-stage" style="flex:1;overflow:auto;">
-      <!-- 420px+ 宽幅真实排版纸张（.atelier-a4-sheet），含真实红头横线、印章矢量环、完整中文段落与字阶标尺批注气泡 -->
+<div class="atelier-airy-canvas" style="min-height:100dvh;display:flex;flex-direction:column;gap:20px;">
+  <!-- 顶部通透无分割线头部：左品牌标识 + 中央悬浮胶囊页签坞 + 右侧圆润胶囊搜索与操作 -->
+  <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;">
+      <span style="width:36px;height:36px;border-radius:12px;background:#a3f53b;color:#111418;display:inline-flex;align-items:center;justify-content:center;">
+        <!-- 1.6px 纯净 SVG 品牌图形 -->
+      </span>
+      <span>标书助手</span>
     </div>
-  </main>
+
+    <nav class="atelier-floating-tabs" aria-label="核心模块切换">
+      <button type="button" style="border:0;border-radius:9999px;padding:8px 18px;background:#14161d;color:#ffffff;font-size:13px;font-weight:600;">资质档案库</button>
+      <button type="button" style="border:0;border-radius:9999px;padding:8px 18px;background:transparent;color:#5c6470;font-size:13px;font-weight:500;">智能收录核验</button>
+      <button type="button" style="border:0;border-radius:9999px;padding:8px 18px;background:transparent;color:#5c6470;font-size:13px;font-weight:500;">标段资格配对</button>
+    </nav>
+
+    <button type="button" class="atelier-lime-cta atelier-interactive">+ 收录新资质</button>
+  </header>
+
+  <!-- 主体：左侧 60px 独立悬浮窄胶囊图标轨 + 右侧不对称无边框大圆角 Bento 网格 -->
+  <div style="display:grid;grid-template-columns:60px minmax(0,1fr);gap:20px;align-items:start;">
+    <aside class="atelier-pill-rail" aria-label="快捷工具轨">
+      <!-- 42x42px 圆形图标按钮，激活态采用 #14161d 黑底白图标或 #a3f53b 青柠底黑图标 -->
+    </aside>
+
+    <!-- 无边框 24px 大圆角 Bento 矩阵（gap: 20px，零灰线切框！） -->
+    <main style="display:grid;grid-template-columns:1.55fr 1fr;gap:20px;">
+      <!-- 左列：大字阶核心指标卡 + 无边框圆润文件行卡片 -->
+      <section class="atelier-airy-card">
+        <!-- 34px 大数字（整数重墨 + 小数浅灰） + 内部 3 个 .atelier-soft-tray 无框分类软方块 -->
+      </section>
+
+      <!-- 右列：1 张带柔和暖绿内光晕的 #161920 深炭焦点卡 + 结构化无框元数据托盘详情卡 -->
+      <aside style="display:flex;flex-direction:column;gap:20px;">
+        <div class="atelier-contrast-anchor">
+          <!-- 当前绑定标段齐套率 + 活力青柠胶囊主按钮 -->
+        </div>
+        <div class="atelier-airy-card">
+          <!-- 选中档案的 2x2 .atelier-soft-tray 结构化字段矩阵（零山寨假红章！） -->
+        </div>
+      </aside>
+    </main>
+  </div>
 </div>
 ```
 
 ---
 
-## 3. 范式 II（资料库/标书/SaaS 类）：深色压舱 Bento 概览 + 富图形清单 + 拟真证照台
+## 3. 旗舰骨架 B：柔和玻璃渐变工作坊与无边框软托盘文档台（拒绝山寨假公章）
 
-适用于《标书助手》、企业资质资料库、云盘资产管理、CRM 与审批工作台。**废除苍白无力的 4 等分白底数字格**，用深浅反差 Bento 头部建立高级感：
-
-```html
-<!-- 顶部不对称深浅反差 Bento 概览带（拒绝全屏惨白） -->
-<section style="display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:12px;padding:16px;">
-  <!-- 压舱主卡：#141722 深曜石高反差卡 + SVG 环形齐套率仪表 -->
-  <div class="atelier-dark-anchor" style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
-    <div>
-      <div style="font-size:12px;color:#94a3b8;">当前标段资质齐套率</div>
-      <div class="atelier-numeric" style="font-size:26px;font-weight:700;margin-top:4px;">88.5%</div>
-      <div style="font-size:11px;color:#34d399;margin-top:4px;">距截标剩余 18 天 · 仅缺 1 项审计附件</div>
-    </div>
-    <!-- 52x52 SVG 环形进度仪 -->
-  </div>
-
-  <!-- 图形化健康度光谱卡：分段彩色光谱条直观呈现有效/临期/过期占比 -->
-  <div class="atelier-island" style="padding:16px;border:1px solid var(--border-subtle);display:flex;flex-direction:column;justify-content:space-between;">
-    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);">
-      <span>在库证照效期健康度</span>
-      <strong class="atelier-numeric" style="color:var(--text-primary);">24 份有效</strong>
-    </div>
-    <div class="atelier-spectrum-bar">
-      <span style="width:76%;background:#16a34a;"></span>
-      <span style="width:14%;background:#ea580c;"></span>
-      <span style="width:10%;background:#e11d48;"></span>
-    </div>
-  </div>
-</section>
-```
-
-- **右侧高拟真证照/单据核验面板要求**：必须渲染真实证照双线内框、红色矢量印章几何环、真实结构化证照字段（企业名称、统一社会信用代码/许可证号、发证机关、有效期限）及可交互高亮的 `.atelier-ocr-bbox` 识别定位框，**严禁使用 `.paper-line` 灰色占位横条或写“虚构资料·仅供演示”**！
+适用于《文档工作台》、批量排版/打印中心、AI 写作与现代创作工具：
+- **空间与配色**：采用柔和弥散微光底（`.atelier-soft-aura-canvas` 或 `.atelier-airy-canvas`），左侧悬浮窄胶囊轨，主视野拆为 **“左中：无边框大圆角批次队列白卡（内含 `.atelier-soft-tray` 圆润文档胶囊条目 + 自定义胶囊格式选择器 `.atelier-pill-select`） ↔ 右中：宽幅洁净现代排版纸面画布卡（四周充沛呼吸留白，底部悬浮 `#14161D` 胶囊操作坞配 `#A3F53B` 活力青柠执行主按钮）”**。
+- **纸面画布美学**：呈现干净考究的现代版式对比（清晰的标题字阶、舒适行距与右上角精致的版式参数微胶囊，如 `GB/T 9704 公文规范 · 28pt 行距`），绝不堆砌丑陋的浏览器原生 `<select>` 长条框。
 
 ---
 
-## 4. 标准 `1.5px` 纯净内联 SVG 矢量图标速查基线
+## 4. 现代高精微组件规范（胶囊下拉、单柱聚光图表与纯净 1.6px SVG）
 
-统一使用 `width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"`：
-
-- **文件夹 / 资料库**：`<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>`
-- **文档 / 排版**：`<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>`
-- **搜索框前缀**：`<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>`
-- **资质核验盾牌**：`<path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="m9 12 2 2 4-4"/>`
-- **批量打印**：`<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/>`
-- **历史归档盒**：`<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/>`
+1. **自定义胶囊选择器（替代原生 `<select>`）**：
+   - 使用 `<button type="button" class="atelier-pill-select">` 配合绝对定位的 `border-radius: 16px` 纯白无框柔影浮层菜单（`box-shadow: 0 18px 40px -10px rgba(15,23,42,0.12)`），点击展开圆角选项行。
+2. **90% 灰雾陪衬 + 10% 单柱荧光聚光图表**：
+   - 统计柱状图中，非焦点月份/分类一律使用 `#F1F3F5` 极淡圆角软柱（`border-radius: 12px`），仅将最高峰值或当前焦点柱点亮为 `#A3F53B` 活力青柠渐变（或柔和玻璃渐变），并在柱顶悬浮一枚 `#14161D` 深色圆角数值气泡！
+3. **纯净 `1.6px` 矢量 `<svg>` 图标路径**：
+   - 文件夹：`<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>`
+   - 文档：`<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>`
+   - 打印机：`<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/>`
+   - 盾牌核验：`<path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="m9 12 2 2 4-4"/>`

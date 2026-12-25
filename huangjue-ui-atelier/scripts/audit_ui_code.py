@@ -81,13 +81,18 @@ HOLLOW_PREVIEW_RE = re.compile(
 
 PROTOTYPE_DISCLAIMER_RE = re.compile(
     r"(?:"
-    r"原型演示|交互原型|交互演示模式|演示模式|演示操作|"
-    r"示例数据|虚构数据|虚构资料|示例材料|添加示例|示例批次|示例项目|示例预览|示例结果|"
-    r"模拟结果|模拟处理|模拟提交|模拟保存|模拟使用|"
-    r"示意\s*[·・]\s*非真实|非真实预览|仅供界面演示|"
-    r"不会读取或修改|不会修改或生成文件|不代表真实证照|不连接\s*AI"
+    r"设计评审版|内部评审版|评审演示版|原型演示|交互原型|交互演示模式|演示模式|演示操作|离线工作台|"
+    r"示例数据|虚构数据|虚构资料|虚构材料|虚构样例|样例数据|示例材料|添加示例|示例批次|示例项目|示例预览|示例结果|"
+    r"模拟结果|模拟处理|模拟提交|模拟保存|模拟使用|模拟批次|"
+    r"纸面为示意|示意\s*[·・]\s*非真实|非真实预览|仅供界面演示|仅供演示|资料核验专用|"
+    r"未连接[^\n<\"'`]{0,18}(?:设备|文件|打印|数据库|后端|AI)|"
+    r"不连接(?:本地|真实)?(?:文件|设备|AI)|"
+    r"不会读取或修改|不会修改或生成文件|不代表真实证照|"
+    r"(?:[A-Z]{1,5}-)?(?:TEST|DEMO|MOCK)-(?:[A-Z]{1,5}-)?\d{2,}"
     r")"
 )
+
+RAW_NATIVE_SELECT_RE = re.compile(r"<select\b", re.IGNORECASE)
 
 MECHANICAL_BREADCRUMB_RE = re.compile(
     r"(?:>\s*(?:工作空间|工作区|主工作区|首页|主菜单|主导航)\s*</(?:span|a|div)>\s*<(?:span|i)[^>]*>\s*/\s*</(?:span|i)>)|"
@@ -319,7 +324,21 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                     line=idx,
                     message=(
                         "检测到用灰色假横条（.paper-line / .mini-line）敷衍文档/证照预览；"
-                        "仿真纸张与证照画布必须呈现真实的版头、印章几何环与可阅读的中文排版正文，严禁画线框灰条凑数。"
+                        "请改用现代结构化元数据软托盘或真实排版段落，严禁画线框灰条凑数。"
+                    ),
+                )
+            )
+
+        if RAW_NATIVE_SELECT_RE.search(line):
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="craft.raw-native-select",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        "检测到裸用浏览器原生 <select> 下拉框；原生系统下拉箭头与灰框会严重拉低现代界面质感，"
+                        "请改用胶囊分段切换器（Segmented Pill）或自定义圆角下拉浮层菜单（Custom Popover Menu）。"
                     ),
                 )
             )

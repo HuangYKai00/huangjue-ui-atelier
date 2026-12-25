@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""导出 Huangjue UI Atelier 八大正交审美预设与多平台设计令牌（v1.1.0）。
+"""导出 Huangjue UI Atelier 八大正交审美预设与多平台设计令牌（v2.0.0）。
 
 仅依赖 Python 3.10+ 标准库，支持根据具体产品语境导出 CSS Custom Properties、Tailwind 主题配置、
 结构化 JSON 令牌及跨平台客户端（Flutter / React Native）主题常量。
@@ -33,9 +33,9 @@ PRESETS: dict[str, dict[str, Any]] = {
         "atmosphere": {"density": 7, "variance": 3, "motion": 5},
         "geometry": {
             "spacing_unit": "4px",
-            "radius_sm": "6px",
-            "radius_md": "10px",
-            "radius_lg": "12px",
+            "radius_sm": "8px",
+            "radius_md": "12px",
+            "radius_lg": "18px",
             "border_width": "1px",
         },
         "typography": {
@@ -47,19 +47,19 @@ PRESETS: dict[str, dict[str, Any]] = {
             "tabular_nums": True,
         },
         "palette_light": {
-            "bg_canvas": "#F3F4F8",
+            "bg_canvas": "#F5F6F8",
             "bg_surface": "#FFFFFF",
-            "bg_elevated": "#EAECEF",
-            "text_primary": "#12141A",
-            "text_secondary": "#4F5565",
-            "text_muted": "#7E8596",
-            "border_subtle": "#E3E6EE",
-            "border_strong": "#CDD2DF",
-            "accent_primary": "#5E6AD2",
+            "bg_elevated": "#EFF1F5",
+            "text_primary": "#111318",
+            "text_secondary": "#525866",
+            "text_muted": "#848B98",
+            "border_subtle": "#ECEEF3",
+            "border_strong": "#D8DCE6",
+            "accent_primary": "#2563EB",
             "accent_foreground": "#FFFFFF",
-            "success": "#15803D",
-            "warning": "#B45309",
-            "danger": "#BE123C",
+            "success": "#16A34A",
+            "warning": "#D97706",
+            "danger": "#E11D48",
         },
         "palette_dark": {
             "bg_canvas": "#090A0E",
@@ -79,15 +79,15 @@ PRESETS: dict[str, dict[str, Any]] = {
     },
     "frosted-airy": {
         "id": "frosted-airy",
-        "name": "柔和情感玻璃与透明感数据",
+        "name": "无框空气感 Bento、悬浮胶囊与柔和玻璃",
         "recommended_targets": ["desktop", "mobile", "hybrid", "web"],
-        "summary": "面向情感化健康/财务数据洞察、轻量协同 Bento 与生活应用的柔和渐变玻璃、半透明数据图形与深炭反差锚点体系",
+        "summary": "主力现代桌面与移动预设：97% 清透珍珠薄荷雾底、24px 无边框大圆角白卡、悬浮胶囊导航轨、活力青柠/温和微染色块与透明感数据体系",
         "atmosphere": {"density": 5, "variance": 6, "motion": 6},
         "geometry": {
             "spacing_unit": "4px",
             "radius_sm": "12px",
             "radius_md": "16px",
-            "radius_lg": "22px",
+            "radius_lg": "24px",
             "border_width": "1px",
         },
         "typography": {
@@ -99,21 +99,21 @@ PRESETS: dict[str, dict[str, Any]] = {
             "tabular_nums": True,
         },
         "palette_light": {
-            "bg_canvas": "#F2F5F3",
+            "bg_canvas": "#F4F6F4",
             "bg_surface": "#FFFFFF",
-            "bg_elevated": "#F6F8FA",
-            "anchor_surface": "#1E2025",
-            "anchor_foreground": "#F7F8FA",
-            "text_primary": "#14171F",
-            "text_secondary": "#5A6270",
-            "text_muted": "#8E96A4",
-            "border_subtle": "#EEF0F4",
-            "border_strong": "#DCE1E8",
-            "accent_primary": "#3E9B6C",
+            "bg_elevated": "#F6F7F9",
+            "anchor_surface": "#161920",
+            "anchor_foreground": "#F8FAFC",
+            "text_primary": "#111418",
+            "text_secondary": "#5C6470",
+            "text_muted": "#8E96A2",
+            "border_subtle": "#EFF1F4",
+            "border_strong": "#DFE3EA",
+            "accent_primary": "#16A34A",
             "accent_foreground": "#FFFFFF",
-            "success": "#2E9E66",
-            "warning": "#E08A1E",
-            "danger": "#E24C4B",
+            "success": "#16A34A",
+            "warning": "#EA580C",
+            "danger": "#E11D48",
         },
         "palette_dark": {
             "bg_canvas": "#0E1116",
@@ -520,6 +520,9 @@ def _render_css(preset: dict[str, Any]) -> str:
             lines.append(f"  --pastel-{pname}-ink: {pvals['ink']};")
         lines.append("  --glass-bar-top: rgba(78, 172, 248, 0.72);")
         lines.append("  --glass-bar-bottom: rgba(126, 218, 194, 0.18);")
+        lines.append("  --accent-lime: #A3F53B;")
+        lines.append("  --accent-lime-ink: #111418;")
+        lines.append("  --accent-coral: #FF5C28;")
     lines.extend(
         [
             f"  --font-sans: {typo['font_sans']};",
