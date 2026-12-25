@@ -69,6 +69,30 @@ EYEBROW_SLOP_RE = re.compile(
     r"(?:\s*<|['\"`])"
 )
 
+ALLCAPS_EYEBROW_TAG_RE = re.compile(
+    r"<(?:span|div|p|small)\b[^>]*class=['\"][^'\"]*\b(?:[a-z]+-)?eyebrow\b[^'\"]*['\"][^>]*>"
+    r"(?:\s*[A-Z][A-Z0-9 &_-]{3,}\s*|[^\n<]*['\"][A-Z][A-Z0-9 &_-]{3,}['\"][^\n<]*)"
+    r"</(?:span|div|p|small)>"
+)
+
+NTH_CHILD_BADGE_COLOR_RE = re.compile(
+    r":nth-(?:child|of-type)\(\s*\d*n[^)]*\)\s+[^{,\n]*\b(?:badge|tag|status|chip|filetype)\b[^{]*\{[^}]*\b(?:background|background-color|color)\s*:",
+    re.IGNORECASE,
+)
+
+NAV_CONTAINER_RE = re.compile(
+    r"<(aside|nav)\b([^>]*)>(.*?)</\1>",
+    re.IGNORECASE | re.DOTALL,
+)
+MOBILE_ONLY_NAV_ATTR_RE = re.compile(
+    r"\b(?:mobile|drawer|md:hidden|lg:hidden|sm:hidden)\b",
+    re.IGNORECASE,
+)
+NAV_ROUTE_ATTR_RE = re.compile(
+    r"\b(data-page|data-route|data-tab)\s*=\s*['\"]([^'\"]+)['\"]",
+    re.IGNORECASE,
+)
+
 NAV_INDEX_CLICHE_RE = re.compile(
     r"<(?:span|i)\b[^>]*class=['\"][^'\"]*(?:nav-tail|nav-index)[^'\"]*['\"][^>]*>\s*0[1-9]\s*</(?:span|i)>|"
     r"<button\b[^>]*data-page=[^>]*>[^\n]*?<(?:i|span)\b[^>]*>\s*0[1-9]\s*</(?:i|span)>\s*</button>"
@@ -287,8 +311,9 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
             )
 
         eyebrow_match = EYEBROW_SLOP_RE.search(line)
+        allcaps_eyebrow_match = ALLCAPS_EYEBROW_TAG_RE.search(line)
         nav_idx_match = NAV_INDEX_CLICHE_RE.search(line)
-        if eyebrow_match or nav_idx_match:
+        if eyebrow_match or allcaps_eyebrow_match or nav_idx_match:
             findings.append(
                 AuditDiagnostic(
                     rule_id="anti-slop.eyebrow-and-index-cliche",
@@ -296,8 +321,22 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                     file=display_path,
                     line=idx,
                     message=(
-                        "检测到机械的全大写英文斜杠眉标（如 'SECTION / 01'）或导航栏 '01/02/03' 装饰尾号；"
-                        "桌面与现代软件应直接展示清晰中文业务标题，删除无意义的编号与英文眉标套路。"
+                        "检测到全大写英文装饰眉标（如 .eyebrow 'FORMAT SETTINGS' / 'SECTION / 01'）或导航栏 '01/02' 尾号套路；"
+                        "现代软件卡片应直接使用干净克制的业务标题，严禁在每个标题头顶堆砌全大写英文翻译眉标。"
+                    ),
+                )
+            )
+
+        if NTH_CHILD_BADGE_COLOR_RE.search(line):
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="craft.nth-child-random-color",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        "检测到使用 :nth-child / :nth-of-type 按行号给徽章或状态标签伪随机循环刷色；"
+                        "色彩必须严格绑定真实数据类型与状态属性（如 .is-doc / .is-sheet / .is-pdf），严禁同一类型因行号不同变色。"
                     ),
                 )
             )
@@ -517,6 +556,40 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                         message="检测到纯图标 <button> 缺失 aria-label 或 title；请补充可访问性标签以便屏幕阅读器与键盘用户识别。",
                     )
                 )
+
+        seen_route_sets: dict[tuple[str, tuple[str, ...]], int] = {}
+        for nav_match in NAV_CONTAINER_RE.finditer(cleaned):
+            nav_attrs = nav_match.group(2)
+            if MOBILE_ONLY_NAV_ATTR_RE.search(nav_attrs):
+                continue
+            nav_body = nav_match.group(3)
+            by_attr: dict[str, list[str]] = {}
+            for r_match in NAV_ROUTE_ATTR_RE.finditer(nav_body):
+                attr_key = r_match.group(1).lower()
+                route_val = r_match.group(2).strip()
+                if route_val and route_val not in by_attr.setdefault(attr_key, []):
+                    by_attr[attr_key].append(route_val)
+            for attr_key, route_list in by_attr.items():
+                if len(route_list) < 2:
+                    continue
+                sig = (attr_key, tuple(sorted(route_list)))
+                nav_line = _line_of_offset(cleaned, nav_match.start())
+                if sig in seen_route_sets:
+                    joined_routes = ", ".join(route_list)
+                    findings.append(
+                        AuditDiagnostic(
+                            rule_id="architecture.duplicate-primary-nav",
+                            severity="error",
+                            file=display_path,
+                            line=nav_line,
+                            message=(
+                                f"检测到同屏多个导航容器重复绑定了完全相同的一级路由集合（{attr_key}: {joined_routes}）；"
+                                "请遵循正交单轨导航原则（左轨切换一级业务模块时，顶部胶囊坞只准用于当前页内二级视图筛选，或只保留单一主导航）。"
+                            ),
+                        )
+                    )
+                else:
+                    seen_route_sets[sig] = nav_line
 
     non_empty_lines = sum(1 for ln in lines if ln.strip())
     if (

@@ -215,6 +215,65 @@ class AuditUiCodeCliTests(unittest.TestCase):
             res_ok = self.run_cli(str(root), "--strict", "--json")
             self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
 
+    def test_v220_duplicate_nav_allcaps_eyebrow_spam_and_nth_child_badge_colors_blocked(
+        self,
+    ) -> None:
+        flawed_html = "\n".join(
+            [
+                "<aside class='atelier-pill-rail'>",
+                "  <button data-page='alpha' aria-label='模块A'><svg viewBox='0 0 24 24'></svg></button>",
+                "  <button data-page='beta' aria-label='模块B'><svg viewBox='0 0 24 24'></svg></button>",
+                "</aside>",
+                "<nav class='atelier-floating-tabs'>",
+                "  <button data-page='alpha'>模块A</button>",
+                "  <button data-page='beta'>模块B</button>",
+                "</nav>",
+                "<section><span class='eyebrow'>FORMAT SETTINGS</span><h2>本批设置</h2></section>",
+            ]
+        )
+        flawed_css = "\n".join(
+            [
+                ".row:nth-child(3n+2) .atelier-filetype-badge { background: #fdf0e1; color: #9b5c20; }",
+                ".card { transition: opacity 150ms ease; }",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            (root / "index.html").write_text(flawed_html, encoding="utf-8")
+            (root / "style.css").write_text(flawed_css, encoding="utf-8")
+            res = self.run_cli(str(root), "--strict", "--json")
+            self.assertEqual(res.returncode, 1)
+            report = json.loads(res.stdout)
+            rules = {item["rule_id"] for item in report["diagnostics"]}
+            self.assertIn("architecture.duplicate-primary-nav", rules)
+            self.assertIn("anti-slop.eyebrow-and-index-cliche", rules)
+            self.assertIn("craft.nth-child-random-color", rules)
+
+            # Orthogonal nav (data-page vs data-view), clean Chinese titles, and semantic classes pass --strict
+            clean_html = "\n".join(
+                [
+                    "<aside class='atelier-pill-rail'>",
+                    "  <button data-page='alpha' aria-label='模块A'><svg viewBox='0 0 24 24'></svg></button>",
+                    "  <button data-page='beta' aria-label='模块B'><svg viewBox='0 0 24 24'></svg></button>",
+                    "</aside>",
+                    "<nav class='atelier-floating-tabs'>",
+                    "  <button data-view='all'>全部</button>",
+                    "  <button data-view='pending'>待处理</button>",
+                    "</nav>",
+                    "<section><h2 class='atelier-balanced-title'>本批设置</h2></section>",
+                ]
+            )
+            clean_css = "\n".join(
+                [
+                    ".atelier-filetype-badge.is-sheet { background: #e0f6ec; color: #16794f; }",
+                    ".card { transition: opacity 150ms ease; }",
+                ]
+            )
+            (root / "index.html").write_text(clean_html, encoding="utf-8")
+            (root / "style.css").write_text(clean_css, encoding="utf-8")
+            res_ok = self.run_cli(str(root), "--strict", "--json")
+            self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

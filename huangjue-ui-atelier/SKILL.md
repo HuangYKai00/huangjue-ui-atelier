@@ -4,7 +4,7 @@ description: 全场景通用、桌面端与移动端优先的高定软件 UI/UX 
 license: MIT
 compatibility: 遵循通用 Agent Skill 规范，宿主中立；内置令牌导出与静态审计脚本仅使用 Python 3.10+ 标准库，支持 Windows、macOS 与 Linux，无需外部 API 密钥；浏览器实时渲染走查在无预览工具时自动优雅降级。
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # Huangjue UI Atelier
@@ -47,8 +47,12 @@ metadata:
 
 ### 模式 2：新建构建 (`build`) —— 语境驱动的两阶段（Two-Pass）
 
-1. **Pass 1（蓝图锁定与多卡错落 Bento 重构）**：运行 `scripts/resolve_blueprint.py` 锁定预设与模块，必读 [黄金骨架](references/golden-skeletons.md)。**严守五大通用铁律**：① **100% 正式生产界面**——零免责/练习文字；② **无框空气感与多卡错落 Bento 节奏**——常规桌面与平板生产力界面**严禁粗暴切成“左一个通顶大框 + 右一个通顶大框”的双框一刀切**，须按权重拆分为 **4～6 个尺度错落的 Bento 模块**（参数摘要卡 + 带纯白圆角图标托 `.atelier-icon-well` 的微染磁贴 + 多维异构信号列表 + 主视觉舞台 + 独立 `#161920` 深炭重心行动卡，瑞士单功能/沉浸阅读/小硬件屏按蓝图豁免）；③ **一级页严禁左上假面包屑**与双标题/双搜索；④ **严禁裸 `<select>`、裸字母 `W/?/x` 冒充 Logo/图标或山寨假公章**；⑤ **拒绝压缩几行敷衍草稿**，所有内部滚动区挂载 `.atelier-thin-scroll` 细滚动条，严禁负 `margin-top` 叠压遮挡文字。
-2. **Pass 2（单模块原语注入与器物级细节精修）**：运行 `scripts/export_tokens.py` 导出预设令牌，注入 `resolve_blueprint.py --include-css` 切片出的**单一光学模块**；为主预览/画布对象配置 `.atelier-inspector-chip` 实时属性微浮标、自定义胶囊下拉（`.atelier-pill-select`）与 `1.6px` 纯净 `<svg>` 图标，落实大字阶反差、`tabular-nums` 与阻尼过渡。
+1. **Pass 1（蓝图锁定、正交单轨导航与等高 Bento 重构）**：运行 `scripts/resolve_blueprint.py` 锁定预设与模块，必读 [黄金骨架](references/golden-skeletons.md) 并落实六大通用铁律：
+   - **正式生产界面与零英文眉标泛滥**：零免责/练习文字；中文界面卡片标题上方**严禁堆砌 `FORMAT SETTINGS` 等全大写英文 `.eyebrow` 翻译眉标**。
+   - **正交单轨导航与动作去重**：**严禁左胶囊轨与顶胶囊坞重复绑定同一组一级页面路由**（左轨管一级模块时顶胶囊只管页内二级筛选，无二级筛选则二选一）；同屏严禁重复相同动作按钮或左上一级假面包屑。
+   - **双列底边齐平的 4～6 卡 Bento 节奏**：双列启用 `.atelier-bento-columns`（`align-items: stretch`），让主列表/主舞台 `flex: 1` 吸收高度差，使右下独立 `#161920` 深炭重心卡与左列底边齐平。
+   - **多页面守恒与器物工程底线**：次级网格卡片必配 `.atelier-card-preview` 微缩预览区；类型色标严格绑定数据属性（**严禁用 `:nth-child` 伪随机刷徽章色**）；禁用裸 `<select>`、裸字母 `W/?/x` 图标与负 `margin-top` 压字，滚动区加 `.atelier-thin-scroll`，标题加 `text-wrap: balance`。
+2. **Pass 2（单模块原语注入与主从直觉交互精修）**：运行 `scripts/export_tokens.py` 导出预设令牌，注入 `resolve_blueprint.py --include-css` 切片出的**单一光学模块**；所有“左列表 + 右舞台”界面支持**整行点击切换预览 + 当前激活行高亮**，舞台形态随对象真实类型动态切换，并在 `.atelier-canvas-toolbar` 中提供真实可交互控件（缩放/分页/对比）与 `.atelier-inspector-chip` 属性微浮标。
 3. 构建完成后自动衔接**第四步验收门禁**，修完阻塞项再交付。
 
 ### 模式 3 & 4：总监调音 (`steer`) 与参考重构 (`reconstruct`)
@@ -58,7 +62,7 @@ metadata:
 
 ## 第四步：确定性扫描与双视口验收门禁（所有写码任务必经）
 
-1. **静态严格零警告扫描（`--strict` 硬门禁）**：对新增或修改的 UI 文件（含 `.html/.css/.js/.tsx/.vue` 等）运行零依赖严格审计，机械硬拦截免责同义变体、`tokens.css` 架空未消费、裸 `<select>`、裸字母 `W/?/x` 充当 Logo/功能图标、未美化原生粗滚动条、负边距压字遮挡、左上假面包屑、`.paper-line` 假灰条、`▦/▤/⌕` 伪图标与魔法间距：
+1. **静态严格零警告扫描（`--strict` 硬门禁）**：对新增或修改的 UI 文件（含 `.html/.css/.js/.tsx/.vue` 等）运行零依赖严格审计，机械硬拦截免责同义变体、`tokens.css` 架空不用、双重同级主导航冗余、全大写英文 `.eyebrow` 双语复读眉标、`:nth-child` 伪随机乱刷徽章色、裸 `<select>`、裸字母 `W/?/x` 图标、未美化粗滚动条、负边距压字、假面包屑、`.paper-line` 假灰条与魔法间距：
    ```text
    <python> scripts/audit_ui_code.py <目标文件或目录> --strict --json
    ```

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v2.1.0）。
+"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v2.2.0）。
 
 仅依赖 Python 3.10+ 标准库。将业务域（Domain / 自然语言需求描述）与目标端侧载体（Target）
 确定性收敛为：
@@ -55,9 +55,9 @@ TARGET_CONSTRAINTS: dict[str, dict[str, Any]] = {
         "min_hit_target": "28x28px（常规按钮高 32px–36px）",
         "body_typography": "正文 13px–14px，行高 1.5–1.6，数字强制 tabular-nums",
         "physical_rules": [
-            "【正式上线生产视图契约 & 防旧稿克隆】严禁任何免责/练习字样进入 UI（模拟边界仅写进说明文档）；新建独立界面或重设计时严禁读取/照抄同仓库旧 prototype* 目录的 DOM/JS 骨架换色交差，强制消费 tokens.css 核心变量",
-            "【5 块式错落 Bento 节奏（拒绝左右两大白框通顶一刀切）】常规生产力工作台须拆分为 4–6 个尺度错落的无框 Bento 模块（参数精要卡 + 带 .atelier-icon-well 纯白底托的微染磁贴 + 异构信号列表 + 主舞台 + 独立分离的 #161920 深炭重心行动卡）",
-            "【工程精致度护栏】内部滚动区统一挂载 .atelier-thin-scroll 细滚动条，严禁负 margin-top 叠压遮挡文字，严禁裸 <select> 或裸字母 W/?/x 冒充 Logo 与功能图标；预留 Cmd/Ctrl+K、Esc 与 :focus-visible 焦点环",
+            "【正式视图、防旧稿克隆与零英文眉标泛滥】严禁任何免责/练习字样进入 UI（模拟边界仅写进说明文档）；新建独立界面严禁抄袭旧 prototype* 目录骨架；中文界面严禁在每张卡片标题头顶堆砌 FORMAT SETTINGS 等全大写英文 .eyebrow 眉标",
+            "【正交单轨导航 & 双列底边齐平的 5 块 Bento】严禁左胶囊轨与顶胶囊坞重复绑定同一组一级路由（左轨切一级模块时顶胶囊只准切页内二级筛选，无二级筛选则二选一）；双列 Bento 启用 .atelier-bento-columns (align-items:stretch) 使右下 #161920 深炭重心卡与左列底边严丝合缝齐平",
+            "【多页守恒、语义色真实绑定与工程底线】次级网格页卡片必配 .atelier-card-preview 微缩预览区；类型徽章严禁用 :nth-child 伪随机乱刷颜色；主从列表整行点击切换高亮且舞台随类型动态变化；标题加 .atelier-balanced-title 防单字掉行，滚动区加 .atelier-thin-scroll",
         ],
         "reference_section": "references/desktop-and-mobile.md#2-桌面端物理交互规约desktop-app--workbench",
     },
@@ -140,16 +140,16 @@ BLUEPRINTS: dict[str, dict[str, Any]] = {
         "default_target": "desktop",
         "preset": "frosted-airy",
         "css_module": "Module B",
-        "primary_classes": [".atelier-airy-canvas", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-pastel-tile", ".atelier-icon-well", ".atelier-filetype-badge", ".atelier-canvas-toolbar", ".atelier-inspector-chip", ".atelier-contrast-anchor", ".atelier-thin-scroll", ".atelier-lime-cta", ".atelier-pill-select"],
-        "domain_protagonist": "【5 块式错落 Bento 节奏 · 拒绝左右两大白框一刀切】左侧 60px 悬浮胶囊轨（覆盖完整功能与底部设置/帮助 SVG）+ 左中上（核心规则/参数精要卡 + 带 .atelier-icon-well 纯白图标托的微染动作磁贴）+ 左中下（挂载 .atelier-thin-scroll 的多维异构信号队列）+ 右上（配不挡字控制轨与 .atelier-inspector-chip 属性微浮标的主舞台卡）+ 右下（独立拆分的 #161920 深炭重心执行焦点卡）",
-        "layout_archetype": "references/golden-skeletons.md §1–§4（防旧稿克隆 + 5 块式错落 Bento 拓扑 + 纯白图标托与细滚动条）",
+        "primary_classes": [".atelier-airy-canvas", ".atelier-bento-columns", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-pastel-tile", ".atelier-icon-well", ".atelier-card-preview", ".atelier-filetype-badge", ".atelier-canvas-toolbar", ".atelier-inspector-chip", ".atelier-contrast-anchor", ".atelier-balanced-title", ".atelier-thin-scroll", ".atelier-lime-cta", ".atelier-pill-select"],
+        "domain_protagonist": "【正交单轨导航 + 双列底边齐平 5 块 Bento】60px 悬浮胶囊轨（绝不与顶栏重复同一级路由！）+ 左列（3 槽配置精要卡 + 不重复动作的 .atelier-pastel-tile + flex:1 整行可激活的多维语义色队列）+ 右列（flex:1 随对象类型动态切换且配真实交互工具条的主舞台卡 + 与左列底边齐平的 #161920 深炭重心行动卡）；次级网格页卡片标配 .atelier-card-preview 微缩视觉骨架",
+        "layout_archetype": "references/golden-skeletons.md §1–§4（正交导航去重 + 双列底边齐平 Bento + 次级页微缩预览守恒）",
         "flow_cohesion": "references/product-flows-and-cohesion.md §2 法则 7（成套页面同构·单一原子多视图投影）",
         "scoped_exemptions": [
             "允许采用 97% 清透微雾底（var(--bg-canvas)）、带纯白圆角图标底托的微染 Bento 动作磁贴（薄荷 #E3F7ED / 冰蓝 #E6F0FE / 暖杏 #FDF0E1 配深墨字）与活力青柠胶囊主按钮（#A3F53B 配 #111418 黑字）",
         ],
         "forbidden_mixes": [
-            "严禁把整屏只画成‘左一个通顶大框 + 右一个通顶大框’的双框平铺，严禁克隆同仓库旧原型的 DOM/JS 模板，严禁导出 tokens.css 后架空不用",
-            "严禁免责文字、裸 <select>、裸字母 W/?/x 冒充 Logo/图标、未美化的 Windows 原生粗滚动条、负 margin-top 叠压遮挡文字或 8 行完全雷同的单色复读列表",
+            "严禁左胶囊轨与顶胶囊坞重复渲染同一组一级路由，严禁满屏堆砌全大写英文 .eyebrow 眉标，严禁用 :nth-child 给徽章伪随机刷色，严禁双列底边悬空错位或次级页退化为纯文字空大框",
+            "严禁免责文字、旧原型克隆、tokens.css 架空、裸 <select>、裸字母 W/?/x 图标、未美化原生粗滚动条或负 margin-top 叠压遮挡文字",
         ],
         "keywords": ["笔记", "文档", "写作", "排版", "批量打印", "公文", "知识库", "三栏", "编辑器", "notis", "notion", "ai工作台", "markdown", "workspace"],
     },
@@ -159,8 +159,8 @@ BLUEPRINTS: dict[str, dict[str, Any]] = {
         "default_target": "desktop",
         "preset": "frosted-airy",
         "css_module": "Module B",
-        "primary_classes": [".atelier-airy-canvas", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-pastel-tile", ".atelier-icon-well", ".atelier-contrast-anchor", ".atelier-thin-scroll", ".atelier-lime-cta", ".atelier-pill-select"],
-        "domain_protagonist": "【5 块式不对称无框 Bento 矩阵】60px 悬浮窄胶囊图标轨 + 居中胶囊页签 + 4–6 张尺度错落的无框 24px 大圆角 Bento 卡（34px 大字阶指标与单柱聚光图 + 带 .atelier-icon-well 纯白图标托的微染分类磁贴 + .atelier-thin-scroll 异构列表 + 独立 #161920 深炭重心焦点卡 + 2x2 无框软托盘详情卡）",
+        "primary_classes": [".atelier-airy-canvas", ".atelier-bento-columns", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-pastel-tile", ".atelier-icon-well", ".atelier-card-preview", ".atelier-contrast-anchor", ".atelier-balanced-title", ".atelier-thin-scroll", ".atelier-lime-cta", ".atelier-pill-select"],
+        "domain_protagonist": "【正交导航 + 双列底边齐平 5 块 Bento 矩阵】60px 悬浮胶囊轨（与顶栏二级视图严格正交不重复）+ .atelier-bento-columns 等高伸展无框 24px 大圆角 Bento 卡（34px 大字阶指标与单柱聚光图 + 带 .atelier-icon-well 纯白图标托的微染磁贴 + flex:1 异构列表 + 与左列底边齐平的 #161920 深炭重心卡 + 次级网格卡片 .atelier-card-preview 微缩骨架）",
         "layout_archetype": "references/golden-skeletons.md §1–§2 & §4（5 块式不对称无框 Bento 骨架 + 单柱聚光图 + 细滚动条）",
         "flow_cohesion": "references/product-flows-and-cohesion.md §1.5 多任务时限执行流 & §2 法则 5/7（Bento 面积权重 + 成套视图同构）",
         "scoped_exemptions": [
