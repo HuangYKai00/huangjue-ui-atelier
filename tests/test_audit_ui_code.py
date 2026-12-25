@@ -130,6 +130,45 @@ class AuditUiCodeCliTests(unittest.TestCase):
             self.assertIn("anti-slop.wireframe-paper-line", rules)
             self.assertIn("craft.raw-native-select", rules)
 
+    def test_v201_synonym_disclaimers_and_unused_tokens_css_are_blocked(self) -> None:
+        token_css = "\n".join(
+            [
+                "/* Huangjue UI Atelier — Preset: frosted-airy */",
+                ":root {",
+                "  --bg-canvas: #F4F6F4;",
+                "  --bg-surface: #FFFFFF;",
+                "  --accent-primary: #1F9D6B;",
+                "}",
+            ]
+        )
+        bypass_style = ":root { --canvas: #f5f3f9; --accent: #6344ca; } body { background: var(--canvas); transition: opacity 150ms ease; }"
+        bypass_html = "\n".join(
+            [
+                "<div class='notice'>交互练习：以下操作不会生成文件，也不会向打印机发送任务。</div>",
+                "<div class='sub'>版式示意，不展示原始内容</div>",
+                "<button type='button'>开始排版</button>",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            (root / "tokens.css").write_text(token_css, encoding="utf-8")
+            (root / "style.css").write_text(bypass_style, encoding="utf-8")
+            (root / "index.html").write_text(bypass_html, encoding="utf-8")
+            res = self.run_cli(str(root), "--strict", "--json")
+            self.assertEqual(res.returncode, 1)
+            report = json.loads(res.stdout)
+            rules = {item["rule_id"] for item in report["diagnostics"]}
+            self.assertIn("anti-slop.prototype-disclaimer", rules)
+            self.assertIn("token.unused-export", rules)
+
+            # Consuming exported tokens & removing disclaimers while keeping normal product copy ("另存副本，保留原件") passes cleanly
+            valid_style = "body { background: var(--bg-canvas); color: var(--text-primary); } .card { background: var(--bg-surface); transition: transform 150ms ease; }"
+            valid_html = "<div>统一公文排版格式，另存副本并保留原件。</div><button type='button'>开始排版</button>"
+            (root / "style.css").write_text(valid_style, encoding="utf-8")
+            (root / "index.html").write_text(valid_html, encoding="utf-8")
+            res_ok = self.run_cli(str(root), "--strict", "--json")
+            self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

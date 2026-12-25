@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Huangjue UI Atelier — Modular Materiality & Motion Toolkit (v2.0.0)
+   Huangjue UI Atelier — Modular Materiality & Motion Toolkit (v2.0.1)
    IMPORTANT: Run `scripts/resolve_blueprint.py --include-css` to slice ONLY
    the single CSS module (Module A–G) matching the current product context!
    ========================================================================== */
@@ -310,6 +310,54 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+/* Non-Dashboard Productivity Micro-Richness: Pastel Action Tiles, File Badges & Canvas Toolbar */
+.atelier-pastel-tile {
+  background: var(--tile-bg, #e3f7ed);
+  color: var(--tile-ink, #123829);
+  border: 0;
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  transition:
+    transform var(--duration-fast) var(--ease-out-expo),
+    filter var(--duration-fast) ease;
+}
+
+.atelier-pastel-tile:hover {
+  filter: brightness(0.98);
+}
+
+.atelier-filetype-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--badge-bg, #e5eeff);
+  color: var(--badge-ink, #2454b5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.atelier-canvas-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 28px -8px rgba(17, 24, 39, 0.08);
 }
 
 .atelier-frosted-glass {

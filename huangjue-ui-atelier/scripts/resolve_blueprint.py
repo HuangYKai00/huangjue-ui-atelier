@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v2.0.0）。
+"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v2.0.1）。
 
 仅依赖 Python 3.10+ 标准库。将业务域（Domain / 自然语言需求描述）与目标端侧载体（Target）
 确定性收敛为：
@@ -55,8 +55,8 @@ TARGET_CONSTRAINTS: dict[str, dict[str, Any]] = {
         "min_hit_target": "28x28px（常规按钮高 32px–36px）",
         "body_typography": "正文 13px–14px，行高 1.5–1.6，数字强制 tabular-nums",
         "physical_rules": [
-            "【正式上线生产视图契约】严禁出现‘设计评审版/原型演示/虚构材料/未连接设备/纸面为示意/TEST-001’等任何免责字样；一级页面严禁左上角加假面包屑，全面禁用裸 <select> 原生下拉框",
-            "【去边框空气感 Bento】告别满屏 1px 灰线切框！优先采用 97% 清透微雾大画布 + 60px 悬浮窄胶囊图标轨/居中胶囊页签 + 24px 无边框大圆角白卡（border: 0）+ 内部 #F6F7F9 无框软托盘",
+            "【正式上线生产视图契约 & 模拟边界仅入文档】严禁出现‘设计评审版/交互体验/交互练习/演练内容/不会生成文件/不向打印机发送/版式示意/TEST-001’等任何免责字样（模拟边界说明只能写进 README/使用说明.md，严禁进入 UI）；一级页面严禁左上角加假面包屑，全面禁用裸 <select> 原生下拉框",
+            "【破旧立新防架空 & 去边框空气感 Bento】新建独立原型或重设计时忽略仓库旧原型/旧 UI规范.md 配色，强制消费 tokens.css 的 var(--bg-canvas)/var(--accent-primary)；采用 60px 悬浮窄胶囊图标轨 + 24px 无边框白卡 + 无框软托盘",
             "自定义顶栏预留拖拽区与 no-drag，高频操作配 Cmd/Ctrl+K、Esc 关闭浮层与清晰 :focus-visible 焦点环",
         ],
         "reference_section": "references/desktop-and-mobile.md#2-桌面端物理交互规约desktop-app--workbench",
@@ -140,16 +140,16 @@ BLUEPRINTS: dict[str, dict[str, Any]] = {
         "default_target": "desktop",
         "preset": "frosted-airy",
         "css_module": "Module B",
-        "primary_classes": [".atelier-airy-canvas", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-lime-cta", ".atelier-pill-select"],
-        "domain_protagonist": "【无框空气感 Bento + 宽幅洁净纸面画布】左侧 60px 悬浮窄胶囊图标轨 + 中左 24px 无框大圆角队列白卡（内嵌 .atelier-soft-tray 文件软托盘与自定义胶囊格式菜单）+ 右侧宽幅洁净排版纸面主卡与 #161920 悬浮胶囊执行坞",
-        "layout_archetype": "references/golden-skeletons.md §1–§3（悬浮胶囊导航 + 无框大圆角 Bento 与洁净文档台）",
+        "primary_classes": [".atelier-airy-canvas", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-pastel-tile", ".atelier-filetype-badge", ".atelier-canvas-toolbar", ".atelier-lime-cta", ".atelier-pill-select"],
+        "domain_protagonist": "【无框空气感 Bento + 非仪表盘微观丰富度】左侧 60px 悬浮窄胶囊图标轨 + 柔和微染 Bento 快捷动作磁贴（.atelier-pastel-tile 薄荷/冰蓝/暖杏）+ 多格式语义色标队列（.atelier-filetype-badge 区分 DOCX/XLSX/PDF）+ 配备悬浮器物控制轨（.atelier-canvas-toolbar 缩放/页码/版心对照）的宽幅洁净纸面画布与 #161920 胶囊执行坞",
+        "layout_archetype": "references/golden-skeletons.md §1–§3（破旧立新防架空 + 非仪表盘生产力工具微观丰富度骨架）",
         "flow_cohesion": "references/product-flows-and-cohesion.md §2 法则 7（成套页面同构·单一原子多视图投影）",
         "scoped_exemptions": [
-            "允许采用 97% 清透珍珠薄荷雾底或柔和桃雾/天青弥散玻璃底，配活力荧光青柠胶囊主按钮（#A3F53B 配 #111418 纯黑字）",
+            "允许采用 97% 清透珍珠薄荷雾底（var(--bg-canvas)）、柔和微染 Bento 动作磁贴（薄荷 #E3F7ED / 冰蓝 #E6F0FE / 暖杏 #FDF0E1 配深墨字）与活力青柠胶囊主按钮（#A3F53B 配 #111418 黑字）",
         ],
         "forbidden_mixes": [
-            "严禁任何‘设计评审版/虚构材料/未连接打印设备/纸面为示意’免责文案，严禁裸用原生 <select> 下拉框，严禁左上角塞‘工作空间 /’假面包屑",
-            "严禁满屏画 1px 灰色硬线框套框切格子，严禁用山寨 CSS 假红章或 .paper-line 假灰条",
+            "严禁任何‘设计评审版/交互体验/交互练习/演练内容/不会生成文件/不向打印机发送/版式示意’免责文案（模拟边界仅写进说明文档），严禁导出 tokens.css 后在私有样式写死旧灰紫架空预设",
+            "严禁裸用原生 <select>、左上角假面包屑、8 行完全同色雷同的死板列表、满屏 1px 灰线切框或 .paper-line 假灰条",
         ],
         "keywords": ["笔记", "文档", "写作", "排版", "批量打印", "公文", "知识库", "三栏", "编辑器", "notis", "notion", "ai工作台", "markdown", "workspace"],
     },

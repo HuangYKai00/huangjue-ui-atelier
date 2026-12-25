@@ -81,15 +81,27 @@ HOLLOW_PREVIEW_RE = re.compile(
 
 PROTOTYPE_DISCLAIMER_RE = re.compile(
     r"(?:"
-    r"设计评审版|内部评审版|评审演示版|原型演示|交互原型|交互演示模式|演示模式|演示操作|离线工作台|"
+    r"设计评审版|内部评审版|评审演示版|界面评审|仅供评审|评审专用|原型演示|交互原型|交互演示模式|演示模式|演示操作|离线工作台|"
+    r"交互体验\s*[：:]|交互练习\s*[：:]|(?:演练|练习)(?:内容|材料|设备|环境|模式|状态)|"
     r"示例数据|虚构数据|虚构资料|虚构材料|虚构样例|样例数据|示例材料|添加示例|示例批次|示例项目|示例预览|示例结果|"
     r"模拟结果|模拟处理|模拟提交|模拟保存|模拟使用|模拟批次|"
-    r"纸面为示意|示意\s*[·・]\s*非真实|非真实预览|仅供界面演示|仅供演示|资料核验专用|"
+    r"(?:材料|模板|设备)均为(?:演练|练习|示意|虚拟)|"
+    r"纸面为示意|版式示意|示意纸面|纸张仅展示版式|不展示原始内容|不代表源文件内容|示意\s*[·・]\s*非真实|非真实预览|仅供界面演示|仅供演示|资料核验专用|"
     r"未连接[^\n<\"'`]{0,18}(?:设备|文件|打印|数据库|后端|AI)|"
     r"不连接(?:本地|真实)?(?:文件|设备|AI)|"
-    r"不会读取或修改|不会修改或生成文件|不代表真实证照|"
+    r"不会读取或修改|不会修改或生成文件|不会(?:改动|修改|读写)(?:电脑|本机|本地)文件|不会生成(?:真实)?文件|"
+    r"不(?:会)?向(?:真实)?打印机发送|不会(?:启动|发送|提交)(?:真实)?打印|不代表真实证照|"
     r"(?:[A-Z]{1,5}-)?(?:TEST|DEMO|MOCK)-(?:[A-Z]{1,5}-)?\d{2,}"
     r")"
+)
+
+TOKEN_FILE_NAMES = {"tokens.css", "design-tokens.css", "atelier-tokens.css"}
+EXPORTED_TOKEN_SIGNATURE_RE = re.compile(
+    r"(?:Huangjue UI Atelier\s*[—-]\s*Preset:|--bg-canvas\s*:.*--accent-primary\s*:)",
+    re.DOTALL,
+)
+CORE_TOKEN_USAGE_RE = re.compile(
+    r"var\(\s*--(?:bg-canvas|bg-surface|bg-elevated|text-primary|text-secondary|accent-primary|accent-lime|radius-lg)\b"
 )
 
 RAW_NATIVE_SELECT_RE = re.compile(r"<select\b", re.IGNORECASE)
@@ -295,8 +307,8 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                     file=display_path,
                     line=idx,
                     message=(
-                        f"检测到破坏真实软件质感的演示免责字样 '{disclaimer_match.group(0)}'；"
-                        "交互原型必须作为直接指导研发落地的正式生产级软件界面，严禁在界面中标注‘原型演示/示例数据/模拟操作/非真实预览’等元文案。"
+                        f"检测到破坏真实软件质感的演示/练习免责字样 '{disclaimer_match.group(0)}'；"
+                        "UI 视图层必须 100% 与正式商用软件一致，若项目文档要求说明模拟边界，请仅写入 README/使用说明.md，严禁写进软件界面像素。"
                     ),
                 )
             )
@@ -472,6 +484,66 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
     return findings
 
 
+def _check_exported_token_consumption(
+    files: list[tuple[Path, str]],
+) -> list[AuditDiagnostic]:
+    """检测目录内已导出 tokens.css 却在业务样式/组件中完全未消费核心语义令牌（私有色值架空预设）的情况。"""
+    if len(files) < 2:
+        return []
+
+    token_entries: list[tuple[Path, str]] = []
+    consumer_texts: list[str] = []
+
+    for file_path, display_path in files:
+        try:
+            raw = file_path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        cleaned = _strip_comments(raw)
+        is_token_css = file_path.suffix.lower() == ".css" and (
+            file_path.name.lower() in TOKEN_FILE_NAMES
+            or bool(EXPORTED_TOKEN_SIGNATURE_RE.search(raw))
+        )
+        if is_token_css:
+            token_entries.append((file_path, display_path))
+        elif file_path.suffix.lower() in {
+            ".html",
+            ".css",
+            ".scss",
+            ".jsx",
+            ".tsx",
+            ".vue",
+            ".svelte",
+        }:
+            consumer_texts.append(cleaned)
+
+    if not token_entries or not consumer_texts:
+        return []
+
+    used_tokens = set()
+    for text in consumer_texts:
+        for match in CORE_TOKEN_USAGE_RE.finditer(text):
+            used_tokens.add(match.group(0).split("--", 1)[1].strip())
+
+    if len(used_tokens) >= 2:
+        return []
+
+    _, token_display = token_entries[0]
+    return [
+        AuditDiagnostic(
+            rule_id="token.unused-export",
+            severity="error",
+            file=token_display,
+            line=1,
+            message=(
+                f"检测到已导出设计令牌文件 '{token_display}'，但业务样式与组件中未实际消费 "
+                "var(--bg-canvas) / var(--accent-primary) / var(--bg-surface) 等核心语义令牌"
+                "（疑似在私有样式中另起炉灶硬编码旧色值架空了预设）；请直接使用导出的语义令牌变量。"
+            ),
+        )
+    ]
+
+
 def _collect_targets(target: Path, excludes: set[str]) -> list[tuple[Path, str]]:
     if target.is_file():
         return [(target, target.name)]
@@ -543,6 +615,8 @@ def main(argv: list[str] | None = None) -> int:
     all_diagnostics: list[AuditDiagnostic] = []
     for file_path, display_path in files:
         all_diagnostics.extend(scan_file(file_path, display_path))
+    all_diagnostics.extend(_check_exported_token_consumption(files))
+    all_diagnostics.sort(key=lambda item: (item.file, item.line, item.rule_id))
 
     errors = sum(1 for d in all_diagnostics if d.severity == "error")
     warnings = sum(1 for d in all_diagnostics if d.severity == "warning")
