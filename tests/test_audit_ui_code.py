@@ -169,6 +169,52 @@ class AuditUiCodeCliTests(unittest.TestCase):
             res_ok = self.run_cli(str(root), "--strict", "--json")
             self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
 
+    def test_v210_universal_craft_guards_catch_raw_text_icons_negative_margin_and_unstyled_scrollbars(
+        self,
+    ) -> None:
+        lazy_html = "\n".join(
+            [
+                "<aside><div class='mark'>W</div><button class='help' aria-label='帮助'>?</button></aside>",
+                "<div class='list'>内容</div>",
+            ]
+        )
+        lazy_css = "\n".join(
+            [
+                ".list { overflow-y: auto; transition: opacity 150ms ease; }",
+                ".toolbar { margin-top: -32px; }",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            (root / "index.html").write_text(lazy_html, encoding="utf-8")
+            (root / "style.css").write_text(lazy_css, encoding="utf-8")
+            res = self.run_cli(str(root), "--strict", "--json")
+            self.assertEqual(res.returncode, 1)
+            report = json.loads(res.stdout)
+            rules = {item["rule_id"] for item in report["diagnostics"]}
+            self.assertIn("anti-slop.raw-text-chrome-icon", rules)
+            self.assertIn("craft.negative-margin-overlap", rules)
+            self.assertIn("craft.unstyled-native-scrollbar", rules)
+
+            # Replacing raw letters with clean SVGs, using independent toolbar spacing, and adding thin scrollbar passes --strict
+            polished_html = "\n".join(
+                [
+                    "<aside><div class='mark'><svg viewBox='0 0 24 24' aria-hidden='true'></svg></div>",
+                    "<button class='help' aria-label='帮助'><svg viewBox='0 0 24 24' aria-hidden='true'></svg></button></aside>",
+                    "<div class='list atelier-thin-scroll'>内容</div>",
+                ]
+            )
+            polished_css = "\n".join(
+                [
+                    ".list { overflow-y: auto; scrollbar-width: thin; transition: opacity 150ms ease; }",
+                    ".toolbar { margin-top: 8px; }",
+                ]
+            )
+            (root / "index.html").write_text(polished_html, encoding="utf-8")
+            (root / "style.css").write_text(polished_css, encoding="utf-8")
+            res_ok = self.run_cli(str(root), "--strict", "--json")
+            self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

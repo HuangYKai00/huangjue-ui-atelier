@@ -116,6 +116,24 @@ WIREFRAME_PAPER_LINE_RE = re.compile(
     r"class=['\"][^'\"]*\b(?:paper-line|mini-line)\b[^'\"]*['\"]"
 )
 
+RAW_TEXT_CHROME_ICON_RE = re.compile(
+    r"(?:<button\b[^>]*>\s*(?:[?？×✕!]|x|X)\s*</button>)|"
+    r"(?:<(?:div|span)\b[^>]*class=['\"][^'\"]*\b(?:mark|logo|brand-icon|app-logo)\b[^'\"]*['\"][^>]*>\s*[A-Za-z0-9]\s*</(?:div|span)>)"
+)
+
+CSS_NEGATIVE_MARGIN_TOP_RE = re.compile(r"\bmargin-top\s*:\s*-(\d+)px\b", re.IGNORECASE)
+TAILWIND_NEGATIVE_MT_SCALE_RE = re.compile(r"(?<![-\w])-mt-(\d+)\b")
+TAILWIND_NEGATIVE_MT_ARB_RE = re.compile(r"(?<![-\w])-mt-\[(\d+)px\]")
+
+SCROLL_OVERFLOW_RE = re.compile(
+    r"(?:\boverflow(?:-y|-x)?\s*:\s*(?:auto|scroll)\b|\boverflow-(?:y-|x-)?(?:auto|scroll)\b)",
+    re.IGNORECASE,
+)
+CUSTOM_SCROLLBAR_POLISH_RE = re.compile(
+    r"(?:scrollbar-width\s*:|::-webkit-scrollbar\b|\batelier-thin-scroll\b|\bscrollbar-thin\b)",
+    re.IGNORECASE,
+)
+
 NEON_GRADIENT_PATTERNS = (
     re.compile(
         r"bg-gradient-to-(?:[a-z]{1,2})\b[^\n\"'`]*\b(?:from|via|to)-(?:indigo|purple|violet|fuchsia)-\d{2,3}\b",
@@ -355,6 +373,45 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                 )
             )
 
+        if RAW_TEXT_CHROME_ICON_RE.search(line):
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="anti-slop.raw-text-chrome-icon",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        "检测到使用单个裸文本字符（如 'W' / '?' / 'x'）冒充品牌徽标或功能图标按钮；"
+                        "请统一替换为 1.5px–1.75px 描边的纯净矢量 <svg> 图形。"
+                    ),
+                )
+            )
+
+        if "avatar" not in line.lower():
+            neg_mt_px = 0
+            css_neg = CSS_NEGATIVE_MARGIN_TOP_RE.search(line)
+            if css_neg:
+                neg_mt_px = max(neg_mt_px, int(css_neg.group(1)))
+            tw_scale = TAILWIND_NEGATIVE_MT_SCALE_RE.search(line)
+            if tw_scale:
+                neg_mt_px = max(neg_mt_px, int(tw_scale.group(1)) * 4)
+            tw_arb = TAILWIND_NEGATIVE_MT_ARB_RE.search(line)
+            if tw_arb:
+                neg_mt_px = max(neg_mt_px, int(tw_arb.group(1)))
+            if neg_mt_px >= 12:
+                findings.append(
+                    AuditDiagnostic(
+                        rule_id="craft.negative-margin-overlap",
+                        severity="warning",
+                        file=display_path,
+                        line=idx,
+                        message=(
+                            f"检测到较大负向顶边距（-{neg_mt_px}px）强行向上叠压元素；"
+                            "在不同视口或字号缩放时极易遮挡上方正文文字，请改用独立 Flex/Grid 轨道或安全内边距布局。"
+                        ),
+                    )
+                )
+
         for pattern in NEON_GRADIENT_PATTERNS:
             if pattern.search(line):
                 findings.append(
@@ -544,6 +601,45 @@ def _check_exported_token_consumption(
     ]
 
 
+def _check_scrollbar_polish(
+    files: list[tuple[Path, str]],
+) -> list[AuditDiagnostic]:
+    """检测存在内部滚动容器（overflow: auto/scroll）却未配置任何现代细滚动条美化规则的情况。"""
+    first_overflow_hit: tuple[str, int] | None = None
+
+    for file_path, display_path in files:
+        try:
+            raw = file_path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        cleaned = _strip_comments(raw)
+        if CUSTOM_SCROLLBAR_POLISH_RE.search(cleaned):
+            return []
+        if first_overflow_hit is None:
+            for idx, ln in enumerate(cleaned.splitlines(), start=1):
+                if SCROLL_OVERFLOW_RE.search(ln):
+                    first_overflow_hit = (display_path, idx)
+                    break
+
+    if first_overflow_hit is None:
+        return []
+
+    hit_file, hit_line = first_overflow_hit
+    return [
+        AuditDiagnostic(
+            rule_id="craft.unstyled-native-scrollbar",
+            severity="warning",
+            file=hit_file,
+            line=hit_line,
+            message=(
+                "检测到内部滚动容器（overflow: auto/scroll）未配置现代细滚动条样式，"
+                "在 Windows 桌面端会暴露出粗灰系统原生滚动条破坏无框卡片质感；"
+                "请挂载 .atelier-thin-scroll 或配置 scrollbar-width: thin 与 ::-webkit-scrollbar。"
+            ),
+        )
+    ]
+
+
 def _collect_targets(target: Path, excludes: set[str]) -> list[tuple[Path, str]]:
     if target.is_file():
         return [(target, target.name)]
@@ -616,6 +712,7 @@ def main(argv: list[str] | None = None) -> int:
     for file_path, display_path in files:
         all_diagnostics.extend(scan_file(file_path, display_path))
     all_diagnostics.extend(_check_exported_token_consumption(files))
+    all_diagnostics.extend(_check_scrollbar_polish(files))
     all_diagnostics.sort(key=lambda item: (item.file, item.line, item.rule_id))
 
     errors = sum(1 for d in all_diagnostics if d.severity == "error")
