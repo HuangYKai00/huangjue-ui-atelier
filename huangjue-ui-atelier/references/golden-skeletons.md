@@ -1,6 +1,6 @@
-# 黄金现代 Bento 骨架、正交导航与旗舰细节契约（v2.2.0 全项目通用）
+# 黄金现代 Bento 骨架、正交导航与旗舰细节契约（v2.3.0 全项目通用）
 
-> 上级入口：[SKILL.md](../SKILL.md)（在 `build` 新建构建与 `reconstruct` 重构全场景桌面、移动与 Web 产品时必读本文件，彻底根除“旧原型换皮克隆、左右两大白框一刀切、双列底边悬空不齐、双重主导航复读、满屏全大写英文 `.eyebrow` 眉标、次级 Tab 退化成纯文字空框、`:nth-child` 伪随机刷色、原生粗灰滚动条与免责小广告”等一切拉低商业质感的通病）
+> 上级入口：[SKILL.md](../SKILL.md)（在 `build` 新建构建与 `reconstruct` 重构全场景桌面、移动与 Web 产品时必读本文件，彻底根除“旧原型换皮克隆、左上角面包屑或冗余软件名顶条、一切原生下拉/筛选/方框复选控件、`90°` 尖角手绘粗糙 SVG、双重主导航、英文大写 `.eyebrow` 眉标与 `:nth-child` 乱刷色”等低质感通病）
 
 ## 目录
 
@@ -18,9 +18,9 @@
 1. **铁律一：正式上线生产视图契约 & 破旧立新防克隆（Anti-Sibling-Cloning）**
    - **正式视图与边界隔离**：交付物即最终给真实用户使用的生产级视图层；若项目宪章要求说明模拟/环境边界，**只能写入 `README.md` 或 `使用说明.md` 文档，严禁以任何句式进入 UI 像素**。
    - **严禁克隆历史旧原型换皮**：新建独立界面或重设计时，**严禁读取、抄袭同仓库旧版原型目录（`prototype* / demo* / 历史原型`）的 DOM/CSS/JS 骨架**，并强制消费导出的 `tokens.css` 语义变量（`token.unused-export` 硬拦截）。
-2. **铁律二：正交单轨导航与动作去重（严禁双重主导航复读 `architecture.duplicate-primary-nav`！）**
-   - **严禁同一组一级路由画两遍**：**绝对禁止**在左侧 `60px` 胶囊轨（`.atelier-pill-rail`）放了页面 A/B/C，又在顶部居中胶囊坞（`.atelier-floating-tabs`）一字不差再放一遍页面 A/B/C！必须严格执行正交分工——**左轨切换一级业务模块（`data-page`）时，顶部胶囊坞只准用于当前模块内的二级视图/状态筛选（`data-view`，如 `全部 | 待处理 | 已完成` 或 `列表 | 对比`）；若当前页无二级视图，则只保留其一**！
-   - **同屏动作去重**：同一视口内严禁摆放两个触发相同 `data-action` 的重复按钮（如顶栏已有“新建任务”，下方磁贴就改为“导入目录”或“格式预检”等正交高频动作）。
+2. **铁律二：正交单轨导航、左上角绝对清爽与动作去重（`architecture.duplicate-primary-nav` & `redundant-topleft-titlebar` 硬拦截！）**
+   - **严禁左上角塞面包屑或冗余“软件名 / 界面名”顶栏**：① 一级与常规业务视图**全面禁止任何面包屑路径条**（`工作台 / 模块`、`aria-label="breadcrumb"`、`.breadcrumb`）；② **当左侧已有带品牌徽标的侧边导航轨（`.atelier-pill-rail`）时，右侧主画布左上角严禁再摆放 `.wordmark / .header-brand` 等软件名或界面名顶条**（应用身份已由侧轨顶部徽标与系统窗口承载，主画布顶栏左侧应直接放置全局胶囊搜索框/快速过滤胶囊，或省去顶栏直接进入 Bento 主卡片网格，绝不叠床架屋）！
+   - **严禁同一组一级路由画两遍**：左轨切换一级业务模块（`data-page`）时，顶部胶囊坞只准用于当前页内二级视图/状态筛选（`data-view`）；若无二级视图，则只保留单一导航！同一视口内严禁摆放两个相同 `data-action` 的按钮。
 3. **铁律三：多卡错落且“双列底边齐平”的 Bento 交响（Equal-Height Bento Symphony）**
    - 常规桌面与平板工作台拆分为 **4～6 个尺度错落的无框 Bento 模块**（告别左右两大长方框一刀切）；
    - **消灭右下悬空留白**：桌面双列 Bento 网格外层必须使用 `.atelier-bento-columns`（`align-items: stretch`），左右纵列均设为 `display: flex; flex-direction: column`，并让左列主列表卡与右列主预览舞台卡设置 `flex: 1` 自动吸收高度差，**使右下角独立的 `#161920` 深炭重心行动卡与左列卡片底边严丝合缝处在同一水平线上**！
@@ -30,27 +30,29 @@
    - **次级 Tab 拒绝纯文字空大框**：切换到资产库/模板库/商品库等网格视图时，每张卡片上半部必须配备 **`.atelier-card-preview` 微缩视觉骨架预览区**（展示迷你表格网格、文档版面缩略或图形预览），绝不能退化成只有两行字的大白框；
    - **主从列表直觉联动**：凡“左列表 + 右预览舞台”布局，点击整行即可切换预览并高亮当前激活行（柔和主色微底 + 左侧或内嵌 `2px` 焦点边），且右侧舞台必须随当前选中对象的真实类型（文档版面 / 电子表格网格 / 图像画布）动态切换渲染形态；
    - **严禁用 `:nth-child` 伪随机刷徽章色（`craft.nth-child-random-color` 硬拦截）**：颜色必须严格绑定真实数据类型类名（如 `.is-doc` 靛蓝、`.is-sheet` 翠绿、`.is-pdf` 珊瑚橙、`.is-media` 柔紫），绝对禁止按行号循环给同一种格式乱涂不同颜色！
-6. **铁律六：器物级工程底线（防孤字断行、细滚动条、纯白图标托、零原生 `<select>`）**
-   - 所有页面大标题与预览舞台标题启用 `.atelier-balanced-title`（`text-wrap: balance`），**彻底消灭中文标题末尾单字孤零零掉到第二行**；
-   - 彩色动作磁贴必配 `.atelier-icon-well`（`36×36px` 纯白圆角图标托）+ 右上 `↗` 角标；所有滚动区挂载 `.atelier-thin-scroll`；禁用裸 `<select>`、裸字母 `W/?/x` 图标与负 `margin-top` 压字。
+6. **铁律六：零原生表单/筛选控件 & 光学双色调高精图标（`craft.raw-native-control` & `crude-handdrawn-svg` 硬拦截）**
+   - **全面消灭原生表单与筛选控件残留**：不仅禁止裸 `<select>`，同样**严禁 `<datalist>` / `<input list>`、原生 `<input type="date|time|color">` 系统弹窗，以及未声明 `appearance: none` 的原生直角灰框 `<input type="checkbox|radio">`**！框架工程一律调用 `shadcn/ui` / `HeroUI` / `PrimeVue·PrimeReact` 浮层组件；纯 HTML/CSS 一律使用 `.atelier-pill-select` + `.atelier-popover-menu` 圆角弹出菜单与 `.atelier-check` 自绘圆角矢量勾选框。
+   - **告别手搓 `90°` 尖角粗糙 SVG**：框架工程按 [stack-adapters.md](stack-adapters.md) 接入 `Heroicons / Lucide / Phosphor (Duotone) / Fluent / Iconify` 官方包；单文件 HTML 必须使用带 `rx="2.5"` 或 `a 2 2` 圆弧与 **`fill-opacity="0.14"` 双色调填充层（`.atelier-icon-duotone`）** 的光学圆角图标（见下方 §4），严禁手编 `M5 4h10l4 4v12H5z` 尖角死板多边形；所有标题加 `.atelier-balanced-title`，滚动区加 `.atelier-thin-scroll`。
 
 ---
 
-## 2. 旗舰骨架 A：正交导航 + 双列底边齐平的 5 块式不对称无框 Bento 拓扑
+## 2. 旗舰骨架 A：正交导航 + 左上角清爽 + 双列底边齐平的 5 块式无框 Bento 拓扑
 
-适用于资产管理、SaaS 协同中台、CRM、项目排期与综合商业套件（**注意左轨 `data-page` 与顶部页内二级筛选 `data-view` 严格正交不重复，且双列 `align-items: stretch` 底边严丝合缝齐平**）：
+适用于资产管理、SaaS 协同中台、CRM、项目排期与综合商业套件（**左上角无面包屑、无重复软件名 `.wordmark`，左轨 `data-page` 与顶栏二级筛选 `data-view` 正交，双列 `align-items: stretch` 底边齐平**）：
 
 ```html
 <div class="atelier-airy-canvas" style="min-height:100dvh;display:grid;grid-template-columns:60px minmax(0,1fr);gap:20px;">
-  <!-- 一级主路由（data-page）：独立悬浮 60px 胶囊轨（顶部品牌 SVG + 一级模块 + 底部设置/帮助 SVG） -->
+  <!-- 一级主路由（data-page）：独立悬浮 60px 胶囊轨（顶部圆角双色调品牌 SVG + 一级模块 + 底部设置 SVG） -->
   <aside class="atelier-pill-rail" aria-label="一级功能导航">
     <!-- data-page="module-a" | "module-b" | "module-c" -->
   </aside>
 
   <div style="display:flex;flex-direction:column;gap:16px;min-width:0;">
-    <!-- 顶部栏：左当前模块中文标题（零英文大写 eyebrow！）+ 中央页内二级筛选胶囊（data-view，绝不与左轨重复！）+ 右侧正交操作 -->
+    <!-- 顶部紧凑工具条：左侧全局胶囊检索框（绝不放面包屑或重复软件名/界面名！）+ 中央页内二级筛选胶囊（data-view）+ 右侧正交主行动 -->
     <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
-      <h1 class="atelier-balanced-title" style="font-size:22px;margin:0;">当前模块主标题</h1>
+      <label class="atelier-pill-select" style="background:#ffffff;min-width:240px;">
+        <!-- 1.6px 搜索 SVG + 无边框透明 input (Ctrl+K) -->
+      </label>
       <nav class="atelier-floating-tabs" aria-label="当前视图筛选">
         <button type="button" data-view="all">全部项目</button>
         <button type="button" data-view="pending">待处理</button>
@@ -102,10 +104,13 @@
 
 1. **次级页网格卡片微缩预览托盘（`.atelier-card-preview`）与标题均衡断行（`.atelier-balanced-title`）**：
    - 在资产库/模板库卡片顶部放置 `.atelier-card-preview` 呈现微缩内容纹理，保持与首页一致的器物丰富度；所有 `h1–h4` 及画布内标题添加 `.atelier-balanced-title`（`text-wrap: balance`），杜绝单字掉行。
-2. **跨平台纤细滚动条（`.atelier-thin-scroll`）与自定义胶囊下拉（`.atelier-pill-select`）**：
-   - 所有内部滚动列表与画布容器一律添加 `atelier-thin-scroll` 类，消除 Windows 默认粗灰滚动条；所有单选选择器采用 `<button type="button" class="atelier-pill-select">` 配无框圆角浮层菜单（零原生 `<select>`）。
-3. **纯净 `1.6px` 矢量 `<svg>` 通用图标路径（含品牌几何、帮助、右上角引导箭头）**：
-   - 品牌几何徽标：`<path d="M12 3L4 7.5v9L12 21l8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>`
-   - 右上引导角标（`↗`）：`<path d="M7 17L17 7M9 7h8v8"/>`
-   - 帮助圆圈问号：`<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.8 2.1c-.9.6-1.3 1.1-1.3 2.1M12 17h.01"/>`
-   - 设置六角齿轮：`<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>`
+2. **零原生表单/筛选套件（`.atelier-check` + `.atelier-pill-select` + `.atelier-popover-menu`）**：
+   - 所有复选框/单选框统一添加 `class="atelier-check"`（内置 `appearance: none`、温润 `6px` 圆角与自定义矢量白色对勾，彻底替换 Windows 原生刺眼直角小方框）；
+   - 所有下拉筛选器与排序器统一使用 `<button type="button" class="atelier-pill-select" aria-haspopup="listbox">` 搭配 `.atelier-popover-menu` 无框圆角浮层菜单（零 `<select>`、零 `<datalist>`、零原生日期弹窗）。
+3. **Phosphor / Fluent 级光学圆角双色调（Duotone）标准 `<svg>` Symbol 模板（单文件零构建专用）**：
+   - 工程项目直接安装 `lucide-react` / `@heroicons/react` / `@phosphor-icons/react` / `@iconify/react`；单文件 HTML 必须采用以下带 `rx` / `a 2 2` 圆角弧度与 **`.atelier-icon-duotone`（`14%` 柔和体积填充层 + `1.7px` 圆角描边层）** 的高精几何路径，严禁手编直角折线：
+   - **双色调文件夹**：`<path class="atelier-icon-duotone" d="M3 8a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.4.58l1.4 1.42H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z"/><path d="M3 8a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.4.58l1.4 1.42H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z"/>`
+   - **双色调文档**：`<rect class="atelier-icon-duotone" x="5" y="3" width="14" height="18" rx="2.5"/><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 9h6M9 13h6M9 17h4"/>`
+   - **双色调打印机**：`<rect class="atelier-icon-duotone" x="4" y="8" width="16" height="8" rx="2.5"/><path d="M7 8V5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 17 5v3"/><path d="M6 16H5.5A1.5 1.5 0 0 1 4 14.5v-4A2.5 2.5 0 0 1 6.5 8h11A2.5 2.5 0 0 1 20 10.5v4a1.5 1.5 0 0 1-1.5 1.5H18"/><rect x="7" y="13.5" width="10" height="7" rx="1.5"/>`
+   - **双色调 Bento 矩阵**：`<rect class="atelier-icon-duotone" x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect class="atelier-icon-duotone" x="13.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>`
+   - **筛选漏斗（替代原生筛选器图标）**：`<path class="atelier-icon-duotone" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 19.7 6.4L14 13v5.2a1 1 0 0 1-1.45.9l-2-1a1 1 0 0 1-.55-.9V13L4.3 6.4A1.5 1.5 0 0 1 4 5.5z"/><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 19.7 6.4L14 13v5.2a1 1 0 0 1-1.45.9l-2-1a1 1 0 0 1-.55-.9V13L4.3 6.4A1.5 1.5 0 0 1 4 5.5z"/>`

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v2.2.0）。
+"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v2.3.0）。
 
 仅依赖 Python 3.10+ 标准库。将业务域（Domain / 自然语言需求描述）与目标端侧载体（Target）
 确定性收敛为：
@@ -55,9 +55,9 @@ TARGET_CONSTRAINTS: dict[str, dict[str, Any]] = {
         "min_hit_target": "28x28px（常规按钮高 32px–36px）",
         "body_typography": "正文 13px–14px，行高 1.5–1.6，数字强制 tabular-nums",
         "physical_rules": [
-            "【正式视图、防旧稿克隆与零英文眉标泛滥】严禁任何免责/练习字样进入 UI（模拟边界仅写进说明文档）；新建独立界面严禁抄袭旧 prototype* 目录骨架；中文界面严禁在每张卡片标题头顶堆砌 FORMAT SETTINGS 等全大写英文 .eyebrow 眉标",
-            "【正交单轨导航 & 双列底边齐平的 5 块 Bento】严禁左胶囊轨与顶胶囊坞重复绑定同一组一级路由（左轨切一级模块时顶胶囊只准切页内二级筛选，无二级筛选则二选一）；双列 Bento 启用 .atelier-bento-columns (align-items:stretch) 使右下 #161920 深炭重心卡与左列底边严丝合缝齐平",
-            "【多页守恒、语义色真实绑定与工程底线】次级网格页卡片必配 .atelier-card-preview 微缩预览区；类型徽章严禁用 :nth-child 伪随机乱刷颜色；主从列表整行点击切换高亮且舞台随类型动态变化；标题加 .atelier-balanced-title 防单字掉行，滚动区加 .atelier-thin-scroll",
+            "【正式视图、防旧稿克隆与左上角绝对清爽】零免责文字；新建独立界面严禁抄袭旧 prototype* 目录；严禁左上角塞面包屑，且有左侧导航轨时主画布左上角严禁再摆软件名/界面名 .wordmark 顶条；严禁堆砌全大写英文 .eyebrow 眉标",
+            "【正交单轨导航 & 双列底边齐平 5 块 Bento】严禁左胶囊轨与顶胶囊坞重复绑定同一组一级路由；双列 Bento 启用 .atelier-bento-columns (align-items:stretch) 使右下 #161920 深炭重心卡与左列底边严丝合缝齐平",
+            "【零原生表单/筛选控件 & 光学双色调图标】全面禁用裸 <select>、<datalist>、原生 date/color 弹窗及无 appearance:none 的原生方框 checkbox/radio（用组件库浮层或 .atelier-pill-select + .atelier-check）；接入标准图标库或圆角双色调 SVG（严禁 90° 尖角手绘折线 SVG）",
         ],
         "reference_section": "references/desktop-and-mobile.md#2-桌面端物理交互规约desktop-app--workbench",
     },
@@ -140,7 +140,7 @@ BLUEPRINTS: dict[str, dict[str, Any]] = {
         "default_target": "desktop",
         "preset": "frosted-airy",
         "css_module": "Module B",
-        "primary_classes": [".atelier-airy-canvas", ".atelier-bento-columns", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-pastel-tile", ".atelier-icon-well", ".atelier-card-preview", ".atelier-filetype-badge", ".atelier-canvas-toolbar", ".atelier-inspector-chip", ".atelier-contrast-anchor", ".atelier-balanced-title", ".atelier-thin-scroll", ".atelier-lime-cta", ".atelier-pill-select"],
+        "primary_classes": [".atelier-airy-canvas", ".atelier-bento-columns", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-pastel-tile", ".atelier-icon-well", ".atelier-icon-duotone", ".atelier-card-preview", ".atelier-popover-menu", ".atelier-check", ".atelier-filetype-badge", ".atelier-canvas-toolbar", ".atelier-inspector-chip", ".atelier-contrast-anchor", ".atelier-balanced-title", ".atelier-thin-scroll", ".atelier-lime-cta", ".atelier-pill-select"],
         "domain_protagonist": "【正交单轨导航 + 双列底边齐平 5 块 Bento】60px 悬浮胶囊轨（绝不与顶栏重复同一级路由！）+ 左列（3 槽配置精要卡 + 不重复动作的 .atelier-pastel-tile + flex:1 整行可激活的多维语义色队列）+ 右列（flex:1 随对象类型动态切换且配真实交互工具条的主舞台卡 + 与左列底边齐平的 #161920 深炭重心行动卡）；次级网格页卡片标配 .atelier-card-preview 微缩视觉骨架",
         "layout_archetype": "references/golden-skeletons.md §1–§4（正交导航去重 + 双列底边齐平 Bento + 次级页微缩预览守恒）",
         "flow_cohesion": "references/product-flows-and-cohesion.md §2 法则 7（成套页面同构·单一原子多视图投影）",
@@ -159,7 +159,7 @@ BLUEPRINTS: dict[str, dict[str, Any]] = {
         "default_target": "desktop",
         "preset": "frosted-airy",
         "css_module": "Module B",
-        "primary_classes": [".atelier-airy-canvas", ".atelier-bento-columns", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-pastel-tile", ".atelier-icon-well", ".atelier-card-preview", ".atelier-contrast-anchor", ".atelier-balanced-title", ".atelier-thin-scroll", ".atelier-lime-cta", ".atelier-pill-select"],
+        "primary_classes": [".atelier-airy-canvas", ".atelier-bento-columns", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-pastel-tile", ".atelier-icon-well", ".atelier-icon-duotone", ".atelier-card-preview", ".atelier-popover-menu", ".atelier-check", ".atelier-contrast-anchor", ".atelier-balanced-title", ".atelier-thin-scroll", ".atelier-lime-cta", ".atelier-pill-select"],
         "domain_protagonist": "【正交导航 + 双列底边齐平 5 块 Bento 矩阵】60px 悬浮胶囊轨（与顶栏二级视图严格正交不重复）+ .atelier-bento-columns 等高伸展无框 24px 大圆角 Bento 卡（34px 大字阶指标与单柱聚光图 + 带 .atelier-icon-well 纯白图标托的微染磁贴 + flex:1 异构列表 + 与左列底边齐平的 #161920 深炭重心卡 + 次级网格卡片 .atelier-card-preview 微缩骨架）",
         "layout_archetype": "references/golden-skeletons.md §1–§2 & §4（5 块式不对称无框 Bento 骨架 + 单柱聚光图 + 细滚动条）",
         "flow_cohesion": "references/product-flows-and-cohesion.md §1.5 多任务时限执行流 & §2 法则 5/7（Bento 面积权重 + 成套视图同构）",
@@ -437,6 +437,70 @@ def extract_css_module_slice(module_id: str) -> str:
     return "\n\n".join(selected_blocks) + "\n"
 
 
+def _recommend_ecosystem(bp_id: str, target_id: str) -> dict[str, str]:
+    """根据业务域与目标载体，确定性推荐最契合的开源 UI 组件库、Icon 光学图标库及授权合规提示。"""
+    if bp_id in {"multi-view-productivity", "fleet-and-ops-cockpit"}:
+        return {
+            "ui_libraries": (
+                "React 新项目高定首选 shadcn/ui；重度复杂数据网格/多主题后台首选 PrimeVue (Vue) 或 PrimeReact (React)"
+                "（超大型传统政务/ERP 可选 Ant Design v5 Token 定制，出海重排期大表可选 MUI X）；轻量纯 CSS 多主题可选 daisyUI"
+            ),
+            "icon_libraries": (
+                "Tabler Icons (6000+ MIT 全行业垂直概念全覆盖) / Phosphor Icons (MIT 6 字重，磁贴用 Duotone、激活态用 Fill) / "
+                "Remix Icon (Apache 2.0 中性 line/fill 成对)；通用紧凑按钮可用 Heroicons 20px Mini（仅 316 个不新增，超范围勿混搭，直接切 Lucide/Tabler）"
+            ),
+            "license_and_boundary_note": (
+                "PrimeVue/PrimeReact 新主版本已转向 PrimeUI 分级许可（个人与非商业开源免费，商业团队超限须核对席位授权；旧 MIT 版永久保留 MIT）；"
+                "若用 Font Awesome 动效/品牌图标，保留文件内注释即满足 CC BY 4.0 + MIT 合规署名；纯品牌 Logo 优先用 CC0 的 Simple Icons"
+            ),
+        }
+    if bp_id in {"ai-notes-workbench", "swiss-single-utility"}:
+        return {
+            "ui_libraries": (
+                "React/Electron/Tauri 首选 shadcn/ui (Radix + Tailwind 100% 掌控无框 Bento)；追求开箱丝滑毛玻璃浮层选 HeroUI；"
+                "Vue 选 PrimeVue (Unstyled + tailwindcss-primeui)；单文件/轻量跨栈选 daisyUI 或 Atelier 原语 (.atelier-pill-select + .atelier-check)"
+            ),
+            "icon_libraries": (
+                "Windows/办公文档工具首选 Fluent System Icons (MIT 4000+ 温润圆角 Regular/Filled)；跨端 AI 工具首选 Lucide (ISC 1600+) 或 "
+                "Phosphor Icons (Duotone 双色调层次)；研发/Git 工具选 Octicons；零构建单文件可通过 Iconify 按需加载单一家族官方 SVG"
+            ),
+            "license_and_boundary_note": (
+                "严禁手搓 90° 尖角闭合折线 SVG 或退回原生 <select>/<datalist>/未重置方框 checkbox；同项目只锁定 1 套功能图标家族确保线宽圆角统一"
+            ),
+        }
+    if bp_id in {
+        "emotional-data-app",
+        "warm-family-and-reader",
+        "bento-collab-and-spatial",
+        "immersive-stage-and-booking",
+        "editorial-commerce-and-media",
+    }:
+        return {
+            "ui_libraries": (
+                "C 端产品、现代高颜值应用与品牌营销页（React + RSC）首选 HeroUI（React Aria 无障碍 + 物理弹簧微动效）；"
+                "极致自定义排版/画册选 shadcn/ui；轻量快速多主题交付选 daisyUI"
+            ),
+            "icon_libraries": (
+                "Phosphor Icons (Light / Regular / Duotone 情感化层次最佳) / Heroicons (Tailwind 原生四档光学网格) / "
+                "移动端混合应用选 Ionicons (iOS/Android 双态) 或 Material Symbols (可变字重填充过渡动画)；品牌徽标配 Simple Icons (CC0) 或 Font Awesome"
+            ),
+            "license_and_boundary_note": (
+                "Heroicons 仅 316 个基础图标且不再新增，需要丰富生活/行业图标时整套换用 Phosphor 或 Lucide；Font Awesome 免费版需保留文件内版权注释（CC BY 4.0 + MIT）"
+            ),
+        }
+    return {
+        "ui_libraries": (
+            "高定自定义界面选 shadcn/ui 或 daisyUI（纯 CSS 零运行时负担）；移动/硬件端消费 export_tokens.py --format client 原生主题常量"
+        ),
+        "icon_libraries": (
+            "Phosphor Icons (6 字重适配精细仪表与触控块) / Lucide / Tabler Icons / Iconify 聚合按需检索（https://icon-sets.iconify.design）"
+        ),
+        "license_and_boundary_note": (
+            "保持单一图标家族统一描边与圆角基因，禁止手绘粗糙直角多边形 SVG 与一切浏览器原生弹窗/方框表单控件"
+        ),
+    }
+
+
 def resolve_blueprint(
     domain: str | None,
     query: str | None,
@@ -508,11 +572,13 @@ def resolve_blueprint(
             "必须在主视口呈现具象的业务核心视觉主角（严禁仅放 3 行干瘪文字列表或虚线空预览占位框）",
         ),
         "excluded_css_modules": excluded_modules,
+        "recommended_ecosystem": _recommend_ecosystem(bp["id"], canonical_target),
         "scoped_exemptions": bp["scoped_exemptions"],
         "forbidden_mixes": bp["forbidden_mixes"],
         "targeted_reading": [
             f"references/presets.md（仅读 `{locked_preset}` 章节）",
             bp["layout_archetype"],
+            "references/stack-adapters.md §1–§2（开源 UI 组件库与 Icon 光学图标选型矩阵）",
             bp["flow_cohesion"],
             t_spec["reference_section"],
         ],
@@ -534,6 +600,10 @@ def _render_human(plan: dict[str, Any]) -> str:
     ]
     if mod["recommended_classes"]:
         lines.append(f"  推荐样式原语：{', '.join(mod['recommended_classes'])}")
+    eco = plan["recommended_ecosystem"]
+    lines.append(f"• 推荐 UI 组件库选型：{eco['ui_libraries']}")
+    lines.append(f"• 推荐 Icon 光学图标库：{eco['icon_libraries']}")
+    lines.append(f"  选型与授权注意：{eco['license_and_boundary_note']}")
     lines.append(f"• 必配业务视觉主角：{plan['domain_protagonist']}")
     if plan["compatibility_note"]:
         lines.append(f"• 预设覆盖提示：{plan['compatibility_note']}")

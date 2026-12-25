@@ -70,7 +70,8 @@
    - **受控语境豁免白名单（仅在 `scripts/resolve_blueprint.py` 锁定的对应蓝图下允许）**：① **柔和情感玻璃（`Module B`）**：允许低饱和暖桃/天青/薄荷多点弥散底（`.atelier-soft-aura-canvas`）配半透明磨砂渐变数据图形（`.atelier-glass-bar`），以及 70% 净白留白守恒下的多巴胺几何角色色或浅底深墨色块；② **节奏 Bento（`Module B`）**：允许中性底配单一荧光青柠锚点（`#B4F535` 配深黑字）；③ **深空与内容溶色（`Module D`）**：允许 85% 深空暗底配 `12%–20%` 克制暗紫微光，或由商品/专辑封面主色驱动的舞台径向背光（`--content-aura`）。
 2. **结构、Bento 节奏与工程精致度红线（告别传统灰线框后台与“左右两大框一刀切”）**：
    - **多卡错落且双列底边齐平的 Bento 节奏**：常规桌面与平板生产力界面禁止“左右两大框通顶一刀切”，拆分为 **4～6 个尺度错落的无框 Bento 模块**，双列启用 `align-items: stretch` 让主列表/主舞台 `flex: 1` 自动吃掉高度差，确保左右两列底边严丝合缝齐平；次级网格页每张卡片必配 `.atelier-card-preview` 微缩视觉骨架预览区（严禁纯文字空大框）；
-   - **正交导航去重 & 全面清剿英文大写 `.eyebrow` 双语复读眉标**：**严禁左胶囊轨与顶胶囊坞重复绑定同一组一级路由**（`architecture.duplicate-primary-nav` 拦截），同屏严禁重复相同动作按钮；中文界面**严禁在每个卡片标题头顶塞 `FORMAT SETTINGS` 等全大写英文 `.eyebrow` 翻译眉标**（`anti-slop.eyebrow-and-index-cliche` 拦截）；
+   - **正交导航、左上角绝对清爽 & 全面清剿英文大写 `.eyebrow` 眉标**：**严禁左胶囊轨与顶胶囊坞重复绑定同一组一级路由**（`architecture.duplicate-primary-nav` 拦截）；**严禁左上角塞面包屑**，且有左侧导航轨时**主画布左上角严禁再摆软件名/界面名 `.wordmark` 顶条**（`architecture.redundant-topleft-titlebar` 拦截）；中文界面严禁堆砌 `FORMAT SETTINGS` 等英文 `.eyebrow` 眉标；
+   - **零原生表单/筛选控件 & 光学双色调高精图标**：全面禁用裸 `<select>`、`<datalist>`、原生 `date/color` 弹窗及无 `appearance: none` 的原生直角灰框 `checkbox/radio`（`craft.raw-native-control` 拦截）；按 [stack-adapters.md](stack-adapters.md) 选配标准开源组件库与光学图标库，**严禁手搓 `90°` 尖角闭合折线 `<svg>`**（`craft.crude-handdrawn-svg` 拦截）；
    - **语义色绑定数据属性 & 防孤字断行**：类型徽章与状态胶囊必须按真实数据属性着色，**严禁用 `:nth-child` 循环给同类型对象乱刷不同颜色**（`craft.nth-child-random-color` 拦截）；展示标题与画布标题启用 `text-wrap: balance` 消灭中文末尾单字掉行；
    - **破旧立新防旧稿克隆（Anti-Sibling-Cloning）**：新建独立界面或重新设计时，严禁读取或复制同仓库历史旧原型目录（`prototype* / demo*`）的 DOM/CSS/JS 骨架换色交差；
    - **跨平台滚动条、防负边距压字与禁用裸 `<select>`**：内部滚动容器必须配置 `.atelier-thin-scroll` 细滚动条（`craft.unstyled-native-scrollbar` 拦截）；工具条严禁用 `margin-top <= -12px` 负边距叠压遮挡正文（`craft.negative-margin-overlap` 拦截）；裸 `<select>` 原生下拉框与 `.paper-line` 假灰条一律列为 `error` 拦截；

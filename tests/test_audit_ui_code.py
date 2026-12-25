@@ -274,6 +274,47 @@ class AuditUiCodeCliTests(unittest.TestCase):
             res_ok = self.run_cli(str(root), "--strict", "--json")
             self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
 
+    def test_v230_raw_native_controls_crude_sharp_svg_and_topleft_wordmark_blocked(
+        self,
+    ) -> None:
+        flawed_html = "\n".join(
+            [
+                "<div class='shell'>",
+                "  <aside class='atelier-pill-rail'><button data-page='a' aria-label='A'><svg viewBox='0 0 24 24'><path d='M3 6h7l2 2h9v11H3z'/></svg></button></aside>",
+                "  <div><header class='topbar'><div class='wordmark'><strong>软件名称</strong></div></header>",
+                "  <input type='checkbox' aria-label='全选'><input list='filter-opts' aria-label='筛选'><datalist id='filter-opts'></datalist></div>",
+                "</div>",
+            ]
+        )
+        flawed_css = "input { accent-color: #16a34a; } button { transition: opacity 150ms ease; }"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            (root / "index.html").write_text(flawed_html, encoding="utf-8")
+            (root / "style.css").write_text(flawed_css, encoding="utf-8")
+            res = self.run_cli(str(root), "--strict", "--json")
+            self.assertEqual(res.returncode, 1)
+            report = json.loads(res.stdout)
+            rules = {item["rule_id"] for item in report["diagnostics"]}
+            self.assertIn("architecture.redundant-topleft-titlebar", rules)
+            self.assertIn("craft.raw-native-control", rules)
+            self.assertIn("craft.crude-handdrawn-svg", rules)
+
+            # Rounded optical duotone SVG + custom .atelier-check (appearance:none) + clean topbar without redundant wordmark passes --strict
+            clean_html = "\n".join(
+                [
+                    "<div class='shell'>",
+                    "  <aside class='atelier-pill-rail'><button data-page='a' aria-label='A'><svg viewBox='0 0 24 24'><path class='atelier-icon-duotone' d='M3 8a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.4.58l1.4 1.42H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z'/></svg></button></aside>",
+                    "  <div><header class='topbar'><button type='button' class='atelier-pill-select'>筛选条件</button></header>",
+                    "  <input type='checkbox' class='atelier-check' aria-label='全选'></div>",
+                    "</div>",
+                ]
+            )
+            clean_css = ".atelier-check { appearance: none; } button { transition: opacity 150ms ease; }"
+            (root / "index.html").write_text(clean_html, encoding="utf-8")
+            (root / "style.css").write_text(clean_css, encoding="utf-8")
+            res_ok = self.run_cli(str(root), "--strict", "--json")
+            self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

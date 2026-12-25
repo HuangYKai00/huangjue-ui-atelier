@@ -130,10 +130,34 @@ CORE_TOKEN_USAGE_RE = re.compile(
 
 RAW_NATIVE_SELECT_RE = re.compile(r"<select\b", re.IGNORECASE)
 
-MECHANICAL_BREADCRUMB_RE = re.compile(
-    r"(?:>\s*(?:工作空间|工作区|主工作区|首页|主菜单|主导航)\s*</(?:span|a|div)>\s*<(?:span|i)[^>]*>\s*/\s*</(?:span|i)>)|"
-    r"(?:class=['\"][^'\"]*\bbreadcrumbs?\b[^'\"]*['\"][^>]*>\s*(?:<button[^>]*>.*?</button>\s*)?<(?:span|a)[^>]*>\s*(?:工作空间|工作区|首页)\s*</(?:span|a)>)",
+RAW_NATIVE_PICKER_OR_DATALIST_RE = re.compile(
+    r"(?:<datalist\b|<input\b[^>]*\blist\s*=|<input\b[^>]*\btype\s*=\s*['\"](?:date|datetime-local|month|week|time|color)['\"])",
     re.IGNORECASE,
+)
+CHECKBOX_OR_RADIO_INPUT_RE = re.compile(
+    r"<input\b[^>]*\btype\s*=\s*['\"](?:checkbox|radio)['\"]",
+    re.IGNORECASE,
+)
+CUSTOM_CHECK_RESET_RE = re.compile(
+    r"(?:appearance\s*:\s*none|-webkit-appearance\s*:\s*none|\bappearance-none\b|\batelier-check\b|\bsr-only\b)",
+    re.IGNORECASE,
+)
+
+SVG_PATH_D_RE = re.compile(r"<path\b[^>]*\bd\s*=\s*['\"]([^'\"]+)['\"]", re.IGNORECASE)
+STRAIGHT_CLOSED_POLYGON_D_RE = re.compile(r"^\s*[Mm][\d\s,.\-+lLhHvV]+[zZ]\s*$")
+STRAIGHT_SEGMENT_CMD_RE = re.compile(r"[lLhHvV]")
+
+MECHANICAL_BREADCRUMB_RE = re.compile(
+    r"(?:>\s*(?:工作台|工作空间|工作区|主工作区|首页|主界面|控制台|主菜单|主导航)\s*</(?:span|a|div|small)>\s*(?:<(?:span|i|svg)[^>]*>\s*[/›»>]\s*</(?:span|i|svg)>|[/›»>]))|"
+    r"(?:\baria-label\s*=\s*['\"][^'\"]*(?:breadcrumb|面包屑)[^'\"]*['\"])|"
+    r"(?:class=['\"][^'\"]*\b(?:breadcrumbs?|crumb-bar|page-crumb)\b[^'\"]*['\"])",
+    re.IGNORECASE,
+)
+
+SIDE_RAIL_RE = re.compile(r"<aside\b", re.IGNORECASE)
+REDUNDANT_TOPLEFT_WORDMARK_RE = re.compile(
+    r"<header\b[^>]*>.*?<(?:div|span|a)\b[^>]*class=['\"][^'\"]*\b(?:wordmark|topbar-brand|header-brand|app-title|brand-title)\b[^'\"]*['\"]",
+    re.IGNORECASE | re.DOTALL,
 )
 
 WIREFRAME_PAPER_LINE_RE = re.compile(
@@ -407,10 +431,44 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                     line=idx,
                     message=(
                         "检测到裸用浏览器原生 <select> 下拉框；原生系统下拉箭头与灰框会严重拉低现代界面质感，"
-                        "请改用胶囊分段切换器（Segmented Pill）或自定义圆角下拉浮层菜单（Custom Popover Menu）。"
+                        "请改用组件库 Select/Popover 或自定义圆角胶囊下拉浮层（.atelier-pill-select + .atelier-popover-menu）。"
                     ),
                 )
             )
+
+        if RAW_NATIVE_PICKER_OR_DATALIST_RE.search(line):
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="craft.raw-native-control",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        "检测到使用浏览器原生 <datalist> 或系统原生日期/颜色弹窗控件（input[list] / type='date|time|color'）；"
+                        "原生系统浮层与现代 UI 视觉风格严重割裂，请改用组件库 Popover/DatePicker 或自定义圆角筛选浮层。"
+                    ),
+                )
+            )
+
+        for path_match in SVG_PATH_D_RE.finditer(line):
+            d_val = path_match.group(1)
+            if (
+                STRAIGHT_CLOSED_POLYGON_D_RE.match(d_val)
+                and len(STRAIGHT_SEGMENT_CMD_RE.findall(d_val)) >= 3
+            ):
+                findings.append(
+                    AuditDiagnostic(
+                        rule_id="craft.crude-handdrawn-svg",
+                        severity="warning",
+                        file=display_path,
+                        line=idx,
+                        message=(
+                            f"检测到手搓 90° 尖角闭合折线 SVG 路径（d='{d_val}'，零圆角弧度与视觉重心校准）；"
+                            "请接入标准开源图标库（Heroicons / Lucide / Phosphor Duotone / Fluent / Iconify）或使用带 rx / a 圆弧的双色调光学图标。"
+                        ),
+                    )
+                )
+                break
 
         if RAW_TEXT_CHROME_ICON_RE.search(line):
             findings.append(
@@ -554,6 +612,22 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                         file=display_path,
                         line=_line_of_offset(cleaned, btn_match.start()),
                         message="检测到纯图标 <button> 缺失 aria-label 或 title；请补充可访问性标签以便屏幕阅读器与键盘用户识别。",
+                    )
+                )
+
+        if SIDE_RAIL_RE.search(cleaned):
+            wm_match = REDUNDANT_TOPLEFT_WORDMARK_RE.search(cleaned)
+            if wm_match:
+                findings.append(
+                    AuditDiagnostic(
+                        rule_id="architecture.redundant-topleft-titlebar",
+                        severity="error",
+                        file=display_path,
+                        line=_line_of_offset(cleaned, wm_match.start()),
+                        message=(
+                            "检测到左侧已有导航轨（<aside>）时，顶部栏左上角仍重复堆砌软件名/界面名区块（.wordmark / .header-brand）；"
+                            "侧轨顶部徽标与系统窗口栏已承载应用身份，请清除左上角冗余标题块，改放胶囊搜索框或直接进入 Bento 主卡片。"
+                        ),
                     )
                 )
 
@@ -713,6 +787,44 @@ def _check_scrollbar_polish(
     ]
 
 
+def _check_native_checkbox_radio_reset(
+    files: list[tuple[Path, str]],
+) -> list[AuditDiagnostic]:
+    """检测使用了 <input type='checkbox|radio'> 却未通过 appearance: none / .atelier-check / 组件封装接管原生系统方框外观的情况。"""
+    first_input_hit: tuple[str, int] | None = None
+
+    for file_path, display_path in files:
+        try:
+            raw = file_path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        cleaned = _strip_comments(raw)
+        if CUSTOM_CHECK_RESET_RE.search(cleaned):
+            return []
+        if first_input_hit is None:
+            for idx, ln in enumerate(cleaned.splitlines(), start=1):
+                if CHECKBOX_OR_RADIO_INPUT_RE.search(ln):
+                    first_input_hit = (display_path, idx)
+                    break
+
+    if first_input_hit is None:
+        return []
+
+    hit_file, hit_line = first_input_hit
+    return [
+        AuditDiagnostic(
+            rule_id="craft.raw-native-control",
+            severity="error",
+            file=hit_file,
+            line=hit_line,
+            message=(
+                "检测到直接使用浏览器原生外观的 checkbox / radio 控件（仅靠默认框或 accent-color 在桌面端会呈现生硬直角灰框，与圆角 UI 严重割裂）；"
+                "请使用 .atelier-check（appearance: none 自绘圆角勾选框）或开源组件库 Checkbox/Switch 组件。"
+            ),
+        )
+    ]
+
+
 def _collect_targets(target: Path, excludes: set[str]) -> list[tuple[Path, str]]:
     if target.is_file():
         return [(target, target.name)]
@@ -786,6 +898,7 @@ def main(argv: list[str] | None = None) -> int:
         all_diagnostics.extend(scan_file(file_path, display_path))
     all_diagnostics.extend(_check_exported_token_consumption(files))
     all_diagnostics.extend(_check_scrollbar_polish(files))
+    all_diagnostics.extend(_check_native_checkbox_radio_reset(files))
     all_diagnostics.sort(key=lambda item: (item.file, item.line, item.rule_id))
 
     errors = sum(1 for d in all_diagnostics if d.severity == "error")

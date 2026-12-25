@@ -61,6 +61,9 @@ class ResolveBlueprintAndConsistencyTests(unittest.TestCase):
                 self.assertEqual(plan["target"]["target_id"], exp_target)
                 self.assertEqual(plan["locked_preset"], exp_preset)
                 self.assertEqual(plan["allowed_css_module"]["module_id"], exp_mod)
+                self.assertIn("recommended_ecosystem", plan)
+                self.assertIn("ui_libraries", plan["recommended_ecosystem"])
+                self.assertIn("icon_libraries", plan["recommended_ecosystem"])
 
     def test_css_module_slice_physically_isolates_unrelated_styles(self) -> None:
         res_a = self.run_cli("--domain", "swiss-single-utility", "--include-css", "--json")

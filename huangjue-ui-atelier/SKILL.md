@@ -4,7 +4,7 @@ description: 全场景通用、桌面端与移动端优先的高定软件 UI/UX 
 license: MIT
 compatibility: 遵循通用 Agent Skill 规范，宿主中立；内置令牌导出与静态审计脚本仅使用 Python 3.10+ 标准库，支持 Windows、macOS 与 Linux，无需外部 API 密钥；浏览器实时渲染走查在无预览工具时自动优雅降级。
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # Huangjue UI Atelier
@@ -19,7 +19,7 @@ metadata:
 
 | 模式 | 适用场景 | 按需加载资源 | 默认交付与停止点 |
 | --- | --- | --- | --- |
-| **1. 立规 (`init`)** | 定基调、建设计系统、导主题变量 | `scripts/resolve_blueprint.py`、[设计契约](references/design-contract.md)、[预设字典](references/presets.md)、`scripts/export_tokens.py` | 落盘 `DESIGN.md` 与设计令牌 |
+| **1. 立规 (`init`)** | 定基调、选组件/图标库、导主题变量 | `scripts/resolve_blueprint.py`、[设计契约](references/design-contract.md)、[预设字典](references/presets.md)、[组件与图标选型](references/stack-adapters.md)、`scripts/export_tokens.py` | 落盘 `DESIGN.md` 与设计令牌 |
 | **2. 新建 (`build`)** | 实现桌面、移动/小程序、网页或硬件屏 | `scripts/resolve_blueprint.py`、[黄金骨架](references/golden-skeletons.md)，再按路由定位读 [预设](references/presets.md) / [质感版式](references/craft-recipes.md) / [全链路流](references/product-flows-and-cohesion.md) / [双端规约](references/desktop-and-mobile.md) / [设计契约](references/design-contract.md) / [技术栈](references/stack-adapters.md) | 落实业务视觉主角并零警告交付 |
 | **3. 调音 (`steer`)** | 界面拉高质感、降噪、增张力或紧凑化 | [总监调音与走查](references/steering-and-audit.md)、[黄金骨架](references/golden-skeletons.md)、[质感版式](references/craft-recipes.md) | 无损业务逻辑下完成视觉升级 |
 | **4. 重构 (`reconstruct`)** | 按参考截图借鉴风格或 1:1 还原 | [总监调音与走查](references/steering-and-audit.md)、[黄金骨架](references/golden-skeletons.md)、[双端规约](references/desktop-and-mobile.md) | 区分借风格与还原后交付代码 |
@@ -49,9 +49,9 @@ metadata:
 
 1. **Pass 1（蓝图锁定、正交单轨导航与等高 Bento 重构）**：运行 `scripts/resolve_blueprint.py` 锁定预设与模块，必读 [黄金骨架](references/golden-skeletons.md) 并落实六大通用铁律：
    - **正式生产界面与零英文眉标泛滥**：零免责/练习文字；中文界面卡片标题上方**严禁堆砌 `FORMAT SETTINGS` 等全大写英文 `.eyebrow` 翻译眉标**。
-   - **正交单轨导航与动作去重**：**严禁左胶囊轨与顶胶囊坞重复绑定同一组一级页面路由**（左轨管一级模块时顶胶囊只管页内二级筛选，无二级筛选则二选一）；同屏严禁重复相同动作按钮或左上一级假面包屑。
+   - **正交单轨导航与左上角绝对清爽**：**严禁左胶囊轨与顶胶囊坞重复绑定同一组一级路由**；**严禁在左上角塞面包屑（`工作台 / ...`）**，且当左侧已有带品牌徽标的导航轨时，**主画布左上角严禁再摆“软件名/界面名 `.wordmark` 顶条”**；同屏严禁重复相同动作按钮。
    - **双列底边齐平的 4～6 卡 Bento 节奏**：双列启用 `.atelier-bento-columns`（`align-items: stretch`），让主列表/主舞台 `flex: 1` 吸收高度差，使右下独立 `#161920` 深炭重心卡与左列底边齐平。
-   - **多页面守恒与器物工程底线**：次级网格卡片必配 `.atelier-card-preview` 微缩预览区；类型色标严格绑定数据属性（**严禁用 `:nth-child` 伪随机刷徽章色**）；禁用裸 `<select>`、裸字母 `W/?/x` 图标与负 `margin-top` 压字，滚动区加 `.atelier-thin-scroll`，标题加 `text-wrap: balance`。
+   - **零原生表单/筛选控件与光学高精图标**：全面禁用裸 `<select>`、`<datalist>`、原生 `date/color` 弹窗及无 `appearance: none` 的原生方框 `checkbox/radio`（统一用 [组件库浮层](references/stack-adapters.md) 或 `.atelier-pill-select` / `.atelier-check`）；图标按 [选型矩阵](references/stack-adapters.md) 接入标准包（`Heroicons / Lucide / Phosphor Duotone / Fluent / Iconify`），**严禁凭记忆手搓 `90°` 尖角直角折线 `<svg>` 或裸字母 `W/?/x`**；次级卡片配 `.atelier-card-preview`，徽章严禁用 `:nth-child` 伪随机刷色，滚动区加 `.atelier-thin-scroll`，标题加 `text-wrap: balance`。
 2. **Pass 2（单模块原语注入与主从直觉交互精修）**：运行 `scripts/export_tokens.py` 导出预设令牌，注入 `resolve_blueprint.py --include-css` 切片出的**单一光学模块**；所有“左列表 + 右舞台”界面支持**整行点击切换预览 + 当前激活行高亮**，舞台形态随对象真实类型动态切换，并在 `.atelier-canvas-toolbar` 中提供真实可交互控件（缩放/分页/对比）与 `.atelier-inspector-chip` 属性微浮标。
 3. 构建完成后自动衔接**第四步验收门禁**，修完阻塞项再交付。
 
@@ -62,7 +62,7 @@ metadata:
 
 ## 第四步：确定性扫描与双视口验收门禁（所有写码任务必经）
 
-1. **静态严格零警告扫描（`--strict` 硬门禁）**：对新增或修改的 UI 文件（含 `.html/.css/.js/.tsx/.vue` 等）运行零依赖严格审计，机械硬拦截免责同义变体、`tokens.css` 架空不用、双重同级主导航冗余、全大写英文 `.eyebrow` 双语复读眉标、`:nth-child` 伪随机乱刷徽章色、裸 `<select>`、裸字母 `W/?/x` 图标、未美化粗滚动条、负边距压字、假面包屑、`.paper-line` 假灰条与魔法间距：
+1. **静态严格零警告扫描（`--strict` 硬门禁）**：对新增或修改的 UI 文件运行零依赖严格审计，机械硬拦截免责同义变体、`tokens.css` 架空、双重主导航、左上角面包屑与冗余软件名顶条、全大写英文 `.eyebrow` 眉标、`:nth-child` 乱刷徽章色、一切原生下拉/筛选/未重置方框复选控件、`90°` 尖角粗糙手绘 SVG、裸字母图标、粗滚动条、负边距压字与魔法间距：
    ```text
    <python> scripts/audit_ui_code.py <目标文件或目录> --strict --json
    ```
