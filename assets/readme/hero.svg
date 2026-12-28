@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="424" viewBox="0 0 1200 424" role="img" aria-labelledby="title desc">
+  <title id="title">Huangjue UI Atelier · 从设计契约到双端走查</title>
+  <desc id="desc">基于笔记工作台路由结果的 frosted-airy 布局示意。单条导航轨旁是两列底边齐平的五个区域，右下角以深炭色呈现 Module B 的行动区。</desc>
+  <defs>
+    <linearGradient id="canvas" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#F4F6F4"/>
+      <stop offset=".58" stop-color="#EEF5F0"/>
+      <stop offset="1" stop-color="#DFEFE7"/>
+    </linearGradient>
+    <linearGradient id="stage" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#F1F7FF"/>
+      <stop offset="1" stop-color="#E3F4ED"/>
+    </linearGradient>
+    <radialGradient id="anchor-light" cx="1" cy="1" r="1">
+      <stop offset="0" stop-color="#405234"/>
+      <stop offset="1" stop-color="#161920"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="422" rx="28" fill="url(#canvas)" stroke="#D7E3DB" stroke-width="2"/>
+
+  <g id="identity" font-family="Segoe UI, PingFang SC, Microsoft YaHei UI, Microsoft YaHei, system-ui, sans-serif">
+    <text x="56" y="83" fill="#315548" font-size="32" font-weight="640">Huangjue UI Atelier</text>
+    <text x="52" y="177" fill="#111418" font-size="73" font-weight="730" letter-spacing="-3">从设计契约</text>
+    <text x="52" y="268" fill="#111418" font-size="73" font-weight="730" letter-spacing="-3">到双端走查</text>
+  </g>
+
+  <g id="preset-swatches" stroke-width="1.5">
+    <path d="M56 326H459" stroke="#C9DAD0"/>
+    <rect x="56" y="348" width="60" height="24" rx="12" fill="#DCF5EA" stroke="#B9DCCD"/>
+    <rect x="124" y="348" width="60" height="24" rx="12" fill="#DCEBFE" stroke="#C1D8F4"/>
+    <rect x="192" y="348" width="60" height="24" rx="12" fill="#FCECD8" stroke="#E8D9C5"/>
+    <rect x="260" y="348" width="60" height="24" rx="12" fill="#A3F53B" stroke="#8EDA29"/>
+    <rect x="328" y="348" width="60" height="24" rx="12" fill="#161920"/>
+  </g>
+
+  <g id="workbench" font-family="Segoe UI, PingFang SC, Microsoft YaHei UI, Microsoft YaHei, system-ui, sans-serif">
+    <text x="529" y="81" fill="#315548" font-size="30" font-weight="640">笔记工作台</text>
+    <text x="1141" y="80" text-anchor="end" fill="#315548" font-size="30" font-family="Cascadia Mono, SFMono-Regular, Consolas, monospace" font-weight="620">frosted-airy</text>
+
+    <rect x="528" y="112" width="620" height="278" rx="26" fill="#244B39" opacity=".07"/>
+    <rect x="526" y="103" width="620" height="278" rx="26" fill="#F4F6F4" stroke="#D4E4D9" stroke-width="1.5"/>
+
+    <g id="single-navigation-rail">
+      <rect x="542" y="119" width="51" height="246" rx="25.5" fill="#FFFFFF"/>
+      <circle cx="567.5" cy="145" r="13" fill="#DCF5EA"/>
+      <circle cx="567.5" cy="145" r="5" fill="#16A34A"/>
+      <rect x="557" y="178" width="21" height="17" rx="5" fill="#DCEBFE"/>
+      <rect x="557" y="213" width="21" height="17" rx="5" fill="#E5ECE7"/>
+      <rect x="557" y="248" width="21" height="17" rx="5" fill="#E5ECE7"/>
+    </g>
+
+    <g id="settings">
+      <rect x="607" y="119" width="217" height="63" rx="16" fill="#FFFFFF"/>
+      <text x="622" y="146" fill="#263D34" font-size="20" font-weight="630">配置</text>
+      <rect x="622" y="154" width="55" height="13" rx="6.5" fill="#DCEBFE"/>
+      <rect x="684" y="154" width="48" height="13" rx="6.5" fill="#DCF5EA"/>
+      <rect x="739" y="154" width="67" height="13" rx="6.5" fill="#FCECD8"/>
+    </g>
+
+    <g id="quick-action">
+      <rect x="607" y="192" width="217" height="63" rx="16" fill="#DCF5EA"/>
+      <text x="622" y="231" fill="#134E3A" font-size="20" font-weight="630">快捷操作</text>
+      <circle cx="787" cy="223" r="17" fill="#FFFFFF"/>
+      <path d="M780 223h14m-7-7v14" fill="none" stroke="#20604A" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+
+    <g id="queue">
+      <rect x="607" y="265" width="217" height="100" rx="16" fill="#FFFFFF"/>
+      <text x="622" y="292" fill="#263D34" font-size="20" font-weight="630">任务队列</text>
+      <rect x="622" y="302" width="184" height="21" rx="10.5" fill="#EAF5EF"/>
+      <circle cx="635" cy="312.5" r="4" fill="#16A34A"/>
+      <path d="M648 312.5h88" stroke="#79A494" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="635" cy="343" r="4" fill="#DFAD6A"/>
+      <path d="M648 343h64" stroke="#B4C3BD" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <g id="main-stage">
+      <rect x="835" y="119" width="294" height="152" rx="16" fill="#FFFFFF"/>
+      <text x="851" y="146" fill="#263D34" font-size="20" font-weight="630">主舞台</text>
+      <rect x="850" y="157" width="264" height="100" rx="12" fill="url(#stage)"/>
+      <rect x="915" y="165" width="133" height="84" rx="9" fill="#567B6D" opacity=".10" transform="translate(3 2)"/>
+      <rect x="915" y="165" width="133" height="84" rx="9" fill="#FFFFFF"/>
+      <path d="M932 182h45" stroke="#247455" stroke-width="4" stroke-linecap="round"/>
+      <path d="M932 196h97m-97 11h74" stroke="#C0D2CB" stroke-width="3" stroke-linecap="round"/>
+      <rect x="932" y="218" width="45" height="17" rx="5" fill="#DCF5EA"/>
+      <rect x="985" y="218" width="44" height="17" rx="5" fill="#DCEBFE"/>
+    </g>
+
+    <g id="contrast-anchor">
+      <rect x="835" y="281" width="294" height="84" rx="16" fill="url(#anchor-light)"/>
+      <text x="851" y="311" fill="#C8D6CD" font-size="19" font-weight="600">行动区</text>
+      <text x="851" y="344" fill="#F8FAFC" font-family="Cascadia Mono, SFMono-Regular, Consolas, monospace" font-size="29" font-weight="640">Module B</text>
+      <rect x="1065" y="307" width="47" height="30" rx="15" fill="#A3F53B"/>
+      <path d="M1080 322h15m-6-5 6 5-6 5" fill="none" stroke="#111418" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
