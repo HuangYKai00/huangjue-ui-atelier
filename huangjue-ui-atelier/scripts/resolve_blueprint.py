@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v2.4.0）。
+"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v2.5.0）。
 
 仅依赖 Python 3.10+ 标准库。将业务域（Domain / 自然语言需求描述）与目标端侧载体（Target）
 确定性收敛为：
@@ -55,9 +55,9 @@ TARGET_CONSTRAINTS: dict[str, dict[str, Any]] = {
         "min_hit_target": "28x28px（常规按钮高 32px–36px）",
         "body_typography": "正文 13px–14px，行高 1.5–1.6，数字强制 tabular-nums",
         "physical_rules": [
-            "【桌面恒定视口壳层 & 双列等高 Bento】桌面态外层必须使用 .atelier-desktop-shell 刚性锁定 height:100dvh; overflow:hidden（严禁只写 min-height:100dvh 或四向 margin:auto 导致切页/增减内容时软件外框忽长忽短、上下漂移）；所有 Tab 统一撑满壳体、仅卡片内部 .atelier-thin-scroll 局部滚动",
-            "【强制光学矢量图标、中轴对齐与零左侧色块条】严禁删光 <svg> 退化为纯文字侧轨或单汉字‘文’/符号‘＋‹›’冒充图标；复选框 <label> 必须加 .atelier-check-label (inline-flex + align-items:center)；激活行统一用 .atelier-active-row 均匀微底色，严禁 border-left 或 inset 3px 0 左侧月牙色块条",
-            "【左上角绝对清爽 & 零原生表单控件】零免责文字；新建独立界面严禁抄袭旧 prototype* 目录；严禁左上角面包屑或重复软件名 .wordmark、双重主导航、英文 .eyebrow 眉标、:nth-child 乱刷色及任何原生下拉/未重置方框 checkbox",
+            "【WCAG 2.2 AA 与键盘可达性最高优先】按钮与正文对比度 >= 4.5:1，自定义顶栏预留拖拽区与 no-drag，高频操作配 Cmd/Ctrl+K、Esc 关闭浮层、Tab 焦点闭环与清晰 :focus-visible 焦点环",
+            "【桌面恒定视口壳层 & 因品制宜构图】桌面侧轨应用外层使用 .atelier-desktop-shell 锁定 height:100dvh; overflow:hidden（禁四向 margin:auto 垂直漂移）；仅 frosted-airy 工作台选用 4–6 卡等高 Bento，瑞士极简/高密度监控舱/报刊画册各自遵循专属版式，拒绝千篇一律",
+            "【导航正交、图标对齐与生产/原型分流】默认 production 模式零元免责横幅（沙盒风险演示可显式启用 --mode prototype）；扁平一级页禁左上假面包屑与重复 .wordmark（3 层以上深目录钻取可正常用路径导航）；侧轨必配矢量图标，复选框 <label> 加 .atelier-check-label，激活行禁左侧月牙色块条",
         ],
         "reference_section": "references/desktop-and-mobile.md#2-桌面端物理交互规约desktop-app--workbench",
     },

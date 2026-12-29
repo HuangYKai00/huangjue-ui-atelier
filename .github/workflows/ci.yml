@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  verify:
+    name: Test & Audit (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run full unit test & WCAG 2.2 AA contrast suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Smoke-test blueprint router & token exporter CLIs
+        run: |
+          python huangjue-ui-atelier/scripts/resolve_blueprint.py --list --json
+          python huangjue-ui-atelier/scripts/export_tokens.py --list --json
+
+      - name: Run strict static audit on clean reference fixture
+        run: python huangjue-ui-atelier/scripts/audit_ui_code.py tests/fixtures/clean_atelier_sample.tsx --strict

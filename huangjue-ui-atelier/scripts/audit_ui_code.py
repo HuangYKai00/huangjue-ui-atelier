@@ -55,6 +55,19 @@ EMOJI_RE = re.compile(
     "]"
 )
 
+EMOJI_UI_CHROME_CONTEXT_RE = re.compile(
+    r"(?:<(?:button|nav|aside|header|h[1-6]|th|label)\b|"
+    r"\b(?:icon|badge|logo|brand|nav|tab|menu|btn|tile|pill|status|title|heading)\b)",
+    re.IGNORECASE,
+)
+EMOJI_USER_CONTENT_EXEMPT_RE = re.compile(
+    r"(?:(?:message|msg|chat|comment|reply|bio|post|quote|greeting|reaction|transcript)|"
+    r"<(?:p|blockquote|article)\b(?![^>]*\b(?:icon|badge|nav|btn|title)\b))",
+    re.IGNORECASE,
+)
+
+FAKE_TEST_ID_RE = re.compile(r"(?:[A-Z]{1,5}-)?(?:TEST|DEMO|MOCK)-(?:[A-Z]{1,5}-)?\d{2,}")
+
 PSEUDO_GLYPH_ICON_RE = re.compile(
     "["
     "\u25A0-\u25FF"
@@ -149,8 +162,7 @@ STRAIGHT_SEGMENT_CMD_RE = re.compile(r"[lLhHvV]")
 
 MECHANICAL_BREADCRUMB_RE = re.compile(
     r"(?:>\s*(?:工作台|工作空间|工作区|主工作区|首页|主界面|控制台|主菜单|主导航)\s*</(?:span|a|div|small)>\s*(?:<(?:span|i|svg)[^>]*>\s*[/›»>]\s*</(?:span|i|svg)>|[/›»>]))|"
-    r"(?:\baria-label\s*=\s*['\"][^'\"]*(?:breadcrumb|面包屑)[^'\"]*['\"])|"
-    r"(?:class=['\"][^'\"]*\b(?:breadcrumbs?|crumb-bar|page-crumb)\b[^'\"]*['\"])",
+    r"(?:class=['\"][^'\"]*\b(?:breadcrumbs?|crumb-bar|page-crumb)\b[^'\"]*['\"][^>]*>\s*(?:<button[^>]*>.*?</button>\s*)?<(?:span|a|small)[^>]*>\s*(?:工作台|工作空间|工作区|首页|主界面)\s*</(?:span|a|small)>)",
     re.IGNORECASE,
 )
 
@@ -329,7 +341,13 @@ def _is_off_grid_px(px_val: int) -> bool:
     return px_val % 4 != 0
 
 
-def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
+def scan_file(
+    file_path: Path,
+    display_path: str,
+    *,
+    mode: str = "production",
+    allow_native_controls: bool = False,
+) -> list[AuditDiagnostic]:
     try:
         raw = file_path.read_text(encoding="utf-8")
     except (UnicodeDecodeError, OSError):
@@ -345,18 +363,21 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
 
         emoji_match = EMOJI_RE.search(line)
         if emoji_match:
-            findings.append(
-                AuditDiagnostic(
-                    rule_id="anti-slop.emoji-icon",
-                    severity="error",
-                    file=display_path,
-                    line=idx,
-                    message=(
-                        f"检测到 UI 代码中包含 Emoji 字符 '{emoji_match.group(0)}'；"
-                        "禁止用 Emoji 充当功能或标题装饰图标，请改用统一描边的矢量图标库。"
-                    ),
+            is_ui_chrome = bool(EMOJI_UI_CHROME_CONTEXT_RE.search(line))
+            is_user_content = bool(EMOJI_USER_CONTENT_EXEMPT_RE.search(line))
+            if is_ui_chrome or not is_user_content:
+                findings.append(
+                    AuditDiagnostic(
+                        rule_id="anti-slop.emoji-icon",
+                        severity="error",
+                        file=display_path,
+                        line=idx,
+                        message=(
+                            f"检测到 UI 控件或标题中包含 Emoji 字符 '{emoji_match.group(0)}'；"
+                            "禁止用 Emoji 充当功能、导航或标题图标（聊天消息与用户正文语料除外），请改用统一描边的矢量图标库。"
+                        ),
+                    )
                 )
-            )
 
         glyph_match = PSEUDO_GLYPH_ICON_RE.search(line)
         if glyph_match:
@@ -418,20 +439,35 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                 )
             )
 
-        disclaimer_match = PROTOTYPE_DISCLAIMER_RE.search(line)
-        if disclaimer_match:
-            findings.append(
-                AuditDiagnostic(
-                    rule_id="anti-slop.prototype-disclaimer",
-                    severity="error",
-                    file=display_path,
-                    line=idx,
-                    message=(
-                        f"检测到破坏真实软件质感的演示/练习免责字样 '{disclaimer_match.group(0)}'；"
-                        "UI 视图层必须 100% 与正式商用软件一致，若项目文档要求说明模拟边界，请仅写入 README/使用说明.md，严禁写进软件界面像素。"
-                    ),
+        if mode == "production":
+            disclaimer_match = PROTOTYPE_DISCLAIMER_RE.search(line)
+            if disclaimer_match:
+                findings.append(
+                    AuditDiagnostic(
+                        rule_id="anti-slop.prototype-disclaimer",
+                        severity="error",
+                        file=display_path,
+                        line=idx,
+                        message=(
+                            f"生产视图模式（--mode production）下检测到演示/练习免责字样 '{disclaimer_match.group(0)}'；"
+                            "正式界面请将环境说明写入 README/使用说明.md（若为外部独立沙盒演示需提示未连真实打印/支付设备，请使用 --mode prototype）。"
+                        ),
+                    )
                 )
-            )
+        else:
+            fake_id_match = FAKE_TEST_ID_RE.search(line)
+            if fake_id_match:
+                findings.append(
+                    AuditDiagnostic(
+                        rule_id="anti-slop.prototype-disclaimer",
+                        severity="error",
+                        file=display_path,
+                        line=idx,
+                        message=(
+                            f"检测到机械测试假编号 '{fake_id_match.group(0)}'；即使在沙盒原型模式下也请使用贴近真实业务的规范编号。"
+                        ),
+                    )
+                )
 
         if MECHANICAL_BREADCRUMB_RE.search(line):
             findings.append(
@@ -441,8 +477,8 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                     file=display_path,
                     line=idx,
                     message=(
-                        "检测到左上角机械拼接的伪层级面包屑（如 '工作空间 / XXX'）；"
-                        "一级导航页面严禁无脑塞入假面包屑或与下方主标题重复，面包屑仅限真正钻入 2 层以上子目录/子标段时使用。"
+                        "检测到扁平一级页面左上角机械拼接的伪层级面包屑（如 '工作空间 / XXX'）；"
+                        "一级模块视图请保持左上清爽，面包屑仅在钻入 3 层以上真实目录树/子空间时使用。"
                     ),
                 )
             )
@@ -461,7 +497,7 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                 )
             )
 
-        if RAW_NATIVE_SELECT_RE.search(line):
+        if not allow_native_controls and RAW_NATIVE_SELECT_RE.search(line):
             findings.append(
                 AuditDiagnostic(
                     rule_id="craft.raw-native-select",
@@ -469,13 +505,13 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                     file=display_path,
                     line=idx,
                     message=(
-                        "检测到裸用浏览器原生 <select> 下拉框；原生系统下拉箭头与灰框会严重拉低现代界面质感，"
-                        "请改用组件库 Select/Popover 或自定义圆角胶囊下拉浮层（.atelier-pill-select + .atelier-popover-menu）。"
+                        "检测到裸用浏览器原生 <select> 下拉框；桌面高定界面请改用组件库 Select/Popover 或 .atelier-pill-select"
+                        "（若为移动原生选择器或特定无障碍表单场景，可显式传入 --allow-native-controls）。"
                     ),
                 )
             )
 
-        if RAW_NATIVE_PICKER_OR_DATALIST_RE.search(line):
+        if not allow_native_controls and RAW_NATIVE_PICKER_OR_DATALIST_RE.search(line):
             findings.append(
                 AuditDiagnostic(
                     rule_id="craft.raw-native-control",
@@ -484,7 +520,7 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                     line=idx,
                     message=(
                         "检测到使用浏览器原生 <datalist> 或系统原生日期/颜色弹窗控件（input[list] / type='date|time|color'）；"
-                        "原生系统浮层与现代 UI 视觉风格严重割裂，请改用组件库 Popover/DatePicker 或自定义圆角筛选浮层。"
+                        "请改用组件库 Popover/DatePicker 或自定义圆角筛选浮层（特需场景可传 --allow-native-controls）。"
                     ),
                 )
             )
@@ -922,7 +958,11 @@ def _check_vector_icons_and_shell_stability(
             has_desktop_fixed_height = True
 
         if ext in {".html", ".jsx", ".tsx", ".vue", ".svelte"}:
-            nav_m = re.search(r"<(?:nav|aside)\b", cleaned, re.IGNORECASE)
+            nav_m = re.search(
+                r"<(?:aside\b|nav\b(?![^>]*\b(?:breadcrumb|面包屑|目录路径)\b))",
+                cleaned,
+                re.IGNORECASE,
+            )
             if nav_m and has_nav_shell is None:
                 has_nav_shell = (display_path, _line_of_offset(cleaned, nav_m.start()))
             if SIDE_RAIL_RE.search(cleaned) or re.search(r"\b(?:atelier-pill-rail|pill-rail|rail)\b", cleaned):
@@ -1041,6 +1081,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="以结构化 JSON 输出完整 AuditReport",
     )
     parser.add_argument(
+        "--mode",
+        choices=("production", "prototype"),
+        default="production",
+        help="审计模式：production（默认，正式生产界面零元免责标语）| prototype（外部独立沙盒原型，允许如实提示未连真实打印/支付设备）",
+    )
+    parser.add_argument(
+        "--allow-native-controls",
+        action="store_true",
+        help="允许在移动端原生选择器或高无障碍优先表单场景中保留原生 <select> / 表单控件",
+    )
+    parser.add_argument(
         "--exclude",
         default="",
         help="额外跳过的目录名称列表（逗号分隔）",
@@ -1073,12 +1124,35 @@ def main(argv: list[str] | None = None) -> int:
 
     files = _collect_targets(target, excludes)
     all_diagnostics: list[AuditDiagnostic] = []
-    for file_path, display_path in files:
-        all_diagnostics.extend(scan_file(file_path, display_path))
-    all_diagnostics.extend(_check_exported_token_consumption(files))
-    all_diagnostics.extend(_check_scrollbar_polish(files))
-    all_diagnostics.extend(_check_native_checkbox_radio_reset(files))
-    all_diagnostics.extend(_check_vector_icons_and_shell_stability(files))
+    if not files:
+        all_diagnostics.append(
+            AuditDiagnostic(
+                rule_id="audit.no-scannable-files",
+                severity="error",
+                file=target.as_posix(),
+                line=1,
+                message=(
+                    "目标路径下未找到任何可扫描的 UI 源码文件"
+                    "（支持 .html/.css/.scss/.js/.mjs/.jsx/.tsx/.vue/.svelte/.dart/.wxml/.wxss）；"
+                    "空目录或无匹配源码目录不能判定为审计通过。"
+                ),
+            )
+        )
+    else:
+        for file_path, display_path in files:
+            all_diagnostics.extend(
+                scan_file(
+                    file_path,
+                    display_path,
+                    mode=args.mode,
+                    allow_native_controls=args.allow_native_controls,
+                )
+            )
+        all_diagnostics.extend(_check_exported_token_consumption(files))
+        all_diagnostics.extend(_check_scrollbar_polish(files))
+        if not args.allow_native_controls:
+            all_diagnostics.extend(_check_native_checkbox_radio_reset(files))
+        all_diagnostics.extend(_check_vector_icons_and_shell_stability(files))
     all_diagnostics.sort(key=lambda item: (item.file, item.line, item.rule_id))
 
     errors = sum(1 for d in all_diagnostics if d.severity == "error")
@@ -1087,11 +1161,13 @@ def main(argv: list[str] | None = None) -> int:
     for d in all_diagnostics:
         by_rule[d.rule_id] = by_rule.get(d.rule_id, 0) + 1
 
-    passed = errors == 0 and (not args.strict or warnings == 0)
+    passed = len(files) > 0 and errors == 0 and (not args.strict or warnings == 0)
     report = {
         "target": target.as_posix(),
+        "mode": args.mode,
         "passed": passed,
         "strict": args.strict,
+        "note": "静态代码基线通过不等同于视觉层级与真实交互无缺陷，仍须完成目标视口渲染与键盘可达性核验。",
         "summary": {
             "scanned_files": len(files),
             "errors": errors,

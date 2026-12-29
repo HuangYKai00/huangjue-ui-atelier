@@ -375,6 +375,46 @@ class AuditUiCodeCliTests(unittest.TestCase):
             res_ok = self.run_cli(str(root), "--strict", "--json")
             self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
 
+    def test_v250_empty_dir_fails_chat_emoji_exempt_prototype_mode_and_deep_breadcrumb_allowed(
+        self,
+    ) -> None:
+        # 1) Empty directory MUST NOT return passed=True
+        with tempfile.TemporaryDirectory() as empty_dir:
+            res_empty = self.run_cli(empty_dir, "--strict", "--json")
+            self.assertEqual(res_empty.returncode, 1)
+            rep_empty = json.loads(res_empty.stdout)
+            self.assertFalse(rep_empty["passed"])
+            rules_empty = {d["rule_id"] for d in rep_empty["diagnostics"]}
+            self.assertIn("audit.no-scannable-files", rules_empty)
+
+        # 2) Chat/user-message emoji + 3-level deep folder breadcrumb + --mode prototype sandbox notice pass cleanly
+        sandbox_tsx = "\n".join(
+            [
+                "import React from 'react';",
+                "export function SandboxChatAndDocs() {",
+                "  const chatMessage = '客户反馈：合同条款已确认 👍';",
+                "  return (",
+                "    <div className='min-h-dvh p-6'>",
+                "      <nav aria-label='breadcrumb'><span>知识库</span> / <span>2026 规范</span> / <span>安全细则</span></nav>",
+                "      <p className='chat-comment'>{chatMessage}</p>",
+                "      <div className='p-3'>未连接实体打印设备，当前为沙盒预览</div>",
+                "      <button type='button' className='transition-opacity hover:opacity-90'>确认</button>",
+                "    </div>",
+                "  );",
+                "}",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            sample = Path(tmpdir) / "SandboxChatAndDocs.tsx"
+            sample.write_text(sandbox_tsx, encoding="utf-8")
+            res_prod = self.run_cli(str(sample), "--strict", "--json")
+            self.assertEqual(res_prod.returncode, 1)
+            prod_rules = {d["rule_id"] for d in json.loads(res_prod.stdout)["diagnostics"]}
+            self.assertEqual(prod_rules, {"anti-slop.prototype-disclaimer"})
+
+            res_proto = self.run_cli(str(sample), "--mode", "prototype", "--strict", "--json")
+            self.assertEqual(res_proto.returncode, 0, res_proto.stdout + res_proto.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

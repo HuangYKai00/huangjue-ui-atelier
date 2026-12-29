@@ -43,7 +43,7 @@
 | `bg_canvas / bg_surface / bg_elevated` | `#F5F6F8` / `#FFFFFF` / `#EFF1F5` | `#090A0E` / `#111319` / `#181B23` | 外框画布 / 主工作岛 / 浮层与键帽底 |
 | `text_primary / text_secondary / text_muted` | `#111318` / `#525866` / `#848B98` | `#F4F5F8` / `#9499A6` / `#636978` | 三级文字明度阶梯 |
 | `border_subtle / border_strong` | `#ECEEF3` / `#D8DCE6` | `#20242E` / `#323846` | `1px` 结构分割线与焦点前描边 |
-| `accent_primary / accent_foreground` | `#2563EB` / `#FFFFFF` | `#6E7BF2` / `#FFFFFF` | 清澈现代钴蓝主动作（告别发闷老气灰蓝紫） |
+| `accent_primary / accent_foreground` | `#2563EB` / `#FFFFFF` | `#7C8AF7` / `#090B14` | 清澈现代钴蓝主动作（明暗双态均满足 WCAG AA `> 5.1:1`） |
 | `success / warning / danger` | `#16A34A` / `#D97706` / `#E11D48` | `#34D399` / `#FBBF24` / `#FB7185` | 状态反馈色 |
 
 - **几何与排版**：圆角 `sm: 8px`、`md: 12px`、`lg: 18px`；无衬线字体配等宽数据字体，字重 `400 / 500 / 600`，中文行高 `1.6`，全局数字 `tabular-nums`。仅在确需瑞士国际主义线性克制感或高密度开发者工具时选用；**普通桌面生产力、文档与资料工作台请优先选用下方 `frosted-airy` 无边框空气感 Bento 体系**。
@@ -60,8 +60,8 @@
 | `anchor_surface / anchor_foreground` | `#161920` / `#F8FAFC` | `#262B38` / `#F8FAFC` | 带柔和青柠/翠绿内光晕的深炭焦点卡 |
 | `text_primary / text_secondary / text_muted` | `#111418` / `#5C6470` / `#8E96A2` | `#F3F5F8` / `#9BA3B2` / `#687080` | 锐利清澈的现代石墨色阶（零浑浊灰蓝感） |
 | `border_subtle / border_strong` | `#EFF1F4` / `#DFE3EA` | `#232936` / `#333B4B` | **卡片外框默认 `border: 0`**，仅在必要分割处极淡点缀 |
-| `accent_primary / accent_foreground` | `#16A34A` / `#FFFFFF` | `#4CC38A` / `#082416` | 鲜活翡翠绿（主力 CTA 推荐配活力青柠 `#A3F53B` + `#111418` 黑字） |
-| `success / warning / danger` | `#16A34A` / `#EA580C` / `#E11D48` | `#4ADE80` / `#FBBF24` / `#FB7185` | 清脆鲜明的状态反馈色 |
+| `accent_primary / accent_foreground` | `#15803D` / `#FFFFFF` | `#4CC38A` / `#082416` | 深翡翠绿（对比度 `5.02:1`；主力 CTA 亦可用青柠 `#A3F53B` + `#111418` 黑字） |
+| `success / warning / danger` | `#15803D` / `#EA580C` / `#E11D48` | `#4ADE80` / `#FBBF24` / `#FB7185` | 清脆鲜明的状态反馈色 |
 
 - **几何与排版**：饱满圆角 `sm: 12px`、`md: 16px`、`lg: 24px`，按钮/导航轨/页签全面采用 `9999px` 胶囊形态；核心大数字放大至 `30px–38px`（整数重墨、小数浅灰），中文行高 `1.68`–`1.75`。
 
@@ -76,8 +76,8 @@
 | `bg_canvas / bg_surface / bg_elevated` | `#E2EEF9` / `#EDF5FC` / `#F7FBFF` | `#0E141D` / `#151D28` / `#1D2736` | 机身底 / 面板层 / 微凸立体按键层 |
 | `text_primary / text_secondary / text_muted` | `#101824` / `#4E637A` / `#8499B0` | `#F4F8FC` / `#8EA2B8` / `#55687D` | 大号仪表读数与刻度说明 |
 | `border_subtle / border_strong` | `#D4E4F3` / `#C2D7EC` | `#202C3D` / `#2A394D` | 滑块凹槽边缘与刻度环 |
-| `accent_primary / accent_foreground` | `#0D7FE8` / `#FFFFFF` | `#1689F2` / `#FFFFFF` | 宝石蓝核心确认键与进度弧高亮 |
-| `success / warning / danger` | `#16A34A` / `#EA7A26` / `#E04646` | `#34D399` / `#F59E0B` / `#F87171` | 暖温琥珀档位与开关状态色 |
+| `accent_primary / accent_foreground` | `#0B6BCB` / `#FFFFFF` | `#4DA6FF` / `#081422` | 宝石蓝核心确认键与进度弧高亮（明暗对比度 `> 5.2:1`） |
+| `success / warning / danger` | `#15803D` / `#EA7A26` / `#E04646` | `#34D399` / `#F59E0B` / `#F87171` | 暖温琥珀档位与开关状态色 |
 
 - **几何与排版**：圆角 `sm: 12px`、`md: 16px`、`lg: 26px`；核心读数强制等宽 `tabular-nums`。
 
@@ -92,7 +92,7 @@
 | `bg_canvas / bg_surface / bg_elevated` | `#EEF1F5` / `#F8FAFC` / `#FFFFFF` | `#090B0F` / `#11151C` / `#191E28` | 工具坞底 / 侧栏面板 / 核心数据表主区 |
 | `text_primary / text_secondary / text_muted` | `#0F172A` / `#334155` / `#64748B` | `#E2E8F0` / `#94A3B8` / `#64748B` | 高对比长时阅读文本 |
 | `border_subtle / border_strong` | `#E2E8F0` / `#CBD5E1` | `#1E2430` / `#2E3748` | 多栏分割细线与冻结列边界 |
-| `accent_primary / accent_foreground` | `#0284C7` / `#FFFFFF` | `#38BDF8` / `#062436` | 精准冰青蓝激活态与选中行指示 |
+| `accent_primary / accent_foreground` | `#0369A1` / `#FFFFFF` | `#38BDF8` / `#062436` | 精准冰青蓝激活态与主按钮（明暗对比度 `> 5.9:1`） |
 | `success / warning / danger` | `#15803D` / `#B45309` / `#BE123C` | `#4ADE80` / `#FBBF24` / `#FB7185` | 实时监控状态与告警色 |
 
 - **几何与排版**：紧凑圆角 `sm: 4px`、`md: 6px`、`lg: 8px`；正文字号 `13px`（辅助 `12px`），中文行高 `1.5`，所有数值/时间列强制等宽右对齐。
@@ -108,7 +108,7 @@
 | `bg_canvas / bg_surface / bg_elevated` | `#09080E` / `#13111C` / `#1C1929` | `#F6F5FA` / `#FFFFFF` / `#ECEAF6` | 深空静默底 / 任务层表面 / 悬浮微光卡 |
 | `text_primary / text_secondary / text_muted` | `#F5F4FA` / `#A39EB8` / `#68637D` | `#161422` / `#58536E` / `#8A85A0` | 锐利清晰的任务主次文字 |
 | `border_subtle / border_strong` | `#231F33` / `#36304F` | `#E4E1F0` / `#CCC7E0` | 极细微光描边（配合顶边 `10%` 白光内高光） |
-| `accent_primary / accent_foreground` | `#8B6CFB` / `#FFFFFF` | `#6D4AFF` / `#FFFFFF` | 克制暗紫星云焦点色（仅用于核心进度环与主动作） |
+| `accent_primary / accent_foreground` | `#9D84FF` / `#100B24` | `#6D4AFF` / `#FFFFFF` | 克制暗紫星云焦点色（明暗对比度均 `> 5.1:1`） |
 | `success / warning / danger` | `#34D399` / `#FBBF24` / `#FB7185` | `#16A34A` / `#D97706` / `#E11D48` | 任务完成态与连续打卡反馈色 |
 
 - **几何与排版**：圆角 `sm: 10px`、`md: 16px`、`lg: 22px`；抽象几何图形（光环、球体、波纹网格）仅作为单点视觉背景或核心状态载体，任务列表区保持极简克制。
@@ -124,7 +124,7 @@
 | `bg_canvas / bg_surface / bg_elevated` | `#FAF8F5` / `#F3EFEA` / `#FFFFFF` | `#121110` / `#1C1917` / `#262320` | 暖纸画布 / 章节交替底 / 演示容器 |
 | `text_primary / text_secondary / text_muted` | `#1C1917` / `#57534E` / `#78716C` | `#F5F5F4` / `#A8A29E` / `#78716C` | 叙事标题与长文色阶 |
 | `border_subtle / border_strong` | `#E7E2DA` / `#D6CFC4` | `#292524` / `#44403C` | 报刊风纤细横线（Hairline Rule） |
-| `accent_primary / accent_foreground` | `#C2410C` / `#FFFFFF` | `#EA580C` / `#FFFFFF` | 赤陶朱砂强调色（仅用于唯一核心转化锚点） |
+| `accent_primary / accent_foreground` | `#C2410C` / `#FFFFFF` | `#F97316` / `#180B04` | 赤陶朱砂强调色（明暗对比度均 `> 5.1:1`） |
 | `success / warning / danger` | `#15803D` / `#B45309` / `#B91C1C` | `#22C55E` / `#F59E0B` / `#EF4444` | 交互反馈语义色 |
 
 - **几何与排版**：圆角 `sm: 4px`、`md: 8px`、`lg: 12px`（黑白建筑极简、先锋工作室与报刊分栏可收紧为 `0px–2px` 锐利直角并全端统一）；支持六种高辨识度分支：① **报刊级文字密集阅读风**（多栏 `1px` 竖向分割线、眉标 Kicker、引文框与夜间护眼暖炭纸墨深色态）；② **画册式静奢生活美学**（将商品、创作者故事与大幅留白像独立杂志一样穿插混排）；③ **博物馆策展叙事风**（按主题章节与节奏空间组织数十上百件展品，替代传统死板分页）；④ **黑白建筑零色相全端统一**；⑤ **中世纪现代复古编辑风（Mid-Century Modern）**；⑥ **自然主义企业与现代高饱和点缀品牌风**。
@@ -140,7 +140,7 @@
 | `bg_canvas / bg_surface / bg_elevated` | `#050608` / `#0E1116` / `#171C24` | `#E6E8EC` / `#F2F4F7` / `#FFFFFF` | 无界机身底 / 仪器模块面 / 大热区触控块 |
 | `text_primary / text_secondary / text_muted` | `#F4F6F9` / `#8E96A4` / `#525A68` | `#111317` / `#4A515E` / `#7C8494` | 高对比精密遥测读数与坐标字 |
 | `border_subtle / border_strong` | `#1C222D` / `#2E3747` | `#D0D5DD` / `#98A2B3` | 精密刻度线、准星角标与模块分界 |
-| `accent_primary / accent_foreground` | `#FF5500` / `#FFFFFF` | `#E64A00` / `#FFFFFF` | 工业安全橙核心激活态（备选仪器荧光青 `#00E5FF`） |
+| `accent_primary / accent_foreground` | `#FF6A1A` / `#140700` | `#C93B00` / `#FFFFFF` | 工业安全橙核心激活态（明暗对比度均 `> 5.1:1`） |
 | `success / warning / danger` | `#00E676` / `#FFB300` / `#FF3D57` | `#059669` / `#D97706` / `#E11D48` | 硬件在线信号、负载告警与急停状态 |
 
 - **几何与排版**：圆角 `sm: 4px`、`md: 8px`、`lg: 14px`（圆形屏幕硬件外框按物理圆屏裁切安全内接区）；参数、时间、电量与频率一律使用等宽技术字体，单指盲操触控块尺寸 `≥ 52×52px`。

@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import subprocess
 import sys
@@ -7,6 +8,14 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT_PATH = REPO_ROOT / "huangjue-ui-atelier" / "scripts" / "export_tokens.py"
+
+
+def _load_export_tokens():
+    spec = importlib.util.spec_from_file_location("export_tokens", SCRIPT_PATH)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 EXPECTED_PRESETS = {
     "precision-tool",
     "frosted-airy",
@@ -94,6 +103,33 @@ class ExportTokensCliTests(unittest.TestCase):
             content = out_file.read_text(encoding="utf-8")
             self.assertIn(":root", content)
             self.assertIn("tabular-nums", content)
+
+    def test_all_16_preset_palettes_and_custom_accents_meet_wcag_aa_contrast(self) -> None:
+        mod = _load_export_tokens()
+        for pid, preset in mod.PRESETS.items():
+            for mode in ("palette_light", "palette_dark"):
+                pal = preset[mode]
+                btn_cr = mod._contrast_ratio(pal["accent_primary"], pal["accent_foreground"])
+                txt_cr = mod._contrast_ratio(pal["bg_surface"], pal["text_primary"])
+                sub_cr = mod._contrast_ratio(pal["bg_surface"], pal["text_secondary"])
+                with self.subTest(preset=pid, mode=mode):
+                    self.assertGreaterEqual(
+                        btn_cr,
+                        4.5,
+                        f"{pid}.{mode} button contrast {btn_cr:.2f}:1 ({pal['accent_primary']}/{pal['accent_foreground']}) < 4.5:1",
+                    )
+                    self.assertGreaterEqual(txt_cr, 7.0)
+                    self.assertGreaterEqual(sub_cr, 4.5)
+
+        for pname, pvals in mod.OPTIONAL_PASTEL_SURFACES.items():
+            pastel_cr = mod._contrast_ratio(pvals["bg"], pvals["ink"])
+            self.assertGreaterEqual(pastel_cr, 5.5, f"Pastel {pname} contrast {pastel_cr:.2f}:1 < 5.5:1")
+
+        # Verify _pick_foreground achieves >= 4.5:1 even on tricky mid-luminance custom accents
+        for custom_hex in ("#16A34A", "#FF5500", "#8B6CFB", "#0284C7", "#FACC15", "#1D4ED8"):
+            resolved = mod._resolve_preset("precision-tool", custom_hex)
+            fg = resolved["palette_light"]["accent_foreground"]
+            self.assertGreaterEqual(mod._contrast_ratio(custom_hex, fg), 4.5)
 
 
 if __name__ == "__main__":

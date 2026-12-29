@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""导出 Huangjue UI Atelier 八大正交审美预设与多平台设计令牌（v2.0.0）。
+"""导出 Huangjue UI Atelier 八大正交审美预设与多平台设计令牌（v2.5.0）。
 
 仅依赖 Python 3.10+ 标准库，支持根据具体产品语境导出 CSS Custom Properties、Tailwind 主题配置、
 结构化 JSON 令牌及跨平台客户端（Flutter / React Native）主题常量。
@@ -70,8 +70,8 @@ PRESETS: dict[str, dict[str, Any]] = {
             "text_muted": "#636978",
             "border_subtle": "#20242E",
             "border_strong": "#323846",
-            "accent_primary": "#6E7BF2",
-            "accent_foreground": "#FFFFFF",
+            "accent_primary": "#7C8AF7",
+            "accent_foreground": "#090B14",
             "success": "#34D399",
             "warning": "#FBBF24",
             "danger": "#FB7185",
@@ -109,9 +109,9 @@ PRESETS: dict[str, dict[str, Any]] = {
             "text_muted": "#8E96A2",
             "border_subtle": "#EFF1F4",
             "border_strong": "#DFE3EA",
-            "accent_primary": "#16A34A",
+            "accent_primary": "#15803D",
             "accent_foreground": "#FFFFFF",
-            "success": "#16A34A",
+            "success": "#15803D",
             "warning": "#EA580C",
             "danger": "#E11D48",
         },
@@ -163,9 +163,9 @@ PRESETS: dict[str, dict[str, Any]] = {
             "text_muted": "#8499B0",
             "border_subtle": "#D4E4F3",
             "border_strong": "#C2D7EC",
-            "accent_primary": "#0D7FE8",
+            "accent_primary": "#0B6BCB",
             "accent_foreground": "#FFFFFF",
-            "success": "#16A34A",
+            "success": "#15803D",
             "warning": "#EA7A26",
             "danger": "#E04646",
         },
@@ -178,8 +178,8 @@ PRESETS: dict[str, dict[str, Any]] = {
             "text_muted": "#55687D",
             "border_subtle": "#202C3D",
             "border_strong": "#2A394D",
-            "accent_primary": "#1689F2",
-            "accent_foreground": "#FFFFFF",
+            "accent_primary": "#4DA6FF",
+            "accent_foreground": "#081422",
             "success": "#34D399",
             "warning": "#F59E0B",
             "danger": "#F87171",
@@ -215,7 +215,7 @@ PRESETS: dict[str, dict[str, Any]] = {
             "text_muted": "#64748B",
             "border_subtle": "#E2E8F0",
             "border_strong": "#CBD5E1",
-            "accent_primary": "#0284C7",
+            "accent_primary": "#0369A1",
             "accent_foreground": "#FFFFFF",
             "success": "#15803D",
             "warning": "#B45309",
@@ -282,8 +282,8 @@ PRESETS: dict[str, dict[str, Any]] = {
             "text_muted": "#68637D",
             "border_subtle": "#231F33",
             "border_strong": "#36304F",
-            "accent_primary": "#8B6CFB",
-            "accent_foreground": "#FFFFFF",
+            "accent_primary": "#9D84FF",
+            "accent_foreground": "#100B24",
             "success": "#34D399",
             "warning": "#FBBF24",
             "danger": "#FB7185",
@@ -334,8 +334,8 @@ PRESETS: dict[str, dict[str, Any]] = {
             "text_muted": "#78716C",
             "border_subtle": "#292524",
             "border_strong": "#44403C",
-            "accent_primary": "#EA580C",
-            "accent_foreground": "#FFFFFF",
+            "accent_primary": "#F97316",
+            "accent_foreground": "#180B04",
             "success": "#22C55E",
             "warning": "#F59E0B",
             "danger": "#EF4444",
@@ -371,7 +371,7 @@ PRESETS: dict[str, dict[str, Any]] = {
             "text_muted": "#7C8494",
             "border_subtle": "#D0D5DD",
             "border_strong": "#98A2B3",
-            "accent_primary": "#E64A00",
+            "accent_primary": "#C93B00",
             "accent_foreground": "#FFFFFF",
             "success": "#059669",
             "warning": "#D97706",
@@ -386,8 +386,8 @@ PRESETS: dict[str, dict[str, Any]] = {
             "text_muted": "#525A68",
             "border_subtle": "#1C222D",
             "border_strong": "#2E3747",
-            "accent_primary": "#FF5500",
-            "accent_foreground": "#FFFFFF",
+            "accent_primary": "#FF6A1A",
+            "accent_foreground": "#140700",
             "success": "#00E676",
             "warning": "#FFB300",
             "danger": "#FF3D57",
@@ -467,8 +467,17 @@ def _relative_luminance(hex_color: str) -> float:
     return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
 
 
+def _contrast_ratio(hex_a: str, hex_b: str) -> float:
+    lum_a = _relative_luminance(hex_a)
+    lum_b = _relative_luminance(hex_b)
+    lighter, darker = max(lum_a, lum_b), min(lum_a, lum_b)
+    return (lighter + 0.05) / (darker + 0.05)
+
+
 def _pick_foreground(hex_color: str) -> str:
-    return "#14171F" if _relative_luminance(hex_color) > 0.42 else "#FFFFFF"
+    white_cr = _contrast_ratio(hex_color, "#FFFFFF")
+    dark_cr = _contrast_ratio(hex_color, "#050608")
+    return "#FFFFFF" if white_cr >= dark_cr else "#050608"
 
 
 def _resolve_preset_key(raw_key: str) -> str | None:

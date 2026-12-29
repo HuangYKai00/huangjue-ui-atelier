@@ -13,6 +13,8 @@ TOKENS_SCRIPT = SKILL_ROOT / "scripts" / "export_tokens.py"
 CRAFT_CSS = SKILL_ROOT / "assets" / "atelier-craft.css"
 PRESETS_MD = SKILL_ROOT / "references" / "presets.md"
 RECIPES_MD = SKILL_ROOT / "references" / "craft-recipes.md"
+BENCHMARKS_JSON = REPO_ROOT / "evals" / "benchmarks.json"
+SCORE_SCRIPT = REPO_ROOT / "evals" / "score_submission.py"
 
 
 def _load_module(name: str, path: Path):
@@ -143,6 +145,38 @@ class ResolveBlueprintAndConsistencyTests(unittest.TestCase):
         self.assertEqual(css_modules, expected)
         self.assertEqual(recipes_modules, expected)
         self.assertEqual(router_modules, expected)
+
+    def test_benchmark_suite_routes_and_ab_scorer_runs(self) -> None:
+        suite = json.loads(BENCHMARKS_JSON.read_text(encoding="utf-8"))
+        self.assertEqual(len(suite["cases"]), 3)
+        for case in suite["cases"]:
+            res = self.run_cli("--query", case["prompt"], "--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            plan = json.loads(res.stdout)
+            self.assertEqual(plan["blueprint_id"], case["expected_blueprint"])
+            self.assertEqual(plan["locked_preset"], case["expected_preset"])
+            self.assertEqual(plan["target"]["target_id"], case["target"])
+
+        import shutil
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base_dir = Path(tmp) / "without_skill"
+            cand_dir = Path(tmp) / "with_skill"
+            base_dir.mkdir()
+            cand_dir.mkdir()
+            shutil.copy(REPO_ROOT / "tests" / "fixtures" / "bad_ai_slop_sample.tsx", base_dir / "App.tsx")
+            shutil.copy(REPO_ROOT / "tests" / "fixtures" / "clean_atelier_sample.tsx", cand_dir / "App.tsx")
+            proc = subprocess.run(
+                [sys.executable, str(SCORE_SCRIPT), "--baseline", str(base_dir), "--candidate", str(cand_dir), "--json"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            scored = json.loads(proc.stdout)
+            self.assertGreater(scored["score_delta"], 40)
 
 
 if __name__ == "__main__":

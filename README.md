@@ -1,6 +1,8 @@
 # Huangjue UI Atelier
 
-给 AI 编码智能体用的 **UI/UX 设计与实现技能**。面向桌面工作台、移动应用、小程序和 Web 界面，用 `DESIGN.md` 固定项目的设计规则，再把这些规则落到组件、页面和验收里。
+简体中文 · [English](./README.en.md)
+
+给 AI 编码智能体用的 **UI/UX 设计与实现技能**（`v2.5.0`）。面向中文桌面工作台、移动应用、小程序和 Web 界面，用 `DESIGN.md` 固定项目的设计规则，再把这些规则落到组件、页面和验收里。
 
 <p align="center">
   <img src="./assets/readme/hero.svg" width="100%" alt="Huangjue UI Atelier。使用 frosted-airy 预设和 Module B 的桌面笔记工作台蓝图：单条导航轨、两列底边齐平的五块区域，以及深色行动区。">
@@ -53,4 +55,5 @@ npx skills add HuangYKai00/huangjue-ui-atelier --skill huangjue-ui-atelier
 
 - [完整用法与 CLI 示例](huangjue-ui-atelier/README.md)
 - [技能入口与各模式的交付规则](huangjue-ui-atelier/SKILL.md)
-- [八种设计预设](huangjue-ui-atelier/references/presets.md) · [桌面与移动规约](huangjue-ui-atelier/references/desktop-and-mobile.md) · [走查与审计](huangjue-ui-atelier/references/steering-and-audit.md)
+- [八种设计预设](huangjue-ui-atelier/references/presets.md) · [组件库与图标库选型](huangjue-ui-atelier/references/stack-adapters.md) · [桌面与移动规约](huangjue-ui-atelier/references/desktop-and-mobile.md) · [走查与审计](huangjue-ui-atelier/references/steering-and-audit.md)
+- [三组标准 A/B 对照评估基准](evals/README.md) · [MIT 许可证](LICENSE)

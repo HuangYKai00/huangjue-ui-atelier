@@ -4,12 +4,12 @@ description: 全场景通用、桌面端与移动端优先的高定软件 UI/UX 
 license: MIT
 compatibility: 遵循通用 Agent Skill 规范，宿主中立；内置令牌导出与静态审计脚本仅使用 Python 3.10+ 标准库，支持 Windows、macOS 与 Linux，无需外部 API 密钥；浏览器实时渲染走查在无预览工具时自动优雅降级。
 metadata:
-  version: "2.4.0"
+  version: "2.5.0"
 ---
 
 # Huangjue UI Atelier
 
-以一线商业作品级标准交付**直接供终端用户正式使用的生产版软件界面（Production View Layer）**。**最高准则**：无论请求称为“软件界面”还是“交互原型”，底层文件/数据库/外设驱动均视作由宿主层挂载，**绝对禁止在 UI 画面输出任何“设计评审版 / 交互体验 / 交互练习 / 演练内容 / 不会改动文件 / 版式示意 / TEST-001”等免责字样**（若项目宪章要求说明模拟边界，**只能写入 `README/使用说明.md` 文档，严禁进入软件 UI 像素**）；因品制宜选配多卡错落空气感 Bento、柔和液态玻璃或行业专属语言，彻底告别传统灰线框套框与“左右两大框一刀切”的呆板草稿感。
+面向全场景软件界面、并针对**中文桌面生产力软件与移动端应用**深度强化的设计与实现技能。**核心准则**：**业务效率、键盘可达性与 WCAG 2.2 AA 对比度（普通文字与主按钮对比度 `≥ 4.5:1`）优先级高于一切装饰偏好**；严格区分**生产视图模式（`production`，默认：直接按正式上线软件交付，零“设计评审版/虚构材料/TEST-001”元免责横幅，外设未就绪用真实离线状态表达）**与**沙盒原型模式（`prototype`：独立外部演示涉及打印/支付/写盘时，允许克制标明沙盒未连真实设备以防误判）**；按八大正交预设因品制宜选型，杜绝把所有软件套成同一种 Bento 模板。
 
 脚本与参考资料路径均相对于本技能根目录解析。下文的 `<python>` 指环境中版本不低于 3.10 的 Python 解释器（Windows 常用 `python` 或 `py -3`，macOS 与 Linux 常用 `python3`）。
 
@@ -47,11 +47,11 @@ metadata:
 
 ### 模式 2：新建构建 (`build`) —— 语境驱动的两阶段（Two-Pass）
 
-1. **Pass 1（蓝图锁定、正交单轨导航与等高 Bento 重构）**：运行 `scripts/resolve_blueprint.py` 锁定预设与模块，必读 [黄金骨架](references/golden-skeletons.md) 并落实六大通用铁律：
-   - **正式生产界面与零英文眉标泛滥**：零免责/练习文字；中文界面卡片标题上方**严禁堆砌 `FORMAT SETTINGS` 等全大写英文 `.eyebrow` 翻译眉标**。
-   - **正交单轨导航与左上角绝对清爽**：**严禁左胶囊轨与顶胶囊坞重复绑定同一组一级路由**；**严禁在左上角塞面包屑（`工作台 / ...`）**，且当左侧已有带品牌徽标的导航轨时，**主画布左上角严禁再摆“软件名/界面名 `.wordmark` 顶条”**；同屏严禁重复相同动作按钮。
-   - **桌面刚性恒定视口壳层 & 双列等高 Bento**：桌面端外层壳体必须使用 `.atelier-desktop-shell`（刚性锁定 `height: 100dvh; overflow: hidden;`，**严禁只写 `min-height: 100dvh` 或在 Flex 子项写四向 `margin: auto` 导致切页/增删内容时整个软件外框与侧边轨忽长忽短、上下跳动**）；所有 Tab 页统一撑满固定壳体、仅卡片内部滚动区（`.atelier-thin-scroll`）局部滚动；双列启用 `.atelier-bento-columns`（`align-items: stretch`）使左右底边严丝合缝齐平。
-   - **零原生控件、强制光学矢量图标、光学对齐与无左侧色块条**：全面禁用裸 `<select>`、`<datalist>`、原生 `date/color` 弹窗及无 `appearance: none` 的方框 `checkbox/radio`；**严禁为躲避图标审查而删光 `<svg>` 改用纯文字侧轨或单汉字 `文`/符号 `＋‹›` 冒充图标**（导航轨与功能键必配标准图标库或圆角双色调 `<svg>`）；所有复选框 `<label>` 与图文按钮必须显式启用 `.atelier-check-label`（`inline-flex + align-items: center`）保证光学中轴线对齐；列表激活/选中态统一使用 `.atelier-active-row` 整块均匀微底色或柔影托举，**严禁左侧加 `border-left` 或 `inset 3px 0` 月牙色块竖条**。
+1. **Pass 1（蓝图锁定、场景化构图与无障碍优先）**：运行 `scripts/resolve_blueprint.py` 锁定预设与唯一光学模块，按路由按需阅读对应章节（**仅 `frosted-airy` Bento 蓝图读取 [黄金骨架](references/golden-skeletons.md) 采用 4～6 卡等高 Bento 与深色重心卡；瑞士单功能 `precision-tool`、高密度监控舱 `dense-cockpit`、报刊静奢 `editorial-narrative`、深空 `immersive-void` 等严格遵循各自独立版式，严禁强套 Bento 造成千篇一律**）：
+   - **生产模式 vs 沙盒原型模式**：默认 `production` 模式零元免责标语（模拟边界写入说明文档）；若用户明确要求外部沙盒演示或涉及打印/支付防误判提示，切换 `prototype` 模式用克制状态条如实提示未连真实设备，两种模式均禁用 `FORMAT SETTINGS` 等全大写英文 `.eyebrow` 复读眉标。
+   - **正交单轨导航与深浅路径分级**：**严禁左轨与顶栏重复绑定同一组一级路由**；**扁平一级视图严禁左上角塞 `工作空间 /` 机械假面包屑**或有侧轨时重复堆砌 `.wordmark` 软件名顶条（3 层以上深目录/文档树钻取可正常使用语义路径导航）。
+   - **桌面恒定视口壳层**：桌面侧轨工作台外层使用 `.atelier-desktop-shell`（锁定 `height: 100dvh; overflow: hidden`，水平居中用 `margin: 0 auto` 而非四向 `margin: auto`），确保切页与增减列表时窗口不忽长忽短；若选用 Bento 双列则启用 `.atelier-bento-columns` 底边齐平。
+   - **控件一致性、光学图标与像素对齐**：桌面高定界面统一自定义浮层与 `.atelier-check`（移动端原生选择器或高无障碍表单可按场景豁免）；导航与操作键必配开源图标库或圆角双色调 `<svg>`（禁删光图标或单字 `文/W/＋` 冒充）；复选框 `<label>` 加 `.atelier-check-label` 对齐中轴；激活行用 `.atelier-active-row` 均匀微底色（禁左侧 `border-left/inset` 月牙色块条）。
 2. **Pass 2（单模块原语注入与主从直觉交互精修）**：运行 `scripts/export_tokens.py` 导出预设令牌，注入 `resolve_blueprint.py --include-css` 切片出的**单一光学模块**；所有“左列表 + 右舞台”界面支持**整行点击切换预览 + 当前激活行高亮**，舞台形态随对象真实类型动态切换，并在 `.atelier-canvas-toolbar` 中提供真实可交互控件（缩放/分页/对比）与 `.atelier-inspector-chip` 属性微浮标。
 3. 构建完成后自动衔接**第四步验收门禁**，修完阻塞项再交付。
 
@@ -62,11 +62,11 @@ metadata:
 
 ## 第四步：确定性扫描与双视口验收门禁（所有写码任务必经）
 
-1. **静态严格零警告扫描（`--strict` 硬门禁）**：对新增或修改的 UI 文件运行零依赖严格审计，机械硬拦截免责变体、`tokens.css` 架空、无矢量图标纯文字退化、左侧 `border-left/inset` 月牙色块条、桌面壳未锁高度忽长忽短与 `margin: auto` 垂直漂移、复选框 `<label>` 文字失齐、双重主导航、左上角面包屑/冗余软件名、英文 `.eyebrow` 眉标、`:nth-child` 乱刷色、原生表单控件与 `90°` 粗糙手绘 SVG：
+1. **静态严格基线扫描（`--strict` 门禁，支持 `--mode prototype` 与 `--allow-native-controls` 场景开关）**：对目标 UI 文件或非空源码目录运行零依赖审计（空目录自动判败阻断；Emoji 检查精准区分 UI 功能图标误用与聊天/正文合法语料）：
    ```text
    <python> scripts/audit_ui_code.py <目标文件或目录> --strict --json
    ```
-   检出任何 `error` 或 `warning` 时必须全部修复并复跑至 `passed: true`（零错误、零警告）后才允许交付。
+   检出阻塞项时须修复至 `passed: true` 后再进入下一步。**注意：静态零警告仅代表通过确定性代码基线，不等同于界面视觉层级或交互体验没有问题**，必须衔接下方视口与键盘走查。
 2. **双视口视觉闭环（支持优雅降级）**：
    - 若宿主具备本地预览与浏览器截图能力：在目标逻辑视口（桌面端 `1440×900`、移动端 `375×812`）实际渲染截图，对照 [总监调音与走查](references/steering-and-audit.md) 检查文字重叠、横向溢出、触控热区与视觉重心，修正偏差后交付。
    - 若宿主无浏览器渲染能力：如实说明已完成静态代码审计、未执行实时画面截图，并附带针对本次界面的 3～5 条关键人工视觉核验点，严禁伪造“已截图验证”结论。

@@ -1,0 +1,48 @@
+{
+  "suite_version": "2.5.0",
+  "description": "Huangjue UI Atelier 三组标准同模型 A/B 对照评估基准（企业资料库、桌面效率工具、移动端应用）",
+  "cases": [
+    {
+      "id": "case-01-enterprise-repository",
+      "title": "企业合规与资质资料库（B2B 多视图管理台）",
+      "target": "desktop",
+      "expected_blueprint": "multi-view-productivity",
+      "expected_preset": "frosted-airy",
+      "prompt": "实现一套企业资质与合同资料库桌面 Web 界面（单页可交互 HTML/CSS/JS 或 React 组件）：支持按分类（营业证照、体系认证、历史合同）筛选与关键词搜索，展示容量与即将到期提醒，支持多选批量归档/导出，点击任一条目可在右侧检视区查看结构化证照字段详情与有效期状态，包含空搜索结果恢复与键盘焦点支持。",
+      "required_flows": [
+        "分类筛选与关键词实时过滤及无匹配一键清空",
+        "多选勾选触发上下文批量操作栏（勾选不改变当前右侧详情焦点）",
+        "条目整行点击切换右侧结构化元数据检视面板",
+        "键盘 Tab 焦点可见与 Esc 关闭浮层/弹窗"
+      ]
+    },
+    {
+      "id": "case-02-desktop-batch-utility",
+      "title": "本地桌面文档批处理效率工具（恒定窗口壳层工作台）",
+      "target": "desktop",
+      "expected_blueprint": "ai-notes-workbench",
+      "expected_preset": "frosted-airy",
+      "prompt": "实现一款面向 Windows/macOS 的本地办公文档批量排版与批量打印桌面工具界面：包含批量排版、批量打印、文件模板库三个主视图及任务记录切换；展示当前生效格式与输出位置，支持添加材料、多选移除与一键撤销、整行点击切换右侧多形态纸面预览（区分文档、表格与图片并支持缩放/翻页），底部清晰区分勾选数与整批执行文件数并支持一键启动与异常项人工核对。",
+      "required_flows": [
+        "桌面 1440x900 下切换三个主视图或增删文件时，外层应用壳高度恒定不跳动",
+        "勾选 2 项移除并一键撤销恢复原顺序，主按钮明确显示整批待执行文件数",
+        "切换文档、表格与图片条目时右侧预览舞台动态呈现对应版面形态",
+        "异常或状态未明条目支持单独核对处理且不自动重复提交"
+      ]
+    },
+    {
+      "id": "case-03-mobile-habit-health",
+      "title": "移动端睡眠洞察与日常习惯应用（375x812 触控优先）",
+      "target": "mobile",
+      "expected_blueprint": "emotional-data-app",
+      "expected_preset": "frosted-airy",
+      "prompt": "实现一款移动端（375x812 基准视口）睡眠质量洞察与每日微习惯追踪应用界面：顶部展示本周透明感睡眠趋势柱状图（点击单日柱体切换当日深睡/浅睡/心率详情），中部为今日习惯打卡卡片流（支持一键完成反馈与连续天数），底部固定单手拇指可达的主导航与快速记录抽屉（Bottom Sheet），严格适配动态视口高度与底部安全区。",
+      "required_flows": [
+        "375px 与 320px 宽度下零横向滚动溢出（scrollWidth <= innerWidth）",
+        "零悬停依赖（所有交互直接可见可点，独立点击热区 >= 44x44px）",
+        "使用 100dvh 与 env(safe-area-inset-bottom) 保护底部导航与半屏抽屉",
+        "趋势柱点击联动刷新单日指标与习惯勾选即时状态切换"
+      ]
+    }
+  ]
+}
