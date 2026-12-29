@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>企业合规与资质资料库 · 星海智造科技有限公司</title>
+<style>
+:root {
+  --ink:#152641; --muted:#65748c; --line:#e5ebf3; --blue:#215eea;
+  --green:#08765a; --amber:#a45404; --violet:#7046bb;
+  --bar:72px; --pan:190px; --pad:30px; --row:91px;
+  --tools:84px; --head:50px; --foot:80px;
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  color:var(--ink); font-size:14px; background:#f3f6fb;
+}
+* {box-sizing:border-box}
+body,h1,h2,p,dl,dd,ul {margin:0}
+body {min-height:100vh; -webkit-font-smoothing:antialiased}
+button,input {font:inherit; color:inherit}
+button {border:0; background:transparent; padding:0; cursor:pointer; white-space:nowrap}
+button:disabled {cursor:default}
+button, label, input { -webkit-tap-highlight-color:transparent }
+button {transition:color .16s,background-color .16s,box-shadow .16s}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible {outline:3px solid #326dfc; outline-offset:3px}
+button:active:not(:disabled) {translate:0 1px}
+[hidden] {display:none!important}
+svg {display:block; flex:none}
+.ico {height:19px; width:19px; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round}
+.sprites,.sr {position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+.wrap {width:min(90%,1360px); margin-inline:auto}
+.row,.center {display:flex; align-items:center}
+.center {justify-content:center}
+.bar {height:var(--bar); background:white; border-bottom:1px solid #e7eef8}
+.bar .wrap {height:100%; justify-content:space-between}
+.brand {gap:12px; font-size:20px; font-weight:700; letter-spacing:.035em; color:#142747}
+.brand svg {width:41px; height:41px}
+.user {gap:12px}
+.user .avatar {height:38px;width:38px}
+.user-name {font-weight:600; font-size:14px; line-height:1.45}
+.user-role {font-size:12px; color:var(--muted); line-height:1.5; margin-top:1px}
+.icon-btn,.help-btn {height:36px; border-radius:8px; color:#4d5e77; gap:7px}
+.icon-btn {position:relative; width:36px}
+.help-btn {padding:0 10px; margin-right:1px}
+.icon-btn:hover,.help-btn:hover,.clear-filter:hover {background:#f0f5ff; color:var(--blue)}
+#notify .ico {width:22px; height:22px}
+#notify::after {content:""; position:absolute; right:6px; top:5px; border:2px solid #fff; width:7px; height:7px; border-radius:50%; background:#ff6654}
+.sep {display:block; width:1px; height:23px; background:var(--line); margin:0 10px 0 4px}
+main {position:relative; isolation:isolate; padding-bottom:24px}
+.panorama {position:absolute; inset:0 0 auto; z-index:-1; height:calc(var(--pan) + 115px); overflow:hidden;
+  background:linear-gradient(108deg,#edf4ff 1%,#eff6ff 32%,#dcecff 68%,#cae1ff 100%)}
+.panorama::after {content:""; position:absolute; inset:0; background:linear-gradient(transparent 49%,#f3f6fb 100%)}
+.campus {position:absolute; height:calc(var(--pan) * 1.32); right:max(0px,50% - 826px); top:0;
+  mask-image:linear-gradient(90deg,transparent,#000 23%,#000 80%,transparent 100%),linear-gradient(transparent,#000 9%,#000 65%,transparent 83%);
+  mask-composite:intersect}
+.intro {height:var(--pan); display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:18px}
+h1 {font-size:clamp(30px,2.52vw,38px); line-height:1.38; letter-spacing:.035em; font-weight:700; color:#122643}
+.totals {gap:22px; margin-left:-6px}
+.total {position:relative; gap:9px; font-size:15px; color:#435570; padding:4px 6px; border-radius:7px; line-height:24px}
+.total strong {font-size:20px; color:#192d4f; font-weight:650; font-variant-numeric:tabular-nums}
+.total:hover,.total[aria-pressed=true]:not(:first-child) {background:#ffffffad; box-shadow:0 0 0 1px #bcd2f4}
+.total[aria-pressed=true]:not(:first-child) {color:var(--blue)}
+.total .ico {color:#486588; width:18px; height:18px}
+.totals .sep {height:16px; background:#c3d2e5; margin:0 -2px}
+.good {--dot:#18b388; --fg:var(--green); --bg:#e4f8f1}
+.soon {--dot:#f79428; --fg:var(--amber); --bg:#fff3df}
+.check {--dot:#9166e9; --fg:var(--violet); --bg:#f1ebff}
+.dot {display:inline-block; border-radius:50%; background:var(--dot); width:8px; height:8px; flex:none}
+.library {background:#fff; border-radius:17px; box-shadow:0 7px 26px #2b52840d,0 1px 4px #2b528407,0 0 0 1px #dbe5f163}
+.toolbar,.foot {justify-content:space-between; padding:0 var(--pad); gap:12px}
+.toolbar {min-height:var(--tools)}
+.categories {gap:clamp(19px,2.1vw,36px); align-self:stretch}
+.cat {position:relative; height:100%; gap:8px; color:#54637b; font-size:16px; font-weight:500}
+.cat span {font:600 12px/20px "Segoe UI",sans-serif; padding:0 7px; color:#65738a; background:#eff2f7; border-radius:7px; min-width:22px}
+.cat[aria-pressed=true],.cat:hover {color:var(--blue)}
+.cat[aria-pressed=true] {font-weight:650}
+.cat[aria-pressed=true] span {background:#e7efff; color:var(--blue)}
+.cat[aria-pressed=true]::after {content:""; position:absolute; bottom:0; left:0; right:0; height:3px; border-radius:3px 3px 0 0; background:var(--blue)}
+.actions {gap:14px}
+.search {height:40px; width:clamp(240px,20vw,308px); border:1px solid #d9e1ed; border-radius:9px; padding:0 12px; gap:9px; color:#8391a7}
+.search:hover {border-color:#b4c7e4}
+.search:focus-within {border-color:#6291ff; box-shadow:0 0 0 3px #215eea15; color:var(--blue)}
+#keyword {width:0; flex:1; border:none; background:transparent; outline:none; padding:0; height:100%; color:var(--ink)}
+#keyword::placeholder {color:#8593a8}
+#keyword::-webkit-search-cancel-button {display:none}
+kbd {font:13px/20px "Segoe UI",sans-serif; border:1px solid #e0e6ef; text-align:center; min-width:20px; padding:0 4px; display:inline-block; background:#f8fafd; border-radius:5px; color:#71829b}
+.search .icon-btn {width:24px; height:24px; margin-right:-4px}
+.clear-filter {height:40px; padding:0 6px; gap:6px; color:#566781; border-radius:8px}
+.clear-filter .ico {width:16px; height:16px}
+.primary,.secondary {display:inline-flex; align-items:center; justify-content:center; height:40px; border-radius:9px; padding:0 17px; gap:8px; font-weight:500}
+.primary {background:linear-gradient(116deg,#306ffe,#205aea); box-shadow:0 3px 7px #215eea26,inset 0 1px #ffffff30; color:#fff}
+.primary:hover {background:#124fdc; box-shadow:0 4px 12px #215eea35}
+.secondary {border:1px solid #dbe3ef; color:#40516d; background:white}
+.secondary:hover {color:var(--blue); border-color:#9cbafd; background:#f7faff}
+#export {padding-right:12px}
+.table-scroll {overflow:auto}
+table {width:100%; table-layout:fixed; border-spacing:0; text-align:left}
+col.boxcol {width:calc(var(--pad) + 38px)}
+col.namecol {width:32%}
+col.typecol {width:13%}
+col.deptcol {width:14%}
+col.datecol {width:15%}
+col.statuscol {width:12%}
+th,td {padding:0 6px 0 0; text-align:left; white-space:nowrap; border-bottom:1px solid var(--line)}
+th {height:var(--head); background:#f6f8fc; color:#596a83; font-size:14px; font-weight:500; border-top:1px solid #edf1f7}
+th:first-child,td:first-child {padding-left:var(--pad)}
+th:last-child,td:last-child {text-align:center; padding-right:var(--pad)}
+.order {gap:5px; height:32px}
+.order svg {width:14px; height:16px; fill:#a4afc1}
+.order:hover,th[aria-sort]:not([aria-sort=none]) .order {color:var(--blue)}
+th[aria-sort=ascending] .up,th[aria-sort=descending] .down {fill:var(--blue)}
+td {height:var(--row); font-size:15px; color:#34445e; transition:background-color .15s}
+tr.entry {cursor:pointer}
+tr.entry:hover td,tr.entry:focus-within td {background:#f7faff}
+tr.marked td {background:#f1f6ff}
+tr.marked:hover td {background:#ecf3ff}
+input[type=checkbox] {appearance:none; margin:0; height:17px; width:17px; border-radius:4px; border:1.5px solid #b9c6d9; background:white; display:grid; place-content:center; cursor:pointer; flex-shrink:0}
+input[type=checkbox]:hover {border-color:var(--blue)}
+input[type=checkbox]:disabled {background:#f0f3f8; border-color:#d7dfe9; cursor:default}
+input[type=checkbox]:checked,input[type=checkbox]:indeterminate {background:var(--blue); border-color:var(--blue)}
+input[type=checkbox]:checked::before {content:""; width:8px; height:4px; border:solid white; border-width:0 0 2px 2px; transform:translateY(-1px) rotate(-45deg)}
+input[type=checkbox]:indeterminate::before {content:""; width:9px; height:2px; background:white; transform:none; border:0}
+.doc {gap:15px}
+.doc-icon {width:46px; height:46px}
+.doc-text {min-width:0}
+.doc-title {font-size:16px; font-weight:600; color:#182b46; overflow:hidden; text-overflow:ellipsis; line-height:1.55}
+.entry:hover .doc-title {color:var(--blue)}
+.code {color:#62748e; font:13px/1.5 "Segoe UI",Arial,sans-serif; margin-top:3px; letter-spacing:.035em; font-variant-numeric:tabular-nums}
+.date {font-size:15px; font-variant-numeric:tabular-nums; letter-spacing:.02em}
+.tag {display:inline-flex; align-items:center; justify-content:center; gap:6px; height:28px; padding:0 11px; color:var(--fg); background:var(--bg); border-radius:20px; font-size:13px; line-height:1; font-weight:500}
+.tag .dot {width:6px; height:6px}
+.detail-link,.link {color:var(--blue); font-size:14px; font-weight:500}
+.detail-link {display:inline-flex; align-items:center; gap:5px; height:36px; padding:0 6px; border-radius:6px}
+.detail-link .ico {width:15px; height:15px; stroke-width:2}
+.detail-link:hover,.link:not(:disabled):hover {color:#0a43c5; text-decoration:underline}
+.link:disabled {color:#91a0b4}
+.foot {min-height:var(--foot); color:#53647d}
+.select-info {gap:19px}
+.select-info .sep {margin:0; height:16px; background:#d8e1ee}
+.select-info label {gap:10px; cursor:pointer}
+#count {color:var(--blue); min-width:14px; display:inline-block; text-align:center; font-size:16px; margin:0 2px}
+.paging,.page-nums {gap:8px}
+#matches {margin-right:12px}
+.paging button {display:flex; width:34px; height:34px; justify-content:center; align-items:center; color:#465670; border:1px solid #dfe5ef; border-radius:8px; font-size:14px; font-weight:500}
+.paging button:hover:not(:disabled),.paging button[aria-current=page] {color:var(--blue); background:#edf3ff; border-color:#aac3ff}
+.paging button[aria-current=page] {border-color:#477dfe; font-weight:600}
+.paging button:disabled {color:#bac4d2; background:#f8fafd; border-color:#e7edf5}
+.paging .ico {width:16px; height:16px}
+.empty {height:calc(var(--row) * 4); text-align:center; padding:24px!important; white-space:normal}
+.empty svg {margin:0 auto 14px; width:50px; height:50px; color:#789de6; background:#edf4ff; padding:10px; border-radius:15px}
+.empty h2 {font-size:18px}
+.empty p {font-size:14px; color:var(--muted); margin:9px 0 20px}
+dialog {color:var(--ink); width:min(580px,92vw); max-height:90vh; padding:0; border:none; border-radius:18px; box-shadow:0 24px 80px #08193b36; overscroll-behavior:contain}
+dialog::backdrop {background:#14284955; backdrop-filter:blur(3px)}
+body:has(dialog[open]) {overflow:hidden}
+.modal-head,.modal-footer {justify-content:space-between; padding:18px 24px; border-bottom:1px solid var(--line)}
+.modal-head h2 {font-size:19px}
+.modal-head .icon-btn {margin-right:-6px}
+.modal-main {padding:24px 28px}
+.modal-footer {border:0; border-top:1px solid var(--line); justify-content:flex-end; gap:12px}
+#detailDoc .doc-title {font-size:19px; white-space:normal}
+#detailDoc .doc-icon {width:52px; height:52px}
+.fields {display:grid; grid-template-columns:1fr 1fr; gap:20px; padding-top:21px; border-top:1px solid var(--line); margin-top:21px}
+.fields .wide {grid-column:1/-1}
+dt {font-size:13px; color:var(--muted); margin-bottom:5px}
+dd {font-size:15px; line-height:1.65; overflow-wrap:anywhere}
+#help,#reminders {width:min(510px,92vw)}
+.guide {display:grid; gap:18px; line-height:1.8; color:#4e607a}
+.guide strong {display:block; color:var(--ink); margin-bottom:3px; font-size:15px}
+.notice-item {width:100%; justify-content:space-between; text-align:left; white-space:normal; gap:8px; padding:16px 24px}
+.notice-item:hover {background:#f5f8ff}
+.notice-item+.notice-item {border-top:1px solid var(--line)}
+.notice-item .doc-title {font-size:15px}
+.notice-item .code {color:var(--amber)}
+.notice-item .ico {color:#7589a6}
+#toast {position:fixed; bottom:28px; left:50%; transform:translateX(-50%); color:white; background:#172b4a; padding:13px 20px; border-radius:10px; box-shadow:0 4px 20px #15264124; max-width:90vw; width:max-content; z-index:4; pointer-events:none}
+#toast:empty {display:none}
+@media (min-height:950px) and (min-width:1300px) {
+  :root {--pan:212px; --row:99px; --tools:92px; --foot:86px; --head:54px}
+}
+@media (max-height:850px) {
+  :root {--bar:64px; --pan:164px; --row:79px; --tools:76px; --head:47px; --foot:72px}
+  .intro {gap:13px}
+  .panorama {height:calc(var(--pan) + 86px)}
+}
+@media (max-height:748px) {
+  :root {--bar:60px; --pan:142px; --row:73px; --tools:70px; --head:44px; --foot:65px}
+  .intro {gap:10px}
+  h1 {font-size:30px}
+  main {padding-bottom:16px}
+}
+@media (max-width:1250px) {
+  :root {--pad:23px}
+  .wrap {width:93%}
+  .categories {gap:20px}
+  .cat {font-size:15px; gap:6px}
+  .search {width:225px}
+  .actions {gap:9px}
+  .doc {gap:11px}
+  .doc-icon {width:42px; height:42px}
+  .campus {right:-60px; height:min(calc(var(--pan) * 1.32),21vw)}
+  .totals {gap:16px}
+  col.namecol {width:31%}
+  col.statuscol {width:13%}
+}
+@media (max-width:1100px) {
+  :root {--pad:20px}
+  .campus {right:-108px; height:min(calc(var(--pan) * 1.32),22vw); top:6px}
+  .categories {gap:14px}
+  .actions {gap:8px}
+  .search {width:197px}
+  .search kbd {display:none}
+  .clear-filter {padding:0 3px}
+  .cat {font-size:14px}
+  .cat span {padding:0 5px; min-width:19px}
+  #export {padding:0 6px 0 11px; gap:5px}
+  td,.date {font-size:14px}
+  .doc-title {font-size:15px}
+  col.boxcol {width:calc(var(--pad) + 33px)}
+  col.namecol {width:32%}
+  .tag {font-size:12px; padding:0 9px}
+}
+@media (max-width:985px) {
+  .toolbar {flex-direction:column-reverse; gap:0; align-items:stretch}
+  .actions {padding-top:16px; gap:14px}
+  .search {flex:1}
+  .categories {gap:28px; height:60px}
+  .cat {font-size:15px}
+  .cat span {min-width:22px}
+  .totals {gap:9px}
+  .total {font-size:14px; gap:6px}
+  .total strong {font-size:17px}
+  .campus {right:-90px; height:23vw; bottom:auto; top:10px}
+  table {min-width:805px}
+  .foot {flex-wrap:wrap; padding-block:15px}
+  .select-info {gap:12px}
+  .select-info,.paging {font-size:13px}
+  .detail-link {gap:0; padding:0 1px}
+  .doc-icon {width:37px;height:37px}
+  .doc-title {font-size:14px}
+  .code {font-size:12px}
+}
+@media (max-width:760px) {
+  :root {--pad:15px; --bar:60px; --pan:138px; --row:76px; --foot:66px}
+  .wrap {width:95%}
+  .campus {right:-100px; opacity:.52}
+  .intro {gap:13px}
+  h1 {font-size:26px}
+  .brand {gap:7px; font-size:16px}
+  .brand svg {width:34px; height:34px}
+  .user {gap:3px}
+  .user .sep,.user-text,.help-btn span {display:none}
+  .user .avatar {width:32px; height:32px; margin-left:5px}
+  .help-btn {padding:0 6px}
+  .categories {justify-content:space-between; gap:10px}
+  .foot {justify-content:center}
+  .actions {flex-wrap:wrap; gap:10px}
+  .paging {gap:6px}
+  .total {font-size:13px; gap:5px; padding:4px 2px}
+  .totals {margin:0}
+  .total strong {font-size:15px}
+  .total .ico {display:none}
+  .search {min-width:170px}
+  .cat {font-size:14px}
+  .cat span {display:none}
+}
+@media (max-width:530px) {
+  .user .avatar,.campus,.totals .sep {display:none}
+  .brand {font-size:15px}
+  .total {font-size:12px; gap:4px}
+  .total strong {font-size:14px}
+  .totals {gap:6px; flex-wrap:wrap}
+  .dot {width:6px;height:6px}
+  #export {width:100%}
+  .modal-main {padding:20px}
+  .modal-head,.modal-footer,.notice-item {padding:14px 20px}
+  .fields {gap:14px}
+  .fields dd {font-size:14px}
+  .modal-main .doc-title {font-size:16px}
+}
+@media (forced-colors:active) {input[type=checkbox] {appearance:auto}}
+@media (prefers-reduced-motion:reduce) {* {transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sail" x2=".85" y2="1"><stop stop-color="#48bfff"/><stop offset=".5" stop-color="#2973ff"/><stop offset="1" stop-color="#1744db"/></linearGradient>
+    <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#86b4ff"/><stop offset="1" stop-color="#3472fa"/></linearGradient>
+    <linearGradient id="mint" x2=".7" y2="1"><stop stop-color="#58d5cf"/><stop offset="1" stop-color="#039f94"/></linearGradient>
+    <linearGradient id="honey" x2=".6" y2="1"><stop stop-color="#ffc46b"/><stop offset="1" stop-color="#f98a1b"/></linearGradient>
+    <symbol id="brand" viewBox="0 0 44 44">
+      <path fill="url(#sail)" d="M2 34 19 4a3.3 3.3 0 0 1 5.7 0l6.1 10.6-9 5.2L18 14l-6.4 12L35 12 22 26 5 37c-2 1-4-.9-3-3Z"/>
+      <path fill="#1e52e5" d="m33.4 19.1 8.5 15a3 3 0 0 1-2.6 4.5H10l12.6-8H31l-4.1-6.1Z"/>
+      <path fill="#52b8ff" d="M37 1q.7 6.7 7 8-6.3.9-7 8-1.1-7-7-8 6-1.1 7-8Z"/>
+    </symbol>
+    <symbol id="license" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="12" fill="#eaf2ff"/>
+      <rect x="12" y="10" width="23" height="29" rx="3" fill="#b1d0ff" transform="rotate(-8 23.5 24.5)"/>
+      <path fill="url(#ice)" d="M17 9h15q3 0 3 3v22q0 3-3 3H17q-3 0-3-3V12q0-3 3-3Z"/>
+      <path d="M19 16h11M19 20h11M19 24h6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M30 32v8l3-2 3 2v-8" fill="#1b56db"/>
+      <circle cx="33" cy="30" r="5.1" fill="#3476ff" stroke="white" stroke-width="1.6"/>
+      <path d="m30.8 30 1.5 1.5 2.9-3" fill="none" stroke="#fff" stroke-width="1.3"/>
+    </symbol>
+    <symbol id="certificate" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="12" fill="#e2f8f6"/>
+      <path fill="url(#mint)" d="M24 8q5 4 13 5v9q0 11-13 18-13-7-13-18v-9q8-1 13-5Z"/>
+      <path d="M24 12q4 3 9.5 4v6q0 8-9.5 13.5Q14.5 30 14.5 22v-6q6-1 9.5-4Z" fill="none" stroke="#fff" opacity=".52"/>
+      <path d="M18.5 23.5 22.2 27l7.5-8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="contract" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="12" fill="#fff3e3"/>
+      <path fill="url(#honey)" d="M15 9h12l7 7v19q0 3-3 3H15q-3 0-3-3V12q0-3 3-3Z"/>
+      <path d="M27 9v5q0 2 2 2h5" fill="#ffe3b7"/>
+      <path d="M17 18h7M17 22h11M17 26h5M16.8 33q5-6 3-1t4-1" stroke="#fff" stroke-linecap="round" stroke-width="1.6" fill="none"/>
+      <path d="m26 35 1-5 10-11q1-1 3 1t1 3L31 34Z" fill="#ef8623" stroke="white" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.5C12.5 12.2 12 13 12 14m0 3h.01"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path d="M18.2 10A6.2 6.2 0 0 0 5.8 10c0 2.4-.5 4-2.1 6.1-.5.7-.1 1.6.8 1.6h15c.9 0 1.3-.9.8-1.6-1.6-2.1-2.1-3.7-2.1-6.1ZM10 21q2 1.6 4 0M12 2v1.5"/></symbol>
+    <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="7.2"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1.4 7M3.5 4.5V10H9"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  </defs>
+</svg>
+<header class="bar">
+  <div class="wrap row">
+    <div class="brand row"><svg aria-hidden="true"><use href="#brand"/></svg>星海智造科技有限公司</div>
+    <div class="user row">
+      <button id="openHelp" class="help-btn center" aria-label="使用帮助" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#question"/></svg><span>使用帮助</span></button>
+      <button id="notify" class="icon-btn center" aria-label="到期提醒" aria-haspopup="dialog" title="到期提醒"><svg class="ico" aria-hidden="true"><use href="#bell"/></svg></button>
+      <span class="sep"></span>
+      <svg class="avatar" viewBox="0 0 44 44" aria-hidden="true">
+        <clipPath id="portrait"><circle cx="22" cy="22" r="22"/></clipPath>
+        <g clip-path="url(#portrait)">
+          <rect width="44" height="44" fill="#d9e8ff"/>
+          <path fill="#2b4775" d="M4 46q1-14 18-14t18 14"/>
+          <path fill="#fff" d="m15 32 7 12 7-12-4-3h-6Z"/>
+          <path fill="#edac88" d="M18 25v6l4 4 4-4v-6"/>
+          <path fill="#ffd0ad" d="M13 19c-5-2-2 6 1 5 1 4 5 7 8 7s7-3 8-7c3 1 6-7 1-5v-9H13Z"/>
+          <path fill="#172e53" d="M13 22C7 14 10 7 16 7c7-6 18-1 16 7l-1 8-2-4-1-5q-6 4-13 3Z"/>
+          <path d="M18 20v1m8-1v1" fill="none" stroke="#483429" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M20 26q2 1.5 4 0" fill="none" stroke="#b66953" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <div class="user-text"><div class="user-name">林知远</div><div class="user-role">合规管理员</div></div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="panorama" aria-hidden="true">
+    <svg class="campus" viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="glass" x1="0" y1="0" x2=".6" y2="1">
+          <stop stop-color="#76a9ef"/><stop offset=".42" stop-color="#9cc9fc"/><stop offset=".73" stop-color="#bddbff"/><stop offset="1" stop-color="#6498dc"/>
+        </linearGradient>
+        <linearGradient id="shade" x1="0" y1="0" x2="1" y2=".3">
+          <stop stop-color="#5187d7"/><stop offset=".55" stop-color="#83b2ee"/><stop offset="1" stop-color="#bfdcff"/>
+        </linearGradient>
+        <linearGradient id="wall" x2="1" y2=".15">
+          <stop stop-color="#c3dfff"/><stop offset=".7" stop-color="#f5faff"/><stop offset="1" stop-color="#fff"/>
+        </linearGradient>
+        <linearGradient id="trees" x2=".2" y2="1">
+          <stop stop-color="#82ade3"/><stop offset="1" stop-color="#427dcb"/>
+        </linearGradient>
+        <linearGradient id="haze"><stop stop-color="#eef6ff"/><stop offset="1" stop-color="#edf5ff" stop-opacity="0"/></linearGradient>
+        <pattern id="fins" width="9" height="16" patternUnits="userSpaceOnUse"><rect width="3.5" height="16" fill="#fff"/><rect x="3.5" width="2" height="16" fill="#5688ce" opacity=".35"/></pattern>
+        <pattern id="office" width="13" height="10" patternUnits="userSpaceOnUse"><rect width="11.5" height="9" fill="#a0c7fa"/></pattern>
+        <path id="tree" fill="url(#trees)" d="M-2 2v-15c-14 2-17-12-11-16-4-7 2-12 5-12-2-8 11-15 15-5 6-1 9 9 7 12 9 6 3 22-12 21V2Z"/>
+        <g id="grove"><use href="#tree" transform="translate(0 0) scale(.65)"/><use href="#tree" transform="translate(18 0) scale(.95)"/><use href="#tree" transform="translate(38 0) scale(.71)"/><use href="#tree" transform="translate(58 0) scale(.86)"/><use href="#tree" transform="translate(76 0) scale(.53)"/></g>
+      </defs>
+      <!-- Horizon and distant office blocks -->
+      <g fill="#fff" opacity=".78">
+        <path d="M105 53q60-7 78-16 26-15 53 1 20-7 42 2l71 3-143 7Z"/>
+        <path d="M382 28q20-3 43-12 16-5 32 3l38 1-82 7Z"/>
+        <path d="M637 57q68-5 95-18 30-11 51 0 32-7 77-12v20Z"/>
+        <path d="M139 98q98-5 123-23 21-13 47 0l55-6-74 19Z"/>
+      </g>
+      <g opacity=".38" fill="#91bbef">
+        <path d="M69 179v-49h27v20h15v-40h22v24h17V92h19v55h11v-19h23V89h8v-7h18v7h5v25h20V71h19v55h39v60Zm571 0V96h24V73h19v35h20V70h26v39h11V82h18V59h32v45h10V77h24v38h19V60h17v122Z"/>
+        <path fill="url(#office)" d="M112 157v-46h21v46Zm91-8V89h31v60Zm555-26V59h32v64Z"/>
+      </g>
+      <g fill="none" stroke="#7ca7df" stroke-width="1.7" stroke-linecap="round">
+        <path d="M235 60q6-1 10 3 2-7 10-9M266 41q5 0 8 2 2-4 7-5M306 49q4-1 7 2 1-4 5-5"/>
+      </g>
+      <g opacity=".58"><use href="#grove" transform="translate(37 191) scale(.6)"/><use href="#grove" transform="translate(84 192) scale(.95)"/><use href="#grove" transform="translate(156 185) scale(.8)"/><use href="#grove" transform="translate(779 169) scale(.95)"/></g>
+      <!-- Headquarters -->
+      <path fill="#a7c7f3" d="M263 87 556 23l176 48v128H263Z"/>
+      <path fill="#fff" d="M263 87 556 23l176 48v3L556 27 263 91Z"/>
+      <path fill="url(#wall)" d="m263 90 293-63v41l-293 51Z"/>
+      <path fill="#b1d2f7" d="m556 27 176 47v31L556 68Z"/>
+      <path fill="url(#glass)" d="M263 119 556 68v132H263Z"/>
+      <path fill="url(#shade)" d="m556 68 176 37v95H556Z"/>
+      <path fill="#f4fbff" opacity=".33" d="m358 103 41-7-78 89h-45Zm55-10 19-3-72 93h-22Zm75-13 54-10-83 120h-59Z"/>
+      <path fill="#407cc6" opacity=".28" d="M263 119 556 68v10l-293 48Zm293-51 176 37v7L556 78Z"/>
+      <g fill="none" stroke-width="1.3">
+        <path stroke="#deefff" d="M277 116v75m16-78v78m17-81v81m18-83v83m19-87v87m20-91v91m21-94v94m22-98v98m23-102v102m24-106v106m24-110v110m25-114v114m26-119v119M264 137l292-43m-292 61 292-34m-292 54 292-26"/>
+        <path stroke="#c6e1ff" d="M575 72v120m21-115v115m20-111v111m19-107v107m18-103v103m17-100v100m16-96v96m15-93v93m14-90v90M556 94l176 32m-176-5 176 26m-176 2 176 15"/>
+      </g>
+      <path fill="#f0f8ff" d="m260 116 296-52v6l-296 52Zm0 37 296-35v6l-296 34Z"/>
+      <path fill="#96bfee" d="m556 64 179 39v5L556 70Zm0 54 179 27v5l-179-26Z"/>
+      <path fill="#f5fbff" d="M550 69h6v129h-6Z"/>
+      <path fill="#cde6ff" d="M556 69h5v129h-5Z"/>
+      <g transform="matrix(1 -.19 0 1 406 65)">
+        <use href="#brand" width="28" height="28"/>
+        <text x="34" y="22" font-size="21" font-weight="700" letter-spacing="3" fill="#3466bc">星海智造</text>
+      </g>
+      <!-- Two lower wings -->
+      <path fill="#e0edff" d="m608 115 78-11 174 33v68H608Z"/>
+      <path fill="url(#shade)" d="m686 104 174 33v68H686Z"/>
+      <path fill="url(#fins)" d="m690 109 170 32v59H690Z"/>
+      <path fill="#92bdf2" d="m608 128 78-10v81h-78Z"/>
+      <path fill="none" stroke="#deeeff" stroke-width="2" d="M623 125v66m16-68v68m16-70v70m16-72v72m-63-40 78-8"/>
+      <path fill="#f3f9ff" d="m600 113 86-13v16l-86 12Zm0 34 86-9v7l-86 9Z"/>
+      <path fill="#b2d3fa" d="m686 100 174 34v14l-174-32Z"/>
+      <path fill="#6a9ede" d="m179 143 211-30 81 13v73H179Z"/>
+      <path fill="url(#glass)" d="m179 149 211-26v76H179Z"/>
+      <path fill="url(#shade)" d="m390 123 81 12v64h-81Z"/>
+      <path fill="url(#fins)" d="m284 136 102-13v76H284Z"/>
+      <path d="M190 146v47m16-49v49m18-51v51m19-53v53m19-55v55m148-66v66m20-63v63m20-61v61m-60-38 81 8" stroke="#e7f4ff" stroke-width="2" fill="none"/>
+      <path fill="url(#wall)" d="m165 139 225-33v18l-225 29Z"/>
+      <path fill="#b6d3f6" d="m390 106 86 16v15l-86-13Z"/>
+      <path fill="#fff" d="m165 139 225-33 86 16v2l-86-15-225 32Z"/>
+      <path fill="#f1f8ff" d="M171 168 284 158v6l-113 10Z"/>
+      <g opacity=".8">
+        <use href="#grove" transform="translate(84 205) scale(1.1)"/>
+        <use href="#grove" transform="translate(166 202) scale(.82)"/>
+        <use href="#grove" transform="translate(247 206) scale(1)"/>
+        <use href="#grove" transform="translate(356 209) scale(.84)"/>
+        <use href="#grove" transform="translate(493 215) scale(.86)"/>
+        <use href="#grove" transform="translate(597 208) scale(.78)"/>
+        <use href="#grove" transform="translate(685 206) scale(1.13)"/>
+        <use href="#grove" transform="translate(787 200) scale(1.26)"/>
+      </g>
+      <rect width="395" height="240" fill="url(#haze)"/>
+    </svg>
+  </div>
+  <div class="wrap">
+    <div class="intro">
+      <h1>企业合规与资质资料库</h1>
+      <div id="totals" class="row totals" role="group" aria-label="按档案状态筛选"></div>
+    </div>
+    <section class="library" aria-label="档案清单">
+      <div class="toolbar row">
+        <div class="categories row" role="group" aria-label="按分类筛选" id="categories"></div>
+        <div class="row actions">
+          <div class="row search" role="search">
+            <svg class="ico" aria-hidden="true"><use href="#search"/></svg>
+            <input id="keyword" type="search" placeholder="搜索档案名称或编号" aria-label="搜索档案名称或编号" aria-keyshortcuts="/" autocomplete="off">
+            <kbd id="hint" aria-hidden="true">/</kbd>
+            <button id="erase" class="icon-btn center" aria-label="清空搜索词" hidden><svg class="ico" aria-hidden="true"><use href="#x"/></svg></button>
+          </div>
+          <button class="clear-filter center" id="reset"><svg class="ico" aria-hidden="true"><use href="#resetIcon"/></svg>清空筛选</button>
+          <button class="primary" id="export"><svg class="ico" aria-hidden="true"><use href="#download"/></svg>导出已选清单（CSV）</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table aria-label="企业资质与合同档案">
+          <colgroup><col class="boxcol"><col class="namecol"><col class="typecol"><col class="deptcol"><col class="datecol"><col class="statuscol"><col></colgroup>
+          <thead>
+            <tr>
+              <th scope="col"><input id="toggleTop" type="checkbox" aria-label="全选本页档案" title="本页全选"></th>
+              <th scope="col">档案名称 / 编号</th>
+              <th scope="col">所属分类</th>
+              <th scope="col">归口部门</th>
+              <th scope="col" id="dateHead" aria-sort="none"><button id="sort" class="order row" title="按有效期排序">有效期至<svg viewBox="0 0 14 16" aria-hidden="true"><path class="up" d="M7 2 11 7H3Z"/><path class="down" d="M7 14 3 9h8Z"/></svg></button></th>
+              <th scope="col">状态</th>
+              <th scope="col">操作</th>
+            </tr>
+          </thead>
+          <tbody id="records"></tbody>
+        </table>
+      </div>
+      <footer class="foot row">
+        <div class="select-info row">
+          <label class="row"><input type="checkbox" id="toggleBottom">本页全选</label>
+          <span class="sep"></span>
+          <span aria-live="polite" aria-atomic="true">已选 <strong id="count">0</strong> 项</span>
+          <button id="clear" class="link" disabled>清空已选</button>
+        </div>
+        <nav class="paging row" aria-label="分页">
+          <span id="matches"></span>
+          <button id="prevPage" aria-label="上一页"><svg class="ico" aria-hidden="true"><use href="#prev"/></svg></button>
+          <div class="row page-nums" id="pageNums"></div>
+          <button id="nextPage" aria-label="下一页"><svg class="ico" aria-hidden="true"><use href="#next"/></svg></button>
+        </nav>
+      </footer>
+      <div id="resultsInfo" class="sr" aria-live="polite" aria-atomic="true"></div>
+    </section>
+  </div>
+</main>
+<dialog id="detail" aria-labelledby="detailHeading detailName">
+  <div class="modal-head row"><h2 id="detailHeading">档案详情</h2><button class="icon-btn center" data-close aria-label="关闭档案详情" autofocus><svg class="ico" aria-hidden="true"><use href="#x"/></svg></button></div>
+  <div class="modal-main">
+    <div class="doc row" id="detailDoc"></div>
+    <dl class="fields" id="fields"></dl>
+  </div>
+  <div class="modal-footer row"><button class="secondary" data-close>关闭</button><button class="primary" id="selectDetail"></button></div>
+</dialog>
+<dialog id="reminders" aria-labelledby="remindHeading">
+  <div class="modal-head row"><h2 id="remindHeading">到期提醒</h2><button class="icon-btn center" data-close aria-label="关闭到期提醒" autofocus><svg class="ico" aria-hidden="true"><use href="#x"/></svg></button></div>
+  <div id="alerts"></div>
+</dialog>
+<dialog id="help" aria-labelledby="helpHeading">
+  <div class="modal-head row"><h2 id="helpHeading">使用帮助</h2><button class="icon-btn center" data-close aria-label="关闭使用帮助" autofocus><svg class="ico" aria-hidden="true"><use href="#x"/></svg></button></div>
+  <div class="modal-main guide">
+    <p><strong>查找档案</strong>点击顶部的状态统计或切换分类，再输入档案名称或编号。点击「有效期至」可切换升序、降序和默认顺序。</p>
+    <p><strong>批量选择</strong>「本页全选」只作用于当前页。翻页或清空筛选都会保留已选档案，点击「清空已选」可取消全部勾选。</p>
+    <p><strong>导出清单</strong>导出范围包括其他页面和筛选条件下已选的档案。下载的 CSV 文件可在 WPS 或 Excel 中打开。</p>
+    <p><strong>键盘操作</strong>按 <kbd>/</kbd> 定位搜索框，<kbd>Tab</kbd> 切换焦点，<kbd>空格</kbd> 勾选档案，<kbd>Enter</kbd> 打开详情，<kbd>Esc</kbd> 关闭弹窗。</p>
+  </div>
+</dialog>
+<div role="status" id="toast" aria-live="polite" aria-atomic="true"></div>
+<script>
+'use strict';
+const categories = ['全部','营业证照','体系认证','历史合同'];
+const states = ['全部档案','有效','即将到期','待复核'];
+const colors = ['', 'good', 'soon', 'check'];
+const icons = ['', 'license', 'certificate', 'contract'];
+const documents = [
+  {name:'营业执照（副本）', code:'91330108MA2XH6K82P', category:1, dept:'行政管理部', start:'2021-03-18', end:'2041-03-17', status:1,
+   issuer:'杭州市高新区（滨江）市场监督管理局', owner:'陈思远', scope:'智能制造装备研发、机械零部件加工、工业自动化设备销售及技术服务。'},
+  {name:'质量管理体系认证证书', code:'00126Q31852R2M', category:2, dept:'质量管理部', start:'2024-01-16', end:'2027-01-15', status:2,
+   issuer:'华衡质量认证中心', owner:'周雨桐', scope:'依据 GB/T 19001-2016 / ISO 9001:2015，覆盖精密零部件及智能装配设备的设计、生产和服务。'},
+  {name:'智能产线设备采购合同', code:'XH-CG-2026-0086', category:3, dept:'采购供应部', start:'2026-06-01', end:'2027-06-30', status:3,
+   issuer:'宁波启澜自动化设备有限公司', owner:'许嘉宁', scope:'采购两套柔性装配单元，含现场安装、联调和验收培训。补充协议中的交付日期待复核。'},
+  {name:'安全生产许可证', code:'（浙）JZ安许证字〔2025〕018632', category:1, dept:'安全环保部', start:'2025-09-26', end:'2028-09-25', status:1,
+   issuer:'浙江省住房和城乡建设厅', owner:'顾子安', scope:'建筑施工。适用于公司承接的机电设备安装工程及相关现场作业。'},
+  {name:'环境管理体系认证证书', code:'04525E20639R1M', category:2, dept:'安全环保部', start:'2025-04-22', end:'2028-04-21', status:1,
+   issuer:'中辰管理体系认证有限公司', owner:'顾子安', scope:'依据 GB/T 24001-2016 / ISO 14001:2015，覆盖装配车间、机加工中心和仓储区域的环境管理。'},
+  {name:'精密零部件年度供货合同', code:'XH-XS-2026-0128', category:3, dept:'市场营销部', start:'2026-01-23', end:'2027-01-22', status:2,
+   issuer:'苏州澄远机电科技有限公司', owner:'沈嘉禾', scope:'分批供应精密传动轴和铝合金壳体。按双方确认的月度订单交付，附来料检验规范。'},
+  {name:'排污许可证', code:'91330108MA2XH6K82P001Q', category:1, dept:'安全环保部', start:'2024-05-12', end:'2029-05-11', status:1,
+   issuer:'杭州市生态环境局', owner:'陆欣怡', scope:'生产基地涂装废气、清洗废水的排放管理，以及自行监测和执行报告要求。'},
+  {name:'职业健康安全管理体系认证证书', code:'04524S10732R1M', category:2, dept:'安全环保部', start:'2024-11-06', end:'2027-11-05', status:3,
+   issuer:'中辰管理体系认证有限公司', owner:'陆欣怡', scope:'依据 GB/T 45001-2020 / ISO 45001:2018，覆盖生产与现场设备安装。新增车间的认证范围待复核。'},
+  {name:'工业机器人维护服务合同', code:'XH-FW-2025-0037', category:3, dept:'设备工程部', start:'2025-07-01', end:'2028-06-30', status:1,
+   issuer:'嘉兴恒川机器人技术有限公司', owner:'郑宇航', scope:'焊装车间工业机器人季度巡检、现场故障处置与备件供应。'},
+  {name:'建筑业企业资质证书', code:'D233128605', category:1, dept:'工程管理部', start:'2022-01-10', end:'2027-01-09', status:2,
+   issuer:'浙江省住房和城乡建设厅', owner:'程启明', scope:'建筑机电安装工程专业承包二级，用于工业厂房设备安装项目的投标及履约。'},
+  {name:'信息安全管理体系认证证书', code:'08925IS11280R0M', category:2, dept:'信息技术部', start:'2025-08-20', end:'2028-08-19', status:1,
+   issuer:'启元信息技术认证中心', owner:'谢文清', scope:'依据 ISO/IEC 27001:2022，覆盖制造执行系统、研发数据平台的开发和运维服务。'},
+  {name:'智能仓储系统技术开发合同', code:'XH-YF-2026-0024', category:3, dept:'技术研发部', start:'2026-04-15', end:'2027-10-31', status:1,
+   issuer:'杭州云栖智联科技有限公司', owner:'赵铭', scope:'开发智能仓储调度系统，完成设备接口对接、压力测试和源代码交付。'}
+];
+const $ = id => document.getElementById(id);
+const pageSize = 4;
+const selected = new Set();
+const view = {category:0, status:0, page:1, sort:0};
+const pageToggles = [$('toggleTop'), $('toggleBottom')];
+let visible = [];
+let inspected = null;
+let toastTimer;
+
+function svg(name, style='ico') {
+  return '<svg aria-hidden="true" class="' + style + '"><use href="#' + name + '"/></svg>';
+}
+function docIcon(item) {
+  return svg(icons[item.category], 'doc-icon');
+}
+function badge(item) {
+  return '<span class="tag ' + colors[item.status] + '"><i class="dot"></i>' + states[item.status] + '</span>';
+}
+function toast(text) {
+  clearTimeout(toastTimer);
+  $('toast').textContent = text;
+  toastTimer = setTimeout(() => $('toast').textContent = '', 2800);
+}
+function applyFilters() {
+  view.page = 1;
+  render();
+}
+function resetFilters() {
+  view.category = view.status = 0;
+  $('keyword').value = '';
+  applyFilters();
+}
+function setupFilters(container, labels, key) {
+  const group = $(container);
+  labels.forEach((label, index) => {
+    const total = documents.filter(item => !index || item[key] === index).length;
+    const control = document.createElement('button');
+    if (key === 'status') {
+      control.className = 'total row ' + colors[index];
+      control.innerHTML = (index ? '<i class="dot"></i>' : svg('stack')) + label + '<strong>' + total + '</strong>';
+      control.title = index ? '筛选' + label + '档案' : '显示全部状态';
+      if (index === 1) group.insertAdjacentHTML('beforeend', '<span class="sep"></span>');
+    } else {
+      control.className = 'cat center';
+      control.innerHTML = label + '<span>' + total + '</span>';
+    }
+    control.addEventListener('click', () => {
+      view[key] = key === 'status' && view[key] === index ? 0 : index;
+      applyFilters();
+    });
+    group.append(control);
+  });
+}
+function render() {
+  const search = $('keyword').value.trim().toLowerCase();
+  const filtered = documents.filter(item =>
+    (!view.category || item.category === view.category) &&
+    (!view.status || item.status === view.status) &&
+    (!search || item.name.toLowerCase().includes(search) || item.code.toLowerCase().includes(search))
+  );
+  if (view.sort) filtered.sort((a,b) => view.sort * a.end.localeCompare(b.end));
+  $('dateHead').setAttribute('aria-sort', view.sort ? (view.sort === 1 ? 'ascending' : 'descending') : 'none');
+  $('sort').title = ['按有效期升序排列','按有效期降序排列','恢复默认顺序'][view.sort === -1 ? 2 : view.sort];
+  $('erase').hidden = !$('keyword').value;
+  $('hint').hidden = !!$('keyword').value;
+  $('categories').querySelectorAll('button').forEach((button,index) => button.setAttribute('aria-pressed', view.category === index));
+  $('totals').querySelectorAll('button').forEach((button,index) => button.setAttribute('aria-pressed', view.status === index));
+  const pages = Math.ceil(filtered.length / pageSize);
+  view.page = Math.max(1, Math.min(view.page, pages));
+  const offset = (view.page - 1) * pageSize;
+  visible = filtered.slice(offset, offset + pageSize);
+  // Only the fixed local archive data is rendered as markup. Search text stays in the input.
+  $('records').innerHTML = visible.length ? visible.map((item,index) =>
+    '<tr class="entry" data-index="' + index + '">' +
+      '<td><input type="checkbox" aria-label="选择' + item.name + '"></td>' +
+      '<td><div class="doc row">' + docIcon(item) +
+        '<div class="doc-text"><div class="doc-title" title="' + item.name + '">' + item.name + '</div><div class="code">' + item.code + '</div></div></div></td>' +
+      '<td>' + categories[item.category] + '</td><td>' + item.dept + '</td>' +
+      '<td class="date"><time datetime="' + item.end + '">' + item.end + '</time></td><td>' + badge(item) + '</td>' +
+      '<td><button class="detail-link" aria-haspopup="dialog" aria-label="查看' + item.name + '详情">详情' + svg('next') + '</button></td>' +
+    '</tr>'
+  ).join('') :
+    '<tr><td colspan="7" class="empty">' + svg('search') +
+    '<h2>未找到匹配的档案</h2><p>请检查档案名称或编号，或尝试其他筛选条件。</p>' +
+    '<button id="resetEmpty" class="secondary">' + svg('resetIcon') + '清空筛选</button></td></tr>';
+  $('matches').textContent = '共 ' + filtered.length + ' 条';
+  $('prevPage').disabled = view.page <= 1;
+  $('nextPage').disabled = view.page >= pages;
+  // Keep the current page button mounted so keyboard focus survives page changes.
+  const nums = $('pageNums');
+  if (nums.childElementCount !== pages) {
+    nums.replaceChildren();
+    for (let i=1; i<=pages; i++) {
+      const button = document.createElement('button');
+      button.textContent = i;
+      button.setAttribute('aria-label', '第 ' + i + ' 页');
+      button.addEventListener('click', () => changePage(i));
+      nums.append(button);
+    }
+  }
+  [...nums.children].forEach((button,i) => button.setAttribute('aria-current', i+1 === view.page ? 'page' : 'false'));
+  $('resultsInfo').textContent = filtered.length ? '共 ' + filtered.length + ' 条，当前第 ' + view.page + ' 页，共 ' + pages + ' 页' : '未找到匹配的档案';
+  updateSelection();
+}
+function changePage(page) {
+  const old = document.activeElement;
+  view.page = page;
+  render();
+  if (old.disabled) $('pageNums').children[view.page-1]?.focus();
+}
+function updateSelection() {
+  let n = 0;
+  $('records').querySelectorAll('.entry').forEach((row,index) => {
+    const included = selected.has(visible[index].code);
+    row.querySelector('input').checked = included;
+    row.classList.toggle('marked', included);
+    if (included) n++;
+  });
+  pageToggles.forEach(checkbox => {
+    checkbox.disabled = visible.length === 0;
+    checkbox.checked = n > 0 && n === visible.length;
+    checkbox.indeterminate = n > 0 && n < visible.length;
+  });
+  $('count').textContent = selected.size;
+  $('clear').disabled = !selected.size;
+  if (inspected) $('selectDetail').textContent = selected.has(inspected.code) ? '取消勾选' : '加入已选清单';
+}
+function setSelected(item, on) {
+  if (on) selected.add(item.code);
+  else selected.delete(item.code);
+}
+function showDetails(item, opener) {
+  inspected = item;
+  $('detailDoc').innerHTML = docIcon(item) + '<div><div class="doc-title" id="detailName">' + item.name + '</div><div class="code">' + item.code + '</div></div>';
+  const pairs = [
+    ['所属分类', categories[item.category]], ['状态', badge(item)],
+    ['归口部门', item.dept], ['档案负责人', item.owner],
+    ['有效期自',item.start], ['有效期至',item.end],
+    [item.category === 3 ? '合同相对方' : item.category === 2 ? '认证机构' : '发证机关', item.issuer],
+    [item.category === 3 ? '合同主要内容' : item.category === 2 ? '认证范围' : '许可范围', item.scope]
+  ];
+  $('fields').innerHTML = pairs.map(([label,value],i) =>
+    '<div' + (i >= 6 ? ' class="wide"' : '') + '><dt>' + label + '</dt><dd>' + value + '</dd></div>'
+  ).join('');
+  updateSelection();
+  opener.focus({preventScroll:true});
+  $('detail').showModal();
+}
+function downloadSelection() {
+  const chosen = documents.filter(item => selected.has(item.code));
+  if (!chosen.length) {
+    toast('请先勾选要导出的档案，可跨页选择。');
+    return;
+  }
+  const rows = [['档案名称','证件/合同编号','所属分类','归口部门','有效期至','状态'],
+    ...chosen.map(item => [item.name,item.code,categories[item.category],item.dept,item.end,states[item.status]])];
+  const escapeCell = value => '"' + value.replaceAll('"','""') + '"';
+  const csv = rows.map(row => row.map(escapeCell).join(',')).join('\r\n') + '\r\n';
+  const blob = new Blob(['\uFEFF', csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '星海智造-已选档案清单-' + chosen.length + '项.csv';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  toast('已生成 ' + chosen.length + ' 项档案清单，正在下载 CSV。');
+}
+setupFilters('categories', categories, 'category');
+setupFilters('totals', states, 'status');
+$('keyword').addEventListener('input', applyFilters);
+$('erase').addEventListener('click', () => {
+  $('keyword').value = '';
+  applyFilters();
+  $('keyword').focus();
+});
+$('reset').addEventListener('click', resetFilters);
+$('sort').addEventListener('click', () => {
+  view.sort = view.sort === 1 ? -1 : view.sort + 1;
+  applyFilters();
+});
+$('prevPage').addEventListener('click', () => changePage(view.page - 1));
+$('nextPage').addEventListener('click', () => changePage(view.page + 1));
+$('records').addEventListener('click', event => {
+  if (event.target.closest('#resetEmpty')) {
+    resetFilters();
+    $('keyword').focus();
+    return;
+  }
+  const row = event.target.closest('.entry');
+  if (!row || event.target.closest('input')) return;
+  if (event.target.closest('td')?.cellIndex === 0) {
+    row.querySelector('input').click();
+    return;
+  }
+  showDetails(visible[row.dataset.index],row.querySelector('.detail-link'));
+});
+$('records').addEventListener('change', event => {
+  const row = event.target.closest('.entry');
+  if (!row) return;
+  setSelected(visible[row.dataset.index],event.target.checked);
+  updateSelection();
+});
+$('records').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.target.matches('input')) {
+    event.preventDefault();
+    showDetails(visible[event.target.closest('.entry').dataset.index],event.target);
+  }
+});
+pageToggles.forEach(control => control.addEventListener('change', () => {
+  visible.forEach(item => setSelected(item,control.checked));
+  updateSelection();
+}));
+$('clear').addEventListener('click', () => {
+  selected.clear();
+  updateSelection();
+  ($('toggleBottom').disabled ? $('keyword') : $('toggleBottom')).focus({preventScroll:true});
+});
+$('export').addEventListener('click',downloadSelection);
+$('selectDetail').addEventListener('click', () => {
+  setSelected(inspected,!selected.has(inspected.code));
+  updateSelection();
+});
+$('detail').addEventListener('close', () => inspected = null);
+$('openHelp').addEventListener('click', () => $('help').showModal());
+$('notify').addEventListener('click', () => $('reminders').showModal());
+const expiring = documents.filter(item => item.status === 2).sort((a,b) => a.end.localeCompare(b.end));
+$('notify').setAttribute('aria-label','到期提醒，' + expiring.length + ' 项即将到期');
+expiring.forEach(item => {
+  const button = document.createElement('button');
+  button.className = 'notice-item row';
+  button.setAttribute('aria-haspopup','dialog');
+  button.innerHTML = '<div class="doc row">' + docIcon(item) + '<div><div class="doc-title">' + item.name +
+    '</div><div class="code">' + item.end + ' 到期</div></div></div>' + svg('next');
+  button.addEventListener('click', () => showDetails(item,button));
+  $('alerts').append(button);
+});
+document.querySelectorAll('dialog').forEach(modal => {
+  modal.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => modal.close()));
+  modal.addEventListener('click', event => {
+    if (event.target !== modal) return;
+    const box = modal.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) modal.close();
+  });
+});
+document.addEventListener('keydown', event => {
+  if (event.key === '/' && event.target !== $('keyword') && !event.metaKey && !event.altKey && !event.ctrlKey && !document.querySelector('dialog[open]')) {
+    event.preventDefault();
+    $('keyword').focus();
+  }
+});
+render();
+</script>
+</body>
+</html>

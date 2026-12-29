@@ -55,16 +55,27 @@ EMOJI_RE = re.compile(
     "]"
 )
 
-EMOJI_UI_CHROME_CONTEXT_RE = re.compile(
-    r"(?:<(?:button|nav|aside|header|h[1-6]|th|label)\b|"
-    r"\b(?:icon|badge|logo|brand|nav|tab|menu|btn|tile|pill|status|title|heading)\b)",
+EMOJI_CHROME_TAGS = {"button", "nav", "aside", "header", "h1", "h2", "h3", "h4", "h5", "h6", "th", "label", "summary"}
+EMOJI_USER_CONTENT_TAGS = {"p", "blockquote", "article", "textarea", "pre"}
+EMOJI_CHROME_ATTR_RE = re.compile(
+    r"\b(?:icon|badge|logo|brand|nav|tab|menu|btn|tile|pill|status|title|heading|toolbar)\b",
     re.IGNORECASE,
 )
-EMOJI_USER_CONTENT_EXEMPT_RE = re.compile(
-    r"(?:(?:message|msg|chat|comment|reply|bio|post|quote|greeting|reaction|transcript)|"
-    r"<(?:p|blockquote|article)\b(?![^>]*\b(?:icon|badge|nav|btn|title)\b))",
+EMOJI_USER_CONTENT_ATTR_RE = re.compile(
+    r"\b(?:message|msg|chat|comment|reply|bio|post|quote|greeting|reaction|transcript|bubble|feed|conversation|dialog-body|prose|markdown)\b",
     re.IGNORECASE,
 )
+EMOJI_INLINE_CHROME_CODE_RE = re.compile(
+    r"\b(?:icon|badge|logo|brand|nav|tab|tabs|menu|btn|button|title|heading|status|label)\b\s*[:=]",
+    re.IGNORECASE,
+)
+EMOJI_INLINE_CONTENT_CODE_RE = re.compile(
+    r"\b(?:message|msg|chat|comment|reply|bio|post|quote|greeting|transcript|bubble|feed)\w*\s*[:=]",
+    re.IGNORECASE,
+)
+HTML_TAG_TOKEN_RE = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9:-]*)\b([^>]*?)(/?)>", re.DOTALL)
+VOID_HTML_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+HTML_ELEMENT_PRESENCE_RE = re.compile(r"<[a-zA-Z][a-zA-Z0-9-]*\b")
 
 FAKE_TEST_ID_RE = re.compile(r"(?:[A-Z]{1,5}-)?(?:TEST|DEMO|MOCK)-(?:[A-Z]{1,5}-)?\d{2,}")
 
@@ -118,16 +129,18 @@ HOLLOW_PREVIEW_RE = re.compile(
 
 PROTOTYPE_DISCLAIMER_RE = re.compile(
     r"(?:"
-    r"设计评审版|内部评审版|评审演示版|界面评审|仅供评审|评审专用|原型演示|交互原型|交互演示模式|演示模式|演示操作|离线工作台|"
+    r"设计评审版|内部评审版|评审演示版|界面评审|仅供评审|评审专用|原型演示|交互原型|交互演示模式|演示模式|演示操作|"
+    r"沙盒(?:预览|演示|环境|模式)|"
     r"交互体验\s*[：:]|交互练习\s*[：:]|(?:演练|练习)(?:内容|材料|设备|环境|模式|状态)|"
     r"示例数据|虚构数据|虚构资料|虚构材料|虚构样例|样例数据|示例材料|添加示例|示例批次|示例项目|示例预览|示例结果|"
     r"模拟结果|模拟处理|模拟提交|模拟保存|模拟使用|模拟批次|"
     r"(?:材料|模板|设备)均为(?:演练|练习|示意|虚拟)|"
-    r"纸面为示意|版式示意|示意纸面|纸张仅展示版式|不展示原始内容|不代表源文件内容|示意\s*[·・]\s*非真实|非真实预览|仅供界面演示|仅供演示|资料核验专用|"
-    r"未连接[^\n<\"'`]{0,18}(?:设备|文件|打印|数据库|后端|AI)|"
-    r"不连接(?:本地|真实)?(?:文件|设备|AI)|"
-    r"不会读取或修改|不会修改或生成文件|不会(?:改动|修改|读写)(?:电脑|本机|本地)文件|不会生成(?:真实)?文件|"
-    r"不(?:会)?向(?:真实)?打印机发送|不会(?:启动|发送|提交)(?:真实)?打印|不代表真实证照|"
+    r"纸面为示意|版式示意|示意纸面|纸张仅展示版式|不展示原始内容|不代表源文件内容|示意\s*[·・]\s*非真实|非真实预览|仅供界面演示|仅供演示|"
+    r"未连接(?:真实|实体)[^\n<\"'`]{0,14}(?:设备|文件|打印|数据库|后端|AI)|"
+    r"(?:本演示|演示版|原型|当前演示)不连接(?:本地|真实|实体)?(?:文件|设备|打印|数据库|AI)|"
+    r"不连接(?:真实|实体)(?:文件|设备|打印|数据库|后端|AI)|"
+    r"不会(?:改动|修改|读写)(?:电脑|本机|本地)文件|"
+    r"不(?:会)?向(?:真实|实体)?打印机发送任务|不代表真实证照|"
     r"(?:[A-Z]{1,5}-)?(?:TEST|DEMO|MOCK)-(?:[A-Z]{1,5}-)?\d{2,}"
     r")"
 )
@@ -341,43 +354,148 @@ def _is_off_grid_px(px_val: int) -> bool:
     return px_val % 4 != 0
 
 
+def _build_emoji_chrome_offsets(cleaned: str) -> set[int]:
+    """基于跨行标签栈与代码上下文判定哪些 Emoji 位于 UI 控件/导航/标题壳层（需拦截），豁免跨行聊天/正文语料。"""
+    if not EMOJI_RE.search(cleaned):
+        return set()
+
+    # 构建标签区间栈
+    tag_events: list[tuple[int, str, str, str]] = []
+    for m in HTML_TAG_TOKEN_RE.finditer(cleaned):
+        is_close, raw_name, attrs, self_close = m.group(1), m.group(2).lower(), m.group(3), m.group(4)
+        if self_close or raw_name in VOID_HTML_TAGS:
+            continue
+        tag_events.append((m.start(), "close" if is_close else "open", raw_name, attrs))
+
+    flagged_offsets: set[int] = set()
+    stack: list[tuple[str, str]] = []
+    ev_idx = 0
+
+    for em in EMOJI_RE.finditer(cleaned):
+        pos = em.start()
+        while ev_idx < len(tag_events) and tag_events[ev_idx][0] < pos:
+            _, kind, tname, tattrs = tag_events[ev_idx]
+            if kind == "open":
+                stack.append((tname, tattrs))
+            else:
+                for rev_i in range(len(stack) - 1, -1, -1):
+                    if stack[rev_i][0] == tname:
+                        del stack[rev_i:]
+                        break
+            ev_idx += 1
+
+        line_start = cleaned.rfind("\n", 0, pos) + 1
+        line_end = cleaned.find("\n", pos)
+        if line_end == -1:
+            line_end = len(cleaned)
+        line_str = cleaned[line_start:line_end]
+
+        # 1) 检查祖先标签栈：若最近语义容器属于聊天/评论/正文且非显式按钮/标题壳层，直接豁免（支持任意多行换行）
+        in_user_container = False
+        in_chrome_container = False
+        for tname, tattrs in reversed(stack):
+            has_chrome_attr = bool(EMOJI_CHROME_ATTR_RE.search(tattrs))
+            has_user_attr = bool(EMOJI_USER_CONTENT_ATTR_RE.search(tattrs))
+            if tname in EMOJI_CHROME_TAGS or has_chrome_attr:
+                in_chrome_container = True
+                break
+            if has_user_attr or (tname in EMOJI_USER_CONTENT_TAGS and not has_chrome_attr):
+                in_user_container = True
+                break
+
+        if in_user_container:
+            continue
+
+        # 2) 检查 JS/TS 变量与对象属性上下文（支持多行模板字符串）
+        context_window = cleaned[max(0, pos - 240) : pos]
+        if EMOJI_INLINE_CONTENT_CODE_RE.search(line_str) or EMOJI_INLINE_CONTENT_CODE_RE.search(context_window):
+            continue
+
+        if (
+            in_chrome_container
+            or EMOJI_CHROME_ATTR_RE.search(line_str)
+            or EMOJI_INLINE_CHROME_CODE_RE.search(line_str)
+            or EMOJI_INLINE_CHROME_CODE_RE.search(context_window)
+        ):
+            flagged_offsets.add(pos)
+
+    return flagged_offsets
+
+
 def scan_file(
     file_path: Path,
     display_path: str,
     *,
     mode: str = "production",
     allow_native_controls: bool = False,
-) -> list[AuditDiagnostic]:
+) -> tuple[list[AuditDiagnostic], bool]:
     try:
-        raw = file_path.read_text(encoding="utf-8")
-    except (UnicodeDecodeError, OSError):
-        return []
+        raw = file_path.read_text(encoding="utf-8-sig")
+    except (UnicodeDecodeError, OSError) as exc:
+        return (
+            [
+                AuditDiagnostic(
+                    rule_id="audit.unreadable-file",
+                    severity="error",
+                    file=display_path,
+                    line=1,
+                    message=f"文件无法按 UTF-8 解码或读取失败（{exc.__class__.__name__}），不能计入有效通过文件。",
+                )
+            ],
+            False,
+        )
 
     cleaned = _strip_comments(raw)
+    if not cleaned.strip():
+        return (
+            [
+                AuditDiagnostic(
+                    rule_id="audit.empty-file",
+                    severity="error",
+                    file=display_path,
+                    line=1,
+                    message="文件内容为空或仅包含注释，不能判定为有效 UI 源码。",
+                )
+            ],
+            True,
+        )
+
+    if file_path.suffix.lower() == ".html" and not HTML_ELEMENT_PRESENCE_RE.search(cleaned):
+        return (
+            [
+                AuditDiagnostic(
+                    rule_id="audit.invalid-html",
+                    severity="error",
+                    file=display_path,
+                    line=1,
+                    message="HTML 文件中未检测到任何有效 HTML 元素标签，不能判定为有效界面。",
+                )
+            ],
+            True,
+        )
+
     lines = cleaned.splitlines()
     findings: list[AuditDiagnostic] = []
+    flagged_emoji_lines = {_line_of_offset(cleaned, off) for off in _build_emoji_chrome_offsets(cleaned)}
 
     for idx, line in enumerate(lines, start=1):
         if not line.strip():
             continue
 
         emoji_match = EMOJI_RE.search(line)
-        if emoji_match:
-            is_ui_chrome = bool(EMOJI_UI_CHROME_CONTEXT_RE.search(line))
-            is_user_content = bool(EMOJI_USER_CONTENT_EXEMPT_RE.search(line))
-            if is_ui_chrome or not is_user_content:
-                findings.append(
-                    AuditDiagnostic(
-                        rule_id="anti-slop.emoji-icon",
-                        severity="error",
-                        file=display_path,
-                        line=idx,
-                        message=(
-                            f"检测到 UI 控件或标题中包含 Emoji 字符 '{emoji_match.group(0)}'；"
-                            "禁止用 Emoji 充当功能、导航或标题图标（聊天消息与用户正文语料除外），请改用统一描边的矢量图标库。"
-                        ),
-                    )
+        if emoji_match and idx in flagged_emoji_lines:
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="anti-slop.emoji-icon",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        f"检测到 UI 控件、导航或标题中包含 Emoji 字符 '{emoji_match.group(0)}'；"
+                        "禁止用 Emoji 充当功能、导航或标题图标（跨行聊天消息与用户正文语料已豁免），请改用统一描边的矢量图标库。"
+                    ),
                 )
+            )
 
         glyph_match = PSEUDO_GLYPH_ICON_RE.search(line)
         if glyph_match:
@@ -401,12 +519,12 @@ def scan_file(
             findings.append(
                 AuditDiagnostic(
                     rule_id="anti-slop.eyebrow-and-index-cliche",
-                    severity="error",
+                    severity="warning",
                     file=display_path,
                     line=idx,
                     message=(
                         "检测到全大写英文装饰眉标（如 .eyebrow 'FORMAT SETTINGS' / 'SECTION / 01'）或导航栏 '01/02' 尾号套路；"
-                        "现代软件卡片应直接使用干净克制的业务标题，严禁在每个标题头顶堆砌全大写英文翻译眉标。"
+                        "现代软件卡片建议直接使用干净克制的业务标题，避免在每个标题头顶堆砌全大写英文翻译眉标。"
                     ),
                 )
             )
@@ -473,12 +591,12 @@ def scan_file(
             findings.append(
                 AuditDiagnostic(
                     rule_id="anti-slop.mechanical-breadcrumb",
-                    severity="error",
+                    severity="warning",
                     file=display_path,
                     line=idx,
                     message=(
                         "检测到扁平一级页面左上角机械拼接的伪层级面包屑（如 '工作空间 / XXX'）；"
-                        "一级模块视图请保持左上清爽，面包屑仅在钻入 3 层以上真实目录树/子空间时使用。"
+                        "一级模块视图建议保持左上清爽，面包屑仅在钻入 3 层以上真实目录树/子空间时使用。"
                     ),
                 )
             )
@@ -501,11 +619,11 @@ def scan_file(
             findings.append(
                 AuditDiagnostic(
                     rule_id="craft.raw-native-select",
-                    severity="error",
+                    severity="warning",
                     file=display_path,
                     line=idx,
                     message=(
-                        "检测到裸用浏览器原生 <select> 下拉框；桌面高定界面请改用组件库 Select/Popover 或 .atelier-pill-select"
+                        "检测到使用浏览器原生 <select> 下拉框（功能可用，属高定视觉一致性建议）；桌面高定界面建议改用组件库 Select/Popover 或 .atelier-pill-select"
                         "（若为移动原生选择器或特定无障碍表单场景，可显式传入 --allow-native-controls）。"
                     ),
                 )
@@ -515,12 +633,12 @@ def scan_file(
             findings.append(
                 AuditDiagnostic(
                     rule_id="craft.raw-native-control",
-                    severity="error",
+                    severity="warning",
                     file=display_path,
                     line=idx,
                     message=(
-                        "检测到使用浏览器原生 <datalist> 或系统原生日期/颜色弹窗控件（input[list] / type='date|time|color'）；"
-                        "请改用组件库 Popover/DatePicker 或自定义圆角筛选浮层（特需场景可传 --allow-native-controls）。"
+                        "检测到使用浏览器原生 <datalist> 或系统原生日期/颜色弹窗控件（input[list] / type='date|time|color'，属视觉一致性建议）；"
+                        "高定桌面界面建议改用组件库 Popover/DatePicker 或自定义圆角筛选浮层（特需场景可传 --allow-native-controls）。"
                     ),
                 )
             )
@@ -564,12 +682,12 @@ def scan_file(
             findings.append(
                 AuditDiagnostic(
                     rule_id="craft.left-accent-stripe",
-                    severity="error",
+                    severity="warning",
                     file=display_path,
                     line=idx,
                     message=(
-                        "检测到列表选中态或卡片左侧使用单边色块竖条（border-left >= 2px 或 box-shadow: inset Xpx 0）；"
-                        "在圆角行上会畸变成难看的月牙弯钩，请改用 .atelier-active-row 整块均匀微底色与浅柔影托举。"
+                        "检测到列表选中态或卡片左侧使用单边色块竖条（border-left >= 2px 或 box-shadow: inset Xpx 0，属审美细节建议）；"
+                        "在圆角行上易形成月牙弯钩，建议改用 .atelier-active-row 整块均匀微底色与浅柔影托举。"
                     ),
                 )
             )
@@ -725,12 +843,12 @@ def scan_file(
                 findings.append(
                     AuditDiagnostic(
                         rule_id="architecture.redundant-topleft-titlebar",
-                        severity="error",
+                        severity="warning",
                         file=display_path,
                         line=_line_of_offset(cleaned, wm_match.start()),
                         message=(
                             "检测到左侧已有导航轨（<aside>）时，顶部栏左上角仍重复堆砌软件名/界面名区块（.wordmark / .header-brand）；"
-                            "侧轨顶部徽标与系统窗口栏已承载应用身份，请清除左上角冗余标题块，改放胶囊搜索框或直接进入 Bento 主卡片。"
+                            "侧轨顶部徽标与系统窗口栏已承载应用身份，建议精简左上角重复标题块。"
                         ),
                     )
                 )
@@ -789,7 +907,7 @@ def scan_file(
         )
 
     findings.sort(key=lambda item: (item.file, item.line, item.rule_id))
-    return findings
+    return findings, True
 
 
 def _check_exported_token_consumption(
@@ -918,12 +1036,12 @@ def _check_native_checkbox_radio_reset(
     return [
         AuditDiagnostic(
             rule_id="craft.raw-native-control",
-            severity="error",
+            severity="warning",
             file=hit_file,
             line=hit_line,
             message=(
-                "检测到直接使用浏览器原生外观的 checkbox / radio 控件（仅靠默认框或 accent-color 在桌面端会呈现生硬直角灰框，与圆角 UI 严重割裂）；"
-                "请使用 .atelier-check（appearance: none 自绘圆角勾选框）或开源组件库 Checkbox/Switch 组件。"
+                "检测到直接使用浏览器原生外观的 checkbox / radio 控件（功能可用，属高定视觉一致性建议；默认框在桌面端呈直角灰框）；"
+                "高定界面建议使用 .atelier-check（appearance: none 自绘圆角勾选框）或开源组件库 Checkbox/Switch 组件。"
             ),
         )
     ]
@@ -932,12 +1050,10 @@ def _check_native_checkbox_radio_reset(
 def _check_vector_icons_and_shell_stability(
     files: list[tuple[Path, str]],
 ) -> list[AuditDiagnostic]:
-    """检测：① 导航壳层删光矢量图标退化为纯文字按钮；② 复选框 <label> 缺失 inline-flex 中轴对齐；③ 桌面侧轨壳层未锁定恒定视口高度导致软件忽长忽短。"""
+    """检测：① 60px 窄胶囊图标侧轨（.atelier-pill-rail）删光矢量图标退化为纯文字（正常纯文字 <nav> 导航完全合法不拦截）；② 复选框 <label> 缺失 inline-flex 中轴对齐；③ 桌面侧轨壳层未锁定恒定视口高度。"""
     diagnostics: list[AuditDiagnostic] = []
-    has_nav_shell: tuple[str, int] | None = None
     has_side_rail = False
     pill_rail_without_svg: tuple[str, int] | None = None
-    total_vector_icons = 0
     unaligned_label_hit: tuple[str, int] | None = None
     has_global_label_flex = False
     has_desktop_fixed_height = False
@@ -945,26 +1061,18 @@ def _check_vector_icons_and_shell_stability(
 
     for file_path, display_path in files:
         try:
-            raw = file_path.read_text(encoding="utf-8")
+            raw = file_path.read_text(encoding="utf-8-sig")
         except (UnicodeDecodeError, OSError):
             continue
         cleaned = _strip_comments(raw)
         ext = file_path.suffix.lower()
 
-        total_vector_icons += len(VECTOR_ICON_PRESENCE_RE.findall(cleaned))
         if LABEL_FLEX_ALIGN_CSS_RE.search(cleaned):
             has_global_label_flex = True
         if DESKTOP_FIXED_HEIGHT_RE.search(cleaned):
             has_desktop_fixed_height = True
 
         if ext in {".html", ".jsx", ".tsx", ".vue", ".svelte"}:
-            nav_m = re.search(
-                r"<(?:aside\b|nav\b(?![^>]*\b(?:breadcrumb|面包屑|目录路径)\b))",
-                cleaned,
-                re.IGNORECASE,
-            )
-            if nav_m and has_nav_shell is None:
-                has_nav_shell = (display_path, _line_of_offset(cleaned, nav_m.start()))
             if SIDE_RAIL_RE.search(cleaned) or re.search(r"\b(?:atelier-pill-rail|pill-rail|rail)\b", cleaned):
                 has_side_rail = True
             for rail_m in PILL_RAIL_BLOCK_RE.finditer(cleaned):
@@ -990,25 +1098,12 @@ def _check_vector_icons_and_shell_stability(
         diagnostics.append(
             AuditDiagnostic(
                 rule_id="craft.missing-vector-icons",
-                severity="error",
+                severity="warning",
                 file=pill_rail_without_svg[0],
                 line=pill_rail_without_svg[1],
                 message=(
-                    "检测到侧边胶囊导航轨（.atelier-pill-rail / .rail）内完全缺失矢量图标，退化为纯文字按钮；"
-                    "侧轨导航项与品牌位必须配备光学圆角/双色调 <svg> 或标准开源图标组件。"
-                ),
-            )
-        )
-    elif has_nav_shell is not None and total_vector_icons == 0:
-        diagnostics.append(
-            AuditDiagnostic(
-                rule_id="craft.missing-vector-icons",
-                severity="error",
-                file=has_nav_shell[0],
-                line=has_nav_shell[1],
-                message=(
-                    "检测到包含导航结构的界面中没有任何矢量图标（0 个 <svg> 或开源图标组件）；"
-                    "严禁为偷懒删光图标，请接入标准图标库或光学圆角双色调 <svg>。"
+                    "检测到 60px 窄胶囊图标侧轨（.atelier-pill-rail / .rail）内缺失矢量图标；"
+                    "窄胶囊图标轨建议配备光学圆角/双色调 <svg> 或开源图标组件（普通文字导航栏不受此限）。"
                 ),
             )
         )
@@ -1044,9 +1139,26 @@ def _check_vector_icons_and_shell_stability(
     return diagnostics
 
 
-def _collect_targets(target: Path, excludes: set[str]) -> list[tuple[Path, str]]:
+def _collect_targets(target: Path, excludes: set[str]) -> tuple[list[tuple[Path, str]], list[AuditDiagnostic]]:
     if target.is_file():
-        return [(target, target.name)]
+        if target.suffix.lower() not in SUPPORTED_EXTENSIONS:
+            supported_str = ", ".join(sorted(SUPPORTED_EXTENSIONS))
+            return (
+                [],
+                [
+                    AuditDiagnostic(
+                        rule_id="audit.unsupported-file",
+                        severity="error",
+                        file=target.name,
+                        line=1,
+                        message=(
+                            f"不支持直接审计非 UI 源码文件 '{target.name}'（扩展名 '{target.suffix or '<无>'}' 不受支持）；"
+                            f"仅支持：{supported_str}。"
+                        ),
+                    )
+                ],
+            )
+        return [(target, target.name)], []
 
     collected: list[tuple[Path, str]] = []
     for path in sorted(target.rglob("*")):
@@ -1061,7 +1173,7 @@ def _collect_targets(target: Path, excludes: set[str]) -> list[tuple[Path, str]]
         if any(part in excludes for part in rel_parts):
             continue
         collected.append((path, path.relative_to(target).as_posix()))
-    return collected
+    return collected, []
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1122,9 +1234,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.exclude.strip():
         excludes.update(part.strip() for part in args.exclude.split(",") if part.strip())
 
-    files = _collect_targets(target, excludes)
-    all_diagnostics: list[AuditDiagnostic] = []
-    if not files:
+    files, target_diagnostics = _collect_targets(target, excludes)
+    all_diagnostics: list[AuditDiagnostic] = list(target_diagnostics)
+    readable_files: list[tuple[Path, str]] = []
+    unreadable_count = 0
+
+    if not files and not target_diagnostics:
         all_diagnostics.append(
             AuditDiagnostic(
                 rule_id="audit.no-scannable-files",
@@ -1138,21 +1253,27 @@ def main(argv: list[str] | None = None) -> int:
                 ),
             )
         )
-    else:
+    elif files:
         for file_path, display_path in files:
-            all_diagnostics.extend(
-                scan_file(
-                    file_path,
-                    display_path,
-                    mode=args.mode,
-                    allow_native_controls=args.allow_native_controls,
-                )
+            diags, was_readable = scan_file(
+                file_path,
+                display_path,
+                mode=args.mode,
+                allow_native_controls=args.allow_native_controls,
             )
-        all_diagnostics.extend(_check_exported_token_consumption(files))
-        all_diagnostics.extend(_check_scrollbar_polish(files))
-        if not args.allow_native_controls:
-            all_diagnostics.extend(_check_native_checkbox_radio_reset(files))
-        all_diagnostics.extend(_check_vector_icons_and_shell_stability(files))
+            all_diagnostics.extend(diags)
+            if was_readable:
+                readable_files.append((file_path, display_path))
+            else:
+                unreadable_count += 1
+
+        if readable_files:
+            all_diagnostics.extend(_check_exported_token_consumption(readable_files))
+            all_diagnostics.extend(_check_scrollbar_polish(readable_files))
+            if not args.allow_native_controls:
+                all_diagnostics.extend(_check_native_checkbox_radio_reset(readable_files))
+            all_diagnostics.extend(_check_vector_icons_and_shell_stability(readable_files))
+
     all_diagnostics.sort(key=lambda item: (item.file, item.line, item.rule_id))
 
     errors = sum(1 for d in all_diagnostics if d.severity == "error")
@@ -1161,7 +1282,8 @@ def main(argv: list[str] | None = None) -> int:
     for d in all_diagnostics:
         by_rule[d.rule_id] = by_rule.get(d.rule_id, 0) + 1
 
-    passed = len(files) > 0 and errors == 0 and (not args.strict or warnings == 0)
+    scanned_count = len(readable_files)
+    passed = scanned_count > 0 and unreadable_count == 0 and errors == 0 and (not args.strict or warnings == 0)
     report = {
         "target": target.as_posix(),
         "mode": args.mode,
@@ -1169,7 +1291,9 @@ def main(argv: list[str] | None = None) -> int:
         "strict": args.strict,
         "note": "静态代码基线通过不等同于视觉层级与真实交互无缺陷，仍须完成目标视口渲染与键盘可达性核验。",
         "summary": {
-            "scanned_files": len(files),
+            "scanned_files": scanned_count,
+            "candidate_files": len(files),
+            "unreadable_files": unreadable_count,
             "errors": errors,
             "warnings": warnings,
             "by_rule": by_rule,
@@ -1184,7 +1308,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[{d.severity.upper()}] {d.rule_id} {d.file}:{d.line} - {d.message}")
         status = "PASS" if passed else "FAIL"
         print(
-            f"{status}：扫描 {len(files)} 个文件，检出 {errors} 个错误、{warnings} 个警告"
+            f"{status}：成功读取并扫描 {scanned_count} 个文件（读取失败 {unreadable_count} 个），检出 {errors} 个错误、{warnings} 个警告"
         )
 
     return 0 if passed else 1

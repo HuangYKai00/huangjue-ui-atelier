@@ -120,13 +120,20 @@ class ExportTokensCliTests(unittest.TestCase):
                     )
                     self.assertGreaterEqual(txt_cr, 7.0)
                     self.assertGreaterEqual(sub_cr, 4.5)
+                    for bg_key in ("bg_canvas", "bg_surface", "bg_elevated"):
+                        muted_cr = mod._contrast_ratio(pal[bg_key], pal["text_muted"])
+                        self.assertGreaterEqual(
+                            muted_cr,
+                            4.5,
+                            f"{pid}.{mode} text_muted ({pal['text_muted']}) on {bg_key} ({pal[bg_key]}) contrast {muted_cr:.2f}:1 < 4.5:1",
+                        )
 
         for pname, pvals in mod.OPTIONAL_PASTEL_SURFACES.items():
             pastel_cr = mod._contrast_ratio(pvals["bg"], pvals["ink"])
             self.assertGreaterEqual(pastel_cr, 5.5, f"Pastel {pname} contrast {pastel_cr:.2f}:1 < 5.5:1")
 
-        # Verify _pick_foreground achieves >= 4.5:1 even on tricky mid-luminance custom accents
-        for custom_hex in ("#16A34A", "#FF5500", "#8B6CFB", "#0284C7", "#FACC15", "#1D4ED8"):
+        # Verify _pick_foreground achieves >= 4.5:1 even on tricky mid-luminance custom accents (incl. #999999 and #777777)
+        for custom_hex in ("#16A34A", "#FF5500", "#8B6CFB", "#0284C7", "#FACC15", "#1D4ED8", "#999999", "#777777"):
             resolved = mod._resolve_preset("precision-tool", custom_hex)
             fg = resolved["palette_light"]["accent_foreground"]
             self.assertGreaterEqual(mod._contrast_ratio(custom_hex, fg), 4.5)

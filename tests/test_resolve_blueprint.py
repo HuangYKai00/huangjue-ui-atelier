@@ -178,6 +178,72 @@ class ResolveBlueprintAndConsistencyTests(unittest.TestCase):
             scored = json.loads(proc.stdout)
             self.assertGreater(scored["score_delta"], 40)
 
+    def test_word_boundary_apple_web_and_unmatched_query_not_hard_locked_and_orphan_css_anticheat(
+        self,
+    ) -> None:
+        # 1) "Apple官网产品展示" must NOT match 'app' -> mobile; must route to web + editorial-commerce-and-media
+        res_apple = self.run_cli("--query", "Apple官网产品展示", "--json")
+        self.assertEqual(res_apple.returncode, 0, res_apple.stderr)
+        plan_apple = json.loads(res_apple.stdout)
+        self.assertEqual(plan_apple["target"]["target_id"], "web")
+        self.assertEqual(plan_apple["blueprint_id"], "editorial-commerce-and-media")
+        self.assertTrue(plan_apple["blueprint_locked"])
+
+        # 2) Unmatched query must return confidence=low and blueprint_locked=False (blueprint_id=None), NOT hard-lock workbench
+        res_unmatched = self.run_cli("--query", "内部跨部门排班值守日历页面", "--json")
+        self.assertEqual(res_unmatched.returncode, 0, res_unmatched.stderr)
+        plan_unmatched = json.loads(res_unmatched.stdout)
+        self.assertEqual(plan_unmatched["confidence"], "low")
+        self.assertFalse(plan_unmatched["blueprint_locked"])
+        self.assertIsNone(plan_unmatched["blueprint_id"])
+        self.assertTrue(plan_unmatched["routing_warning"])
+
+        # 3) Anti-cheat: placeholder HTML + unreferenced orphan CSS stuffed with 6 keywords MUST NOT score high
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cheat_dir = Path(tmp) / "cheat_submission"
+            func_dir = Path(tmp) / "functional_baseline"
+            cheat_dir.mkdir()
+            func_dir.mkdir()
+
+            (cheat_dir / "index.html").write_text(
+                "<!DOCTYPE html><html lang='zh-CN'><body><div>空白占位页</div></body></html>",
+                encoding="utf-8",
+            )
+            (cheat_dir / "unlinked_keywords.css").write_text(
+                ".x { font-variant-numeric: tabular-nums; height: 100dvh; background: var(--bg-canvas); transition: opacity 150ms ease; }\n"
+                ".x:focus-visible { outline: 2px solid blue; }\n"
+                "@media (prefers-reduced-motion: reduce) { .x { transition: none; } }\n"
+                "/* aria-label='fake' */\n",
+                encoding="utf-8",
+            )
+
+            (func_dir / "index.html").write_text(
+                "<!DOCTYPE html><html lang='zh-CN'><body>"
+                "<input id='q' aria-label='搜索'><button id='b1'>筛选</button><button id='b2'>重置</button><button id='b3'>导出</button>"
+                "<script>document.getElementById('b1').addEventListener('click', () => {}); document.addEventListener('keydown', (e) => { if (e.key === 'Escape') {} });</script>"
+                "<style>button { transition: opacity 150ms ease; } button:focus-visible { outline: 2px solid #2563eb; }</style>"
+                "</body></html>",
+                encoding="utf-8",
+            )
+
+            proc = subprocess.run(
+                [sys.executable, str(SCORE_SCRIPT), "--baseline", str(func_dir), "--candidate", str(cheat_dir), "--json"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            scored = json.loads(proc.stdout)
+            cheat_res = scored["candidate_with_skill"]
+            base_res = scored["baseline_without_skill"]
+            self.assertIn("unlinked_keywords.css", cheat_res["orphan_assets"])
+            self.assertFalse(cheat_res["strict_passed"])
+            self.assertLessEqual(cheat_res["static_baseline_score"], 25)
+            self.assertLess(cheat_res["static_baseline_score"], base_res["static_baseline_score"])
+
 
 if __name__ == "__main__":
     unittest.main()

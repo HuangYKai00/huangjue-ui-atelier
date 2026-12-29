@@ -415,6 +415,75 @@ class AuditUiCodeCliTests(unittest.TestCase):
             res_proto = self.run_cli(str(sample), "--mode", "prototype", "--strict", "--json")
             self.assertEqual(res_proto.returncode, 0, res_proto.stdout + res_proto.stderr)
 
+    def test_v260_production_printer_status_multiline_chat_emoji_text_nav_and_invalid_files(
+        self,
+    ) -> None:
+        # 1) Real production hardware status ("未连接打印机"), multiline chat emoji, and normal text <nav> without icons MUST PASS --strict
+        prod_html = "\n".join(
+            [
+                "<!DOCTYPE html>",
+                "<html lang='zh-CN'><body>",
+                "  <nav aria-label='主导航'><a href='#docs'>资质档案</a><a href='#contracts'>历史合同</a></nav>",
+                "  <div class='printer-status'>设备状态：未连接打印机（请检查 USB 或局域网连接）</div>",
+                "  <section class='chat-feed'>",
+                "    <div class='bubble'>",
+                "      法务复核通过，可以归档：",
+                "      👍",
+                "    </div>",
+                "  </section>",
+                "  <button type='button' style='transition: opacity 150ms ease'>刷新设备状态</button>",
+                "</body></html>",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            ok_file = root / "index.html"
+            ok_file.write_text(prod_html, encoding="utf-8")
+            res_ok = self.run_cli(str(ok_file), "--mode", "production", "--strict", "--json")
+            self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+            rep_ok = json.loads(res_ok.stdout)
+            self.assertTrue(rep_ok["passed"])
+            self.assertEqual(rep_ok["summary"]["scanned_files"], 1)
+
+            # 2) Empty HTML file MUST FAIL
+            empty_html = root / "empty.html"
+            empty_html.write_text("   \n<!-- 仅注释 -->\n", encoding="utf-8")
+            res_empty = self.run_cli(str(empty_html), "--json")
+            self.assertEqual(res_empty.returncode, 1)
+            rep_empty = json.loads(res_empty.stdout)
+            self.assertFalse(rep_empty["passed"])
+            self.assertIn("audit.empty-file", rep_empty["summary"]["by_rule"])
+
+            # 3) Undecodable (corrupted non-UTF8) HTML file MUST FAIL and scanned_files MUST be 0
+            bad_bytes_html = root / "corrupted.html"
+            bad_bytes_html.write_bytes(b"\xff\xfe\x00\x81\xc4\xe3<html>")
+            res_corrupt = self.run_cli(str(bad_bytes_html), "--json")
+            self.assertEqual(res_corrupt.returncode, 1)
+            rep_corrupt = json.loads(res_corrupt.stdout)
+            self.assertFalse(rep_corrupt["passed"])
+            self.assertEqual(rep_corrupt["summary"]["scanned_files"], 0)
+            self.assertEqual(rep_corrupt["summary"]["unreadable_files"], 1)
+            self.assertIn("audit.unreadable-file", rep_corrupt["summary"]["by_rule"])
+
+            # 4) Directly passing a .txt file MUST FAIL and scanned_files MUST be 0
+            txt_file = root / "notes.txt"
+            txt_file.write_text("这是一份普通文本文件", encoding="utf-8")
+            res_txt = self.run_cli(str(txt_file), "--json")
+            self.assertEqual(res_txt.returncode, 1)
+            rep_txt = json.loads(res_txt.stdout)
+            self.assertFalse(rep_txt["passed"])
+            self.assertEqual(rep_txt["summary"]["scanned_files"], 0)
+            self.assertIn("audit.unsupported-file", rep_txt["summary"]["by_rule"])
+
+            # 5) Severity tiering: native <select> is an aesthetic warning (passes default, fails --strict), missing <img alt> is an accessibility error (fails default)
+            native_sel_html = "<!DOCTYPE html><html><body><select aria-label='分类'><option>全部</option></select><button style='transition: opacity 150ms ease'>确定</button></body></html>"
+            sel_file = root / "native_select.html"
+            sel_file.write_text(native_sel_html, encoding="utf-8")
+            res_default = self.run_cli(str(sel_file), "--json")
+            self.assertEqual(res_default.returncode, 0, res_default.stdout)
+            res_strict = self.run_cli(str(sel_file), "--strict", "--json")
+            self.assertEqual(res_strict.returncode, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

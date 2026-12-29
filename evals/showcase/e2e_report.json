@@ -1,0 +1,212 @@
+{
+  "experiment": {
+    "model": "codex / gpt-6.3-astra (effort=ultra)",
+    "scenario": "星海智造科技有限公司 — 企业合规与资质资料库",
+    "desktop_viewport": "1440x900 @2x",
+    "mobile_viewport_checked": "375x812"
+  },
+  "without_skill": {
+    "variant": "without-skill",
+    "Entry": "D:/AI/设计/evals/showcase/without-skill/index.html",
+    "screenshots": {
+      "overview_1440x900": "D:/AI/设计/evals/showcase/screenshots/without-skill-overview.png",
+      "interaction_1440x900": "D:/AI/设计/evals/showcase/screenshots/without-skill-interaction.png"
+    },
+    "console_errors": [],
+    "viewport_1440x900": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "horizontalOverflow": false
+    },
+    "shell_height_shift_on_filter_px": 0,
+    "mobile_375x812_overflow": false,
+    "computed_wcag_contrast": {
+      "checkedCount": 67,
+      "minContrast": 3.74,
+      "lowestSample": [
+        {
+          "text": "/",
+          "tag": "kbd",
+          "className": "",
+          "contrast": 3.74,
+          "threshold": 4.5
+        },
+        {
+          "text": "4",
+          "tag": "span",
+          "className": "",
+          "contrast": 4.28,
+          "threshold": 4.5
+        },
+        {
+          "text": "4",
+          "tag": "span",
+          "className": "",
+          "contrast": 4.28,
+          "threshold": 4.5
+        }
+      ],
+      "lowContrastCount": 4,
+      "lowContrastItems": [
+        {
+          "text": "4",
+          "tag": "span",
+          "className": "",
+          "contrast": 4.28,
+          "threshold": 4.5
+        },
+        {
+          "text": "4",
+          "tag": "span",
+          "className": "",
+          "contrast": 4.28,
+          "threshold": 4.5
+        },
+        {
+          "text": "4",
+          "tag": "span",
+          "className": "",
+          "contrast": 4.28,
+          "threshold": 4.5
+        },
+        {
+          "text": "/",
+          "tag": "kbd",
+          "className": "",
+          "contrast": 3.74,
+          "threshold": 4.5
+        }
+      ]
+    },
+    "journeys": {
+      "filter_search_reset": {
+        "passed": true,
+        "category_rows": 4,
+        "keyword_match_rows": 1,
+        "empty_state_shown": true,
+        "restored_total": "共 12 条"
+      },
+      "cross_page_persistent_selection": {
+        "passed": true,
+        "expected_codes": [
+          "91330108MA2XH6K82P",
+          "00126Q31852R2M",
+          "04525E20639R1M"
+        ],
+        "selected_count_persisted": 3,
+        "p1_checkboxes_retained": [
+          true,
+          true
+        ]
+      },
+      "csv_export_verification": {
+        "passed": true,
+        "filename": "星海智造-已选档案清单-3项.csv",
+        "has_utf8_bom": true,
+        "csv_row_count_incl_header": 4,
+        "exported_codes": [
+          "91330108MA2XH6K82P",
+          "00126Q31852R2M",
+          "04525E20639R1M"
+        ]
+      },
+      "detail_and_keyboard_a11y": {
+        "passed": true,
+        "tab_stops_sampled": 5,
+        "focus_ring_detected": true,
+        "modal_opened": true,
+        "esc_closed_modal": true
+      }
+    }
+  },
+  "with_skill": {
+    "variant": "with-skill",
+    "Entry": "D:/AI/设计/evals/showcase/with-skill/index.html",
+    "screenshots": {
+      "overview_1440x900": "D:/AI/设计/evals/showcase/screenshots/with-skill-overview.png",
+      "interaction_1440x900": "D:/AI/设计/evals/showcase/screenshots/with-skill-interaction.png"
+    },
+    "console_errors": [],
+    "viewport_1440x900": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "horizontalOverflow": false
+    },
+    "shell_height_shift_on_filter_px": 0,
+    "mobile_375x812_overflow": false,
+    "computed_wcag_contrast": {
+      "checkedCount": 77,
+      "minContrast": 5.39,
+      "lowestSample": [
+        {
+          "text": "22",
+          "tag": "small",
+          "className": "",
+          "contrast": 5.39,
+          "threshold": 4.5
+        },
+        {
+          "text": "23",
+          "tag": "small",
+          "className": "",
+          "contrast": 5.39,
+          "threshold": 4.5
+        },
+        {
+          "text": "24",
+          "tag": "small",
+          "className": "",
+          "contrast": 5.39,
+          "threshold": 4.5
+        }
+      ],
+      "lowContrastCount": 0,
+      "lowContrastItems": []
+    },
+    "journeys": {
+      "filter_search_reset": {
+        "passed": true,
+        "category_rows": 4,
+        "keyword_match_rows": 1,
+        "empty_state_shown": true,
+        "restored_total": "共 12 份"
+      },
+      "cross_page_persistent_selection": {
+        "passed": true,
+        "expected_codes": [
+          "91330110MA2XH8K46P",
+          "00124Q302186R1M",
+          "00125E309627R0M"
+        ],
+        "selected_count_persisted": 3,
+        "cross_page_elsewhere_hint": "（2 份不在本页）",
+        "p1_checkboxes_retained": [
+          true,
+          true
+        ]
+      },
+      "csv_export_verification": {
+        "passed": true,
+        "filename": "星海智造科技有限公司-已选档案清单.csv",
+        "has_utf8_bom": true,
+        "csv_row_count_incl_header": 4,
+        "exported_codes": [
+          "91330110MA2XH8K46P",
+          "00124Q302186R1M",
+          "00125E309627R0M"
+        ]
+      },
+      "detail_and_keyboard_a11y": {
+        "passed": true,
+        "tab_stops_sampled": 5,
+        "focus_ring_detected": true,
+        "modal_opened": true,
+        "esc_closed_modal": true
+      }
+    }
+  }
+}

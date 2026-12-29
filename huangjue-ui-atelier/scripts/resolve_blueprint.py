@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v2.5.0）。
+"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v2.6.0）。
 
 仅依赖 Python 3.10+ 标准库。将业务域（Domain / 自然语言需求描述）与目标端侧载体（Target）
 确定性收敛为：
@@ -330,7 +330,7 @@ BLUEPRINTS: dict[str, dict[str, Any]] = {
             "静奢电商与博物馆策展严禁塞入闪烁促销红签、倒计时弹窗与死板 1-2-3 分页器",
             "文字密集报刊界面严禁给每段新闻套沉重圆角阴影灰卡片（统一改用 1px 报刊墨线分栏）",
         ],
-        "keywords": ["新闻", "报刊", "杂志", "媒体", "电商", "轻奢", "静奢", "画册", "博物馆", "展览", "策展", "地产", "品牌官网", "作品集", "复古编辑"],
+        "keywords": ["新闻", "报刊", "杂志", "媒体", "电商", "轻奢", "静奢", "画册", "博物馆", "展览", "策展", "地产", "品牌官网", "官网", "产品展示", "品牌展示", "作品集", "复古编辑", "landing page", "showcase"],
     },
     "hardware-oled-hud": {
         "id": "hardware-oled-hud",
@@ -378,38 +378,54 @@ def _configure_utf8_stdio() -> None:
                 pass
 
 
+ASCII_TERM_RE = re.compile(r"^[a-z0-9 .+-]+$")
+
+
+def _keyword_in_query(keyword: str, query_lower: str) -> bool:
+    """英文/ASCII 关键词采用完整词边界匹配（防止 'Apple' 误命中 'app'、'space' 误命中 'pc'），中文采用语义子串匹配。"""
+    kw = keyword.strip().lower()
+    if not kw:
+        return False
+    if ASCII_TERM_RE.fullmatch(kw):
+        return bool(re.search(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])", query_lower))
+    return kw in query_lower
+
+
 def _infer_target_from_query(query: str) -> str | None:
     q = query.lower()
-    if any(k in q for k in ("圆屏", "方屏", "硬件屏", "车载", "手表", "穿戴", "oled", "hud", "嵌入式")):
+    if any(_keyword_in_query(k, q) for k in ("圆屏", "方屏", "硬件屏", "车载", "手表", "穿戴", "oled", "hud", "嵌入式")):
         return "hardware"
-    has_mobile = any(k in q for k in ("手机", "移动", "小程序", "app", "ios", "android", "h5", "触控"))
-    has_desktop = any(k in q for k in ("桌面", "客户端", "electron", "tauri", "mac", "windows", "pc", "工作台", "三栏", "后台"))
+    has_web = any(_keyword_in_query(k, q) for k in ("官网", "落地页", "网站", "门户", "展览", "landing", "website", "web"))
+    has_mobile = any(_keyword_in_query(k, q) for k in ("手机", "移动", "小程序", "app", "ios", "android", "h5", "触控"))
+    has_desktop = any(_keyword_in_query(k, q) for k in ("桌面", "客户端", "electron", "tauri", "mac", "macos", "windows", "pc", "工作台", "三栏", "后台"))
     if has_mobile and has_desktop:
         return "hybrid"
+    if has_web and not has_mobile and not has_desktop:
+        return "web"
     if has_mobile:
         return "mobile"
     if has_desktop:
         return "desktop"
-    if any(k in q for k in ("官网", "落地页", "网站", "landing", "门户", "展览")):
+    if has_web:
         return "web"
     return None
 
 
-def _match_blueprint_by_query(query: str) -> tuple[str, list[str]]:
+def _match_blueprint_by_query(query: str) -> tuple[str | None, list[str], int]:
     q = query.lower()
-    best_id = "multi-view-productivity"
+    best_id: str | None = None
     best_score = 0
     matched_terms: list[str] = []
 
     for bp_id, bp in BLUEPRINTS.items():
-        hits = [kw for kw in bp["keywords"] if kw.lower() in q]
+        hits = [kw for kw in bp["keywords"] if _keyword_in_query(kw, q)]
         score = sum(len(kw) + 2 for kw in hits)
         if score > best_score:
             best_score = score
             best_id = bp_id
             matched_terms = hits
 
-    return best_id, matched_terms
+    return best_id, matched_terms, best_score
 
 
 def extract_css_module_slice(module_id: str) -> str:
@@ -509,17 +525,37 @@ def resolve_blueprint(
     include_css: bool,
 ) -> dict[str, Any]:
     matched_keywords: list[str] = []
+    confidence = "high"
+    blueprint_locked = True
+    routing_warning: str | None = None
+    inferred_target = _infer_target_from_query(query) if query else None
+    bp_id: str | None = None
+
     if domain:
         if domain not in BLUEPRINTS:
             valid = ", ".join(BLUEPRINTS.keys())
             raise ValueError(f"未知业务蓝图代号 '{domain}'。可选值：{valid}")
         bp_id = domain
     elif query and query.strip():
-        bp_id, matched_keywords = _match_blueprint_by_query(query)
+        matched_bp, matched_keywords, score = _match_blueprint_by_query(query)
+        if matched_bp is None:
+            confidence = "low"
+            blueprint_locked = False
+            bp_id = None
+            routing_warning = (
+                "未命中明确的行业蓝图关键词（confidence=low, blueprint_locked=false）；"
+                "不硬锁定任何工作台或行业固定版式，仅提供端侧物理与 WCAG 2.2 AA 无障碍基线，请按产品实际信息结构自由组织布局（也可通过 --domain / --preset 显式指定）。"
+            )
+        else:
+            bp_id = matched_bp
+            confidence = "high" if (len(matched_keywords) >= 2 or score >= 8) else "medium"
     else:
-        bp_id = "multi-view-productivity"
+        confidence = "low"
+        blueprint_locked = False
+        bp_id = None
+        routing_warning = "未传入 --domain 或 --query（confidence=low, blueprint_locked=false）；不硬锁特定行业蓝图，建议传入业务描述以获得精确路由。"
 
-    bp = BLUEPRINTS[bp_id]
+    bp: dict[str, Any] | None = BLUEPRINTS[bp_id] if bp_id is not None else None
 
     canonical_target: str
     if target:
@@ -528,13 +564,22 @@ def resolve_blueprint(
             valid_t = ", ".join(TARGET_CONSTRAINTS.keys())
             raise ValueError(f"未知目标载体 '{target}'。可选值：{valid_t}")
         canonical_target = t_key
-    elif query:
-        canonical_target = _infer_target_from_query(query) or bp["default_target"]
-    else:
+    elif inferred_target:
+        canonical_target = inferred_target
+    elif bp is not None:
         canonical_target = bp["default_target"]
+    else:
+        canonical_target = "web"
 
-    locked_preset = bp["preset"]
-    allowed_module = bp["css_module"]
+    default_preset_by_target = {
+        "hardware": "industrial-hud",
+        "desktop": "precision-tool",
+        "mobile": "precision-tool",
+        "web": "precision-tool",
+        "hybrid": "precision-tool",
+    }
+    locked_preset = bp["preset"] if bp is not None else default_preset_by_target[canonical_target]
+    allowed_module = bp["css_module"] if bp is not None else PRESET_TO_DEFAULT_MODULE[locked_preset]
     compatibility_note: str | None = None
 
     if preset_override:
@@ -555,33 +600,62 @@ def resolve_blueprint(
     ]
     t_spec = TARGET_CONSTRAINTS[canonical_target]
 
-    result: dict[str, Any] = {
-        "blueprint_id": bp["id"],
-        "blueprint_title": bp["title"],
-        "matched_keywords": matched_keywords,
-        "target": t_spec,
-        "locked_preset": locked_preset,
-        "token_command": f"python scripts/export_tokens.py --preset {locked_preset} --format css",
-        "allowed_css_module": {
-            "module_id": allowed_module,
-            "description": ALL_MODULES[allowed_module],
-            "recommended_classes": bp["primary_classes"] if not compatibility_note else [],
-        },
-        "domain_protagonist": bp.get(
+    if bp is not None:
+        rec_classes = bp["primary_classes"] if not compatibility_note else []
+        protagonist = bp.get(
             "domain_protagonist",
             "必须在主视口呈现具象的业务核心视觉主角（严禁仅放 3 行干瘪文字列表或虚线空预览占位框）",
-        ),
-        "excluded_css_modules": excluded_modules,
-        "recommended_ecosystem": _recommend_ecosystem(bp["id"], canonical_target),
-        "scoped_exemptions": bp["scoped_exemptions"],
-        "forbidden_mixes": bp["forbidden_mixes"],
-        "targeted_reading": [
+        )
+        scoped_exemptions = bp["scoped_exemptions"]
+        forbidden_mixes = bp["forbidden_mixes"]
+        targeted_reading = [
             f"references/presets.md（仅读 `{locked_preset}` 章节）",
             bp["layout_archetype"],
             "references/stack-adapters.md §1–§2（开源 UI 组件库与 Icon 光学图标选型矩阵）",
             bp["flow_cohesion"],
             t_spec["reference_section"],
-        ],
+        ]
+        eco_bp_id = bp["id"]
+        bp_title = bp["title"]
+    else:
+        rec_classes = [".atelier-interactive"]
+        protagonist = "围绕产品真实核心内容自由构建信息层级与版式，不强套 5 块 Bento 工作台或固定行业骨架。"
+        scoped_exemptions = [
+            "低置信度开放基线：允许根据品牌与内容属性自由选择栅格、单列叙事或功能布局，只需满足 WCAG 2.2 AA 对比度与端侧热区/键盘可达性",
+        ]
+        forbidden_mixes = [
+            "严禁死黑 #000000 背景、高饱和赛博蓝紫霓虹渐变或将多种冲突材质模块混搭在同一页面",
+        ]
+        targeted_reading = [
+            f"references/presets.md（可参考 `{locked_preset}` 或按产品调性另选预设）",
+            "references/design-contract.md §2–§3（语义令牌与组件交互状态闭环）",
+            t_spec["reference_section"],
+        ]
+        eco_bp_id = "unmatched"
+        bp_title = "未锁定特定行业蓝图（开放式端侧与无障碍基线）"
+
+    result: dict[str, Any] = {
+        "blueprint_id": bp_id,
+        "blueprint_locked": blueprint_locked,
+        "blueprint_title": bp_title,
+        "confidence": confidence,
+        "matched_keywords": matched_keywords,
+        "routing_warning": routing_warning,
+        "target": t_spec,
+        "locked_preset": locked_preset,
+        "preset_locked": blueprint_locked or bool(preset_override),
+        "token_command": f"python scripts/export_tokens.py --preset {locked_preset} --format css",
+        "allowed_css_module": {
+            "module_id": allowed_module,
+            "description": ALL_MODULES[allowed_module],
+            "recommended_classes": rec_classes,
+        },
+        "domain_protagonist": protagonist,
+        "excluded_css_modules": excluded_modules,
+        "recommended_ecosystem": _recommend_ecosystem(eco_bp_id, canonical_target),
+        "scoped_exemptions": scoped_exemptions,
+        "forbidden_mixes": forbidden_mixes,
+        "targeted_reading": targeted_reading,
         "compatibility_note": compatibility_note,
     }
     if include_css:
@@ -592,12 +666,16 @@ def resolve_blueprint(
 def _render_human(plan: dict[str, Any]) -> str:
     t = plan["target"]
     mod = plan["allowed_css_module"]
+    bp_label = plan["blueprint_id"] or "unmatched (未硬锁)"
+    preset_verb = "锁定预设" if plan.get("preset_locked", True) else "建议基线预设"
     lines = [
-        f"=== Huangjue UI Atelier 确定性执行蓝图：{plan['blueprint_id']} ({plan['blueprint_title']}) ===",
+        f"=== Huangjue UI Atelier 确定性执行蓝图：{bp_label} ({plan['blueprint_title']}) [置信度: {plan['confidence']}] ===",
         f"• 锁定载体：{t['target_id']} — {t['label']} | 基准视口：{t['viewport_baseline']} | 最小热区：{t['min_hit_target']}",
-        f"• 锁定预设：{plan['locked_preset']}  (令牌导出：`{plan['token_command']}`)",
+        f"• {preset_verb}：{plan['locked_preset']}  (令牌导出：`{plan['token_command']}`)",
         f"• 唯一允许 CSS 材质模块：{mod['module_id']} — {mod['description']}",
     ]
+    if plan.get("routing_warning"):
+        lines.append(f"• 低置信度提示：{plan['routing_warning']}")
     if mod["recommended_classes"]:
         lines.append(f"  推荐样式原语：{', '.join(mod['recommended_classes'])}")
     eco = plan["recommended_ecosystem"]

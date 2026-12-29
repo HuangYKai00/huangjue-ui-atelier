@@ -41,7 +41,7 @@
 | 语义令牌 | Light 色值 | Dark 色值 | 角色说明 |
 | --- | :---: | :---: | --- |
 | `bg_canvas / bg_surface / bg_elevated` | `#F5F6F8` / `#FFFFFF` / `#EFF1F5` | `#090A0E` / `#111319` / `#181B23` | 外框画布 / 主工作岛 / 浮层与键帽底 |
-| `text_primary / text_secondary / text_muted` | `#111318` / `#525866` / `#848B98` | `#F4F5F8` / `#9499A6` / `#636978` | 三级文字明度阶梯 |
+| `text_primary / text_secondary / text_muted` | `#111318` / `#434956` / `#636A78` | `#F4F5F8` / `#B0B6C3` / `#8890A0` | 三级文字明度阶梯（含 `text_muted` 全量 `≥ 4.8:1`） |
 | `border_subtle / border_strong` | `#ECEEF3` / `#D8DCE6` | `#20242E` / `#323846` | `1px` 结构分割线与焦点前描边 |
 | `accent_primary / accent_foreground` | `#2563EB` / `#FFFFFF` | `#7C8AF7` / `#090B14` | 清澈现代钴蓝主动作（明暗双态均满足 WCAG AA `> 5.1:1`） |
 | `success / warning / danger` | `#16A34A` / `#D97706` / `#E11D48` | `#34D399` / `#FBBF24` / `#FB7185` | 状态反馈色 |
@@ -58,7 +58,7 @@
 | --- | :---: | :---: | --- |
 | `bg_canvas / bg_surface / bg_elevated` | `#F4F6F4` / `#FFFFFF` / `#F6F7F9` | `#0E1116` / `#171B23` / `#202632` | 清透微雾大画布 / 无边框白卡片 / 内部无框软托盘 |
 | `anchor_surface / anchor_foreground` | `#161920` / `#F8FAFC` | `#262B38` / `#F8FAFC` | 带柔和青柠/翠绿内光晕的深炭焦点卡 |
-| `text_primary / text_secondary / text_muted` | `#111418` / `#5C6470` / `#8E96A2` | `#F3F5F8` / `#9BA3B2` / `#687080` | 锐利清澈的现代石墨色阶（零浑浊灰蓝感） |
+| `text_primary / text_secondary / text_muted` | `#111418` / `#464E59` / `#626B78` | `#F3F5F8` / `#B5BDCB` / `#8D96A6` | 三级石墨色阶（`text_muted` 对白底/画布均 `≥ 4.97:1`） |
 | `border_subtle / border_strong` | `#EFF1F4` / `#DFE3EA` | `#232936` / `#333B4B` | **卡片外框默认 `border: 0`**，仅在必要分割处极淡点缀 |
 | `accent_primary / accent_foreground` | `#15803D` / `#FFFFFF` | `#4CC38A` / `#082416` | 深翡翠绿（对比度 `5.02:1`；主力 CTA 亦可用青柠 `#A3F53B` + `#111418` 黑字） |
 | `success / warning / danger` | `#15803D` / `#EA580C` / `#E11D48` | `#4ADE80` / `#FBBF24` / `#FB7185` | 清脆鲜明的状态反馈色 |
@@ -74,7 +74,7 @@
 | 语义令牌 | Light 色值 | Dark 色值 | 角色说明 |
 | --- | :---: | :---: | --- |
 | `bg_canvas / bg_surface / bg_elevated` | `#E2EEF9` / `#EDF5FC` / `#F7FBFF` | `#0E141D` / `#151D28` / `#1D2736` | 机身底 / 面板层 / 微凸立体按键层 |
-| `text_primary / text_secondary / text_muted` | `#101824` / `#4E637A` / `#8499B0` | `#F4F8FC` / `#8EA2B8` / `#55687D` | 大号仪表读数与刻度说明 |
+| `text_primary / text_secondary / text_muted` | `#101824` / `#3A4E63` / `#53687E` | `#F4F8FC` / `#B1C2D4` / `#889BB0` | 大号仪表读数与刻度说明（全量 `≥ 4.89:1`） |
 | `border_subtle / border_strong` | `#D4E4F3` / `#C2D7EC` | `#202C3D` / `#2A394D` | 滑块凹槽边缘与刻度环 |
 | `accent_primary / accent_foreground` | `#0B6BCB` / `#FFFFFF` | `#4DA6FF` / `#081422` | 宝石蓝核心确认键与进度弧高亮（明暗对比度 `> 5.2:1`） |
 | `success / warning / danger` | `#15803D` / `#EA7A26` / `#E04646` | `#34D399` / `#F59E0B` / `#F87171` | 暖温琥珀档位与开关状态色 |
@@ -90,7 +90,7 @@
 | 语义令牌 | Light 色值 | Dark 色值 | 角色说明 |
 | --- | :---: | :---: | --- |
 | `bg_canvas / bg_surface / bg_elevated` | `#EEF1F5` / `#F8FAFC` / `#FFFFFF` | `#090B0F` / `#11151C` / `#191E28` | 工具坞底 / 侧栏面板 / 核心数据表主区 |
-| `text_primary / text_secondary / text_muted` | `#0F172A` / `#334155` / `#64748B` | `#E2E8F0` / `#94A3B8` / `#64748B` | 高对比长时阅读文本 |
+| `text_primary / text_secondary / text_muted` | `#0F172A` / `#334155` / `#56657A` | `#E2E8F0` / `#B0BEC5` / `#8695A8` | 高对比长时阅读文本（全量 `≥ 5.24:1`） |
 | `border_subtle / border_strong` | `#E2E8F0` / `#CBD5E1` | `#1E2430` / `#2E3748` | 多栏分割细线与冻结列边界 |
 | `accent_primary / accent_foreground` | `#0369A1` / `#FFFFFF` | `#38BDF8` / `#062436` | 精准冰青蓝激活态与主按钮（明暗对比度 `> 5.9:1`） |
 | `success / warning / danger` | `#15803D` / `#B45309` / `#BE123C` | `#4ADE80` / `#FBBF24` / `#FB7185` | 实时监控状态与告警色 |
@@ -106,7 +106,7 @@
 | 语义令牌 | Dark 色值（默认主力） | Light 色值 | 角色说明 |
 | --- | :---: | :---: | --- |
 | `bg_canvas / bg_surface / bg_elevated` | `#09080E` / `#13111C` / `#1C1929` | `#F6F5FA` / `#FFFFFF` / `#ECEAF6` | 深空静默底 / 任务层表面 / 悬浮微光卡 |
-| `text_primary / text_secondary / text_muted` | `#F5F4FA` / `#A39EB8` / `#68637D` | `#161422` / `#58536E` / `#8A85A0` | 锐利清晰的任务主次文字 |
+| `text_primary / text_secondary / text_muted` | `#F5F4FA` / `#B8B3CC` / `#8E88A6` | `#161422` / `#48435C` / `#66607B` | 锐利清晰的任务主次文字（全量 `≥ 5.01:1`） |
 | `border_subtle / border_strong` | `#231F33` / `#36304F` | `#E4E1F0` / `#CCC7E0` | 极细微光描边（配合顶边 `10%` 白光内高光） |
 | `accent_primary / accent_foreground` | `#9D84FF` / `#100B24` | `#6D4AFF` / `#FFFFFF` | 克制暗紫星云焦点色（明暗对比度均 `> 5.1:1`） |
 | `success / warning / danger` | `#34D399` / `#FBBF24` / `#FB7185` | `#16A34A` / `#D97706` / `#E11D48` | 任务完成态与连续打卡反馈色 |
@@ -122,7 +122,7 @@
 | 语义令牌 | Light 色值 | Dark 色值 | 角色说明 |
 | --- | :---: | :---: | --- |
 | `bg_canvas / bg_surface / bg_elevated` | `#FAF8F5` / `#F3EFEA` / `#FFFFFF` | `#121110` / `#1C1917` / `#262320` | 暖纸画布 / 章节交替底 / 演示容器 |
-| `text_primary / text_secondary / text_muted` | `#1C1917` / `#57534E` / `#78716C` | `#F5F5F4` / `#A8A29E` / `#78716C` | 叙事标题与长文色阶 |
+| `text_primary / text_secondary / text_muted` | `#1C1917` / `#44403C` / `#635D57` | `#F5F5F4` / `#BFB9B3` / `#968F88` | 叙事标题与长文色阶（全量 `≥ 4.90:1`） |
 | `border_subtle / border_strong` | `#E7E2DA` / `#D6CFC4` | `#292524` / `#44403C` | 报刊风纤细横线（Hairline Rule） |
 | `accent_primary / accent_foreground` | `#C2410C` / `#FFFFFF` | `#F97316` / `#180B04` | 赤陶朱砂强调色（明暗对比度均 `> 5.1:1`） |
 | `success / warning / danger` | `#15803D` / `#B45309` / `#B91C1C` | `#22C55E` / `#F59E0B` / `#EF4444` | 交互反馈语义色 |
@@ -138,7 +138,7 @@
 | 语义令牌 | Dark 色值（默认主力） | Light 色值（浅钛金属机身态） | 角色说明 |
 | --- | :---: | :---: | --- |
 | `bg_canvas / bg_surface / bg_elevated` | `#050608` / `#0E1116` / `#171C24` | `#E6E8EC` / `#F2F4F7` / `#FFFFFF` | 无界机身底 / 仪器模块面 / 大热区触控块 |
-| `text_primary / text_secondary / text_muted` | `#F4F6F9` / `#8E96A4` / `#525A68` | `#111317` / `#4A515E` / `#7C8494` | 高对比精密遥测读数与坐标字 |
+| `text_primary / text_secondary / text_muted` | `#F4F6F9` / `#AEB6C4` / `#828B99` | `#111317` / `#3B424E` / `#565F6E` | 高对比精密遥测读数与坐标字（全量 `≥ 4.97:1`） |
 | `border_subtle / border_strong` | `#1C222D` / `#2E3747` | `#D0D5DD` / `#98A2B3` | 精密刻度线、准星角标与模块分界 |
 | `accent_primary / accent_foreground` | `#FF6A1A` / `#140700` | `#C93B00` / `#FFFFFF` | 工业安全橙核心激活态（明暗对比度均 `> 5.1:1`） |
 | `success / warning / danger` | `#00E676` / `#FFB300` / `#FF3D57` | `#059669` / `#D97706` / `#E11D48` | 硬件在线信号、负载告警与急停状态 |
@@ -154,7 +154,7 @@
 | 语义令牌 | Light 色值（80s 经典米灰桌面） | Dark 色值（80s 琥珀荧光 CRT） | 角色说明 |
 | --- | :---: | :---: | --- |
 | `bg_canvas / bg_surface / bg_elevated` | `#D8D0C0` / `#F5F0E3` / `#FCF9F0` | `#12110E` / `#1B1914` / `#24211A` | 复古桌面网格底 / 窗口主画布 / 凸起控件面 |
-| `text_primary / text_secondary / text_muted` | `#1A1917` / `#4A463E` / `#787266` | `#FFB000` / `#CC8D00` / `#8C6200` | 浓墨像素字 / 琥珀荧光屏三级读数 |
+| `text_primary / text_secondary / text_muted` | `#1A1917` / `#3D3932` / `#59544A` | `#FFB000` / `#E09B00` / `#B87F00` | 浓墨像素字 / 琥珀荧光屏三级读数（全量 `≥ 4.65:1`） |
 | `border_subtle / border_strong` | `#B8B09E` / `#1A1917` | `#4D3800` / `#FFB000` | 内部分割线与 `2px` 窗口硬描边/硬投影色 |
 | `accent_primary / accent_foreground` | `#2B5B84` / `#FFFFFF` | `#FFB000` / `#12110E` | 复古钴蓝高亮条 / CRT 反色选中块 |
 | `success / warning / danger` | `#2E6F40` / `#C86D1F` / `#B83227` | `#33FF66` / `#FFD166` / `#FF595E` | 复古信号指示色 |

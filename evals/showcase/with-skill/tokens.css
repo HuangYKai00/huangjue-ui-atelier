@@ -1,0 +1,70 @@
+/* Huangjue UI Atelier Tokens — Preset: frosted-airy (无框空气感 Bento、悬浮胶囊与柔和玻璃) */
+:root {
+  --bg-canvas: #F4F6F4;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F6F7F9;
+  --anchor-surface: #161920;
+  --anchor-foreground: #F8FAFC;
+  --text-primary: #111418;
+  --text-secondary: #464E59;
+  --text-muted: #626B78;
+  --border-subtle: #EFF1F4;
+  --border-strong: #DFE3EA;
+  --accent-primary: #15803D;
+  --accent-foreground: #FFFFFF;
+  --success: #15803D;
+  --warning: #EA580C;
+  --danger: #E11D48;
+  --pastel-mint-bg: #DCF5EA;
+  --pastel-mint-ink: #134E3A;
+  --pastel-apricot-bg: #FCECD8;
+  --pastel-apricot-ink: #6E3F12;
+  --pastel-sky-bg: #DCEBFE;
+  --pastel-sky-ink: #1A4378;
+  --pastel-lavender-bg: #EAE5FE;
+  --pastel-lavender-ink: #372675;
+  --pastel-blush-bg: #FFE4EC;
+  --pastel-blush-ink: #7A243C;
+  --glass-bar-top: rgba(78, 172, 248, 0.72);
+  --glass-bar-bottom: rgba(126, 218, 194, 0.18);
+  --accent-lime: #A3F53B;
+  --accent-lime-ink: #111418;
+  --accent-coral: #FF5C28;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Plus Jakarta Sans', -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', sans-serif;
+  --line-height-cjk: 1.7;
+  --spacing-unit: 4px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --border-width: 1px;
+  --accent-subtle: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  --shadow-surface: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 26px -8px rgba(15, 23, 42, 0.06), inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.dark, [data-theme="dark"] {
+  --bg-canvas: #0E1116;
+  --bg-surface: #171B23;
+  --bg-elevated: #202632;
+  --anchor-surface: #262B38;
+  --anchor-foreground: #F8FAFC;
+  --text-primary: #F3F5F8;
+  --text-secondary: #B5BDCB;
+  --text-muted: #8D96A6;
+  --border-subtle: #232936;
+  --border-strong: #333B4B;
+  --accent-primary: #4CC38A;
+  --accent-foreground: #082416;
+  --success: #4ADE80;
+  --warning: #FBBF24;
+  --danger: #FB7185;
+  --accent-subtle: color-mix(in srgb, var(--accent-primary) 16%, transparent);
+  --shadow-surface: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.055), 0 18px 40px -12px rgba(0, 0, 0, 0.62);
+}
+
+.atelier-numeric {
+  font-variant-numeric: tabular-nums;
+}

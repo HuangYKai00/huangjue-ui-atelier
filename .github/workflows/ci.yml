@@ -31,5 +31,8 @@ jobs:
           python huangjue-ui-atelier/scripts/resolve_blueprint.py --list --json
           python huangjue-ui-atelier/scripts/export_tokens.py --list --json
 
-      - name: Run strict static audit on clean reference fixture
-        run: python huangjue-ui-atelier/scripts/audit_ui_code.py tests/fixtures/clean_atelier_sample.tsx --strict
+      - name: Run strict static audit on clean reference fixture & A/B showcase
+        run: |
+          python huangjue-ui-atelier/scripts/audit_ui_code.py tests/fixtures/clean_atelier_sample.tsx --strict
+          python huangjue-ui-atelier/scripts/audit_ui_code.py evals/showcase/with-skill --strict
+          python evals/score_submission.py --baseline evals/showcase/without-skill --candidate evals/showcase/with-skill
