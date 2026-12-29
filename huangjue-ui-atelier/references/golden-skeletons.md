@@ -1,6 +1,6 @@
-# 黄金现代 Bento 骨架、正交导航与旗舰细节契约（v2.3.0 全项目通用）
+# 黄金现代 Bento 骨架、恒定视口壳层与旗舰细节契约（v2.4.0 全项目通用）
 
-> 上级入口：[SKILL.md](../SKILL.md)（在 `build` 新建构建与 `reconstruct` 重构全场景桌面、移动与 Web 产品时必读本文件，彻底根除“旧原型换皮克隆、左上角面包屑或冗余软件名顶条、一切原生下拉/筛选/方框复选控件、`90°` 尖角手绘粗糙 SVG、双重主导航、英文大写 `.eyebrow` 眉标与 `:nth-child` 乱刷色”等低质感通病）
+> 上级入口：[SKILL.md](../SKILL.md)（在 `build` 新建构建与 `reconstruct` 重构全场景桌面、移动与 Web 产品时必读本文件，彻底根除“桌面软件外框随内容多少忽长忽短、删光 SVG 退化成纯文字按钮、复选框与文字上下错位、选中行左侧难看的月牙色块竖条、左上角面包屑/冗余软件名、原生表单控件与英文 `.eyebrow` 眉标”等一切破坏专业软件质感的顽疾）
 
 ## 目录
 
@@ -21,37 +21,40 @@
 2. **铁律二：正交单轨导航、左上角绝对清爽与动作去重（`architecture.duplicate-primary-nav` & `redundant-topleft-titlebar` 硬拦截！）**
    - **严禁左上角塞面包屑或冗余“软件名 / 界面名”顶栏**：① 一级与常规业务视图**全面禁止任何面包屑路径条**（`工作台 / 模块`、`aria-label="breadcrumb"`、`.breadcrumb`）；② **当左侧已有带品牌徽标的侧边导航轨（`.atelier-pill-rail`）时，右侧主画布左上角严禁再摆放 `.wordmark / .header-brand` 等软件名或界面名顶条**（应用身份已由侧轨顶部徽标与系统窗口承载，主画布顶栏左侧应直接放置全局胶囊搜索框/快速过滤胶囊，或省去顶栏直接进入 Bento 主卡片网格，绝不叠床架屋）！
    - **严禁同一组一级路由画两遍**：左轨切换一级业务模块（`data-page`）时，顶部胶囊坞只准用于当前页内二级视图/状态筛选（`data-view`）；若无二级视图，则只保留单一导航！同一视口内严禁摆放两个相同 `data-action` 的按钮。
-3. **铁律三：多卡错落且“双列底边齐平”的 Bento 交响（Equal-Height Bento Symphony）**
-   - 常规桌面与平板工作台拆分为 **4～6 个尺度错落的无框 Bento 模块**（告别左右两大长方框一刀切）；
-   - **消灭右下悬空留白**：桌面双列 Bento 网格外层必须使用 `.atelier-bento-columns`（`align-items: stretch`），左右纵列均设为 `display: flex; flex-direction: column`，并让左列主列表卡与右列主预览舞台卡设置 `flex: 1` 自动吸收高度差，**使右下角独立的 `#161920` 深炭重心行动卡与左列卡片底边严丝合缝处在同一水平线上**！
+3. **铁律三：桌面刚性恒定视口壳层 & 双列底边齐平的 Bento 交响（拒绝外框随内容忽长忽短 `layout.unlocked-desktop-shell`！）**
+   - **为什么软件切页或增删列表会“忽长忽短、上下乱跳”**：因为在桌面应用壳体上错误使用了 `min-height: 100dvh` 并在 Flex 子项写了四向 `margin: auto`！这会导致列表只有 3 项或切到网格页时外框缩水悬空，列表 10 项时又把整个窗口和侧边胶囊轨一起撑长！
+   - **桌面客户端恒定窗口铁律**：桌面态（`>= 1024px`）根壳体必须采用 **`.atelier-desktop-shell`（锁定 `height: 100dvh; overflow: hidden;`，水平居中只能用 `margin: 0 auto`，严禁四向 `margin: auto`！）**；左侧胶囊轨与右侧主工作区均恒定 `height: 100%`，所有一级 Tab 页面统一撑满主工作区 `flex: 1; min-height: 0;`，**仅允许在卡片内部的列表或网格容器（`.atelier-thin-scroll`）产生局部滚动**——无论数据是 1 条还是 100 条、无论切换到哪个页面，软件外框与侧边栏尺寸 100% 纹丝不动！
+   - **双列底边齐平**：桌面双列 Bento 外层使用 `.atelier-bento-columns`（`align-items: stretch`），左右纵列均设 `display: flex; flex-direction: column`，让主列表卡与主预览舞台卡设 `flex: 1` 自动吸收高度差，使右下 `#161920` 深炭重心卡与左列底边严丝合缝齐平。
 4. **铁律四：全面清剿全大写英文 `.eyebrow` 双语复读眉标（`anti-slop.eyebrow-and-index-cliche` 硬拦截）**
    - 中文产品界面中，**严禁在每个中文主标题和卡片标题头顶各塞一行 `10px` 全大写英文翻译眉标**（如 `FORMAT SETTINGS / 本批设置`、`FILE QUEUE / 文件清单`、`DOCUMENT VIEW / 预览`）！直接用干净利落的中文标题配合右侧轻量计数胶囊或语义操作，彻底戒除 AI“伪洋气双语复读”口头禅。
 5. **铁律五：多页面质感守恒、主从整行联动与真实类型语义色（拒绝次级 Tab 塌陷与 `:nth-child` 乱刷色）**
    - **次级 Tab 拒绝纯文字空大框**：切换到资产库/模板库/商品库等网格视图时，每张卡片上半部必须配备 **`.atelier-card-preview` 微缩视觉骨架预览区**（展示迷你表格网格、文档版面缩略或图形预览），绝不能退化成只有两行字的大白框；
-   - **主从列表直觉联动**：凡“左列表 + 右预览舞台”布局，点击整行即可切换预览并高亮当前激活行（柔和主色微底 + 左侧或内嵌 `2px` 焦点边），且右侧舞台必须随当前选中对象的真实类型（文档版面 / 电子表格网格 / 图像画布）动态切换渲染形态；
+   - **主从列表无左色条纯净选中态（`craft.left-accent-stripe` 硬拦截）**：凡列表激活行、导航选中项或提示卡，点击整行切换预览时统一使用 **`.atelier-active-row`（整块圆角行均匀柔和微底色或纯白浮起浅柔影 + 可选四周均匀 `inset 0 0 0 1px` 极细微环）**，**绝对禁止在圆角行左侧加 `border-left: 3px solid` 或 `box-shadow: inset 3px 0` 单侧色块竖条**（在圆角上会畸变成难看的月牙弯钩）！
    - **严禁用 `:nth-child` 伪随机刷徽章色（`craft.nth-child-random-color` 硬拦截）**：颜色必须严格绑定真实数据类型类名（如 `.is-doc` 靛蓝、`.is-sheet` 翠绿、`.is-pdf` 珊瑚橙、`.is-media` 柔紫），绝对禁止按行号循环给同一种格式乱涂不同颜色！
-6. **铁律六：零原生表单/筛选控件 & 光学双色调高精图标（`craft.raw-native-control` & `crude-handdrawn-svg` 硬拦截）**
-   - **全面消灭原生表单与筛选控件残留**：不仅禁止裸 `<select>`，同样**严禁 `<datalist>` / `<input list>`、原生 `<input type="date|time|color">` 系统弹窗，以及未声明 `appearance: none` 的原生直角灰框 `<input type="checkbox|radio">`**！框架工程一律调用 `shadcn/ui` / `HeroUI` / `PrimeVue·PrimeReact` 浮层组件；纯 HTML/CSS 一律使用 `.atelier-pill-select` + `.atelier-popover-menu` 圆角弹出菜单与 `.atelier-check` 自绘圆角矢量勾选框。
-   - **告别手搓 `90°` 尖角粗糙 SVG**：框架工程按 [stack-adapters.md](stack-adapters.md) 接入 `Heroicons / Lucide / Phosphor (Duotone) / Fluent / Iconify` 官方包；单文件 HTML 必须使用带 `rx="2.5"` 或 `a 2 2` 圆弧与 **`fill-opacity="0.14"` 双色调填充层（`.atelier-icon-duotone`）** 的光学圆角图标（见下方 §4），严禁手编 `M5 4h10l4 4v12H5z` 尖角死板多边形；所有标题加 `.atelier-balanced-title`，滚动区加 `.atelier-thin-scroll`。
+6. **铁律六：强制光学矢量图标、中轴线像素对齐 & 零原生表单控件**
+   - **严禁删光图标退化为纯文字界面（`craft.missing-vector-icons` 硬拦截）**：侧边胶囊导航轨（`.atelier-pill-rail`）、品牌徽标与画布控制按钮**每一项都必须配备精致光学 `<svg>` 或标准开源图标组件**；绝对禁止为偷懒而删掉 `<svg>`，更禁止拿单个汉字/字母（`<div class="brand">文</div>`）或全角符号（`＋ / − / ‹ / ›`）冒充图标！
+   - **复选框与文字中轴线严格对齐（`craft.unaligned-check-label` 硬拦截）**：一切包裹 `.atelier-check` 的 `<label>`、图标+文字按钮与工具栏操作行，**自身必须添加 `.atelier-check-label`（`display: inline-flex; align-items: center; gap: 8px; line-height: 1.2`）**，严禁把 `18×18px` 复选框裸塞进普通行内 `<label>` 导致复选框上飘、汉字下沉错位！
+   - **零原生下拉与筛选控件**：禁用裸 `<select>`、`<datalist>`、原生 `date/color` 弹窗及未重置直角灰框 `checkbox/radio`；标题加 `.atelier-balanced-title`，滚动区加 `.atelier-thin-scroll`。
 
 ---
 
-## 2. 旗舰骨架 A：正交导航 + 左上角清爽 + 双列底边齐平的 5 块式无框 Bento 拓扑
+## 2. 旗舰骨架 A：恒定视口壳层 + 正交导航 + 左上角清爽 + 双列等高 Bento 拓扑
 
-适用于资产管理、SaaS 协同中台、CRM、项目排期与综合商业套件（**左上角无面包屑、无重复软件名 `.wordmark`，左轨 `data-page` 与顶栏二级筛选 `data-view` 正交，双列 `align-items: stretch` 底边齐平**）：
+适用于全场景桌面客户端与 Web 工作台（**外层 `.atelier-desktop-shell` 刚性锁定 `height: 100dvh; overflow: hidden` 绝不随内容忽长忽短；侧轨必带圆角双色调 `<svg>` 图标；左上角无面包屑与重复软件名；列表激活行零左侧月牙色条**）：
 
 ```html
-<div class="atelier-airy-canvas" style="min-height:100dvh;display:grid;grid-template-columns:60px minmax(0,1fr);gap:20px;">
-  <!-- 一级主路由（data-page）：独立悬浮 60px 胶囊轨（顶部圆角双色调品牌 SVG + 一级模块 + 底部设置 SVG） -->
-  <aside class="atelier-pill-rail" aria-label="一级功能导航">
-    <!-- data-page="module-a" | "module-b" | "module-c" -->
+<div class="atelier-airy-canvas atelier-desktop-shell" style="display:grid;grid-template-columns:64px minmax(0,1fr);gap:20px;">
+  <!-- 一级主路由（data-page）：恒定高度 64px 悬浮胶囊轨（每一项必配圆角双色调 SVG 图标，严禁纯文字或单字汉字 Logo！） -->
+  <aside class="atelier-pill-rail" style="height:100%;" aria-label="一级功能导航">
+    <!-- 顶部品牌几何 SVG + data-page 模块 SVG 按钮组 + margin-top:auto 底部设置 SVG -->
   </aside>
 
-  <div style="display:flex;flex-direction:column;gap:16px;min-width:0;">
-    <!-- 顶部紧凑工具条：左侧全局胶囊检索框（绝不放面包屑或重复软件名/界面名！）+ 中央页内二级筛选胶囊（data-view）+ 右侧正交主行动 -->
-    <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
+  <!-- 主工作区：刚性锁定 height:100% + min-height:0 + margin:0 auto（严禁写四向 margin:auto 导致垂直上下跳动！） -->
+  <div style="height:100%;min-height:0;min-width:0;width:100%;max-width:1560px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
+    <!-- 顶部固定高度紧凑栏（flex:none）：左全局胶囊检索框 + 中页内二级筛选（data-view）+ 右正交主行动 -->
+    <header style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;">
       <label class="atelier-pill-select" style="background:#ffffff;min-width:240px;">
-        <!-- 1.6px 搜索 SVG + 无边框透明 input (Ctrl+K) -->
+        <!-- 1.6px 搜索 SVG + 无边框透明 input -->
       </label>
       <nav class="atelier-floating-tabs" aria-label="当前视图筛选">
         <button type="button" data-view="all">全部项目</button>
@@ -61,21 +64,26 @@
       <button type="button" class="atelier-lime-cta atelier-interactive">核心新建动作</button>
     </header>
 
-    <!-- 双列等高伸展 Bento 矩阵（.atelier-bento-columns align-items:stretch，左右底边完美齐平！） -->
+    <!-- 双列等高伸展 Bento 矩阵（flex:1; min-height:0 撑满剩余固定高度，切任何 Tab 外框尺寸恒定不变！） -->
     <main class="atelier-bento-columns" style="flex:1;min-height:0;">
-      <!-- 左纵列：上方核心摘要 + 微染磁贴组 / 下方 flex:1 自适应高度异构列表卡 -->
-      <div style="display:flex;flex-direction:column;gap:16px;min-width:0;">
-        <section class="atelier-airy-card"><!-- Block 1: 3 槽核心参数摘要或 90% 灰雾单柱聚光图（零大写英文眉标） --></section>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;"><!-- Block 2: 2 格不重复动作的 .atelier-pastel-tile --></div>
-        <section class="atelier-airy-card" style="flex:1;display:flex;flex-direction:column;min-height:280px;">
-          <div class="atelier-thin-scroll" style="flex:1;overflow-y:auto;"><!-- Block 3: 整行可点击高亮的多维语义色标列表 --></div>
+      <!-- 左纵列：上方固定卡片 + 下方 flex:1; min-height:0 内部独立滚动列表卡 -->
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0;">
+        <section class="atelier-airy-card" style="flex:none;"><!-- Block 1: 3 槽核心参数摘要 --></section>
+        <div style="flex:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;"><!-- Block 2: .atelier-pastel-tile --></div>
+        <section class="atelier-airy-card" style="flex:1;min-height:0;display:flex;flex-direction:column;">
+          <!-- 工具栏复选框必须用 .atelier-check-label 实现中轴线像素级对齐 -->
+          <div style="flex:none;display:flex;align-items:center;gap:12px;">
+            <label class="atelier-check-label"><input type="checkbox" class="atelier-check"><span>全选</span></label>
+          </div>
+          <!-- 仅在此处内部滚动！激活行用 .atelier-active-row 均匀微底色，严禁左侧月牙色块条 -->
+          <div class="atelier-thin-scroll" style="flex:1;min-height:0;overflow-y:auto;"><!-- Block 3 --></div>
         </section>
       </div>
 
-      <!-- 右纵列：上方 flex:1 主视觉舞台卡自动吸收高度差 + 下方独立 #161920 深炭重心卡（与左列底边齐平！） -->
-      <aside style="display:flex;flex-direction:column;gap:16px;min-width:0;">
-        <section class="atelier-airy-card" style="flex:1;display:flex;flex-direction:column;"><!-- Block 4: 动态形态主预览舞台 --></section>
-        <section class="atelier-contrast-anchor"><!-- Block 5: #161920 深炭重心行动卡 + 亮柠胶囊主按钮 --></section>
+      <!-- 右纵列：上方 flex:1; min-height:0 主视觉舞台卡 + 下方固定 #161920 深炭重心卡（底边与左列 100% 齐平！） -->
+      <aside style="display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0;">
+        <section class="atelier-airy-card" style="flex:1;min-height:0;display:flex;flex-direction:column;"><!-- Block 4 --></section>
+        <section class="atelier-contrast-anchor" style="flex:none;"><!-- Block 5 --></section>
       </aside>
     </main>
   </div>

@@ -161,12 +161,51 @@ REDUNDANT_TOPLEFT_WORDMARK_RE = re.compile(
 )
 
 WIREFRAME_PAPER_LINE_RE = re.compile(
-    r"class=['\"][^'\"]*\b(?:paper-line|mini-line)\b[^'\"]*['\"]"
+    r"class=['\"][^'\"]*\b(?:paper-line|mini-line|line\s+short)\b[^'\"]*['\"]"
 )
 
 RAW_TEXT_CHROME_ICON_RE = re.compile(
-    r"(?:<button\b[^>]*>\s*(?:[?？×✕!]|x|X)\s*</button>)|"
-    r"(?:<(?:div|span)\b[^>]*class=['\"][^'\"]*\b(?:mark|logo|brand-icon|app-logo)\b[^'\"]*['\"][^>]*>\s*[A-Za-z0-9]\s*</(?:div|span)>)"
+    r"(?:<button\b[^>]*>\s*(?:[?？×✕!＋+−\-‹›<>]|x|X)\s*</button>)|"
+    r"(?:<(?:div|span)\b[^>]*class=['\"][^'\"]*\b(?:brand|mark|logo|brand-icon|app-logo)\b[^'\"]*['\"][^>]*>\s*(?:[A-Za-z0-9]|[\u4e00-\u9fff])\s*</(?:div|span)>)"
+)
+
+LEFT_BORDER_STRIPE_RE = re.compile(
+    r"(?:\bborder-(?:left|inline-start)(?:-width)?\s*:\s*(?:[2-9]|\d{2,})(?:\.\d+)?px\b|"
+    r"\bborder-l-(?:[2-9]|\d{2,}|\[(?:[2-9]|\d{2,})px\])\b)",
+    re.IGNORECASE,
+)
+LEFT_INSET_SHADOW_STRIPE_RE = re.compile(
+    r"\binset\s+(?:[2-9]|\d{2,})(?:\.\d+)?px\s+0(?:px)?(?:\s+0(?:px)?){0,2}\s+"
+    r"(?:#|rgb|hsl|oklch|var\(|color-mix|[a-zA-Z]{3,})",
+    re.IGNORECASE,
+)
+FLEX_MARGIN_AUTO_DRIFT_RE = re.compile(
+    r"(?:^|[}\s,])(?:main|\.main|\.workspace|\.content|\.shell|\.app-main)\s*\{[^}\n]*\bmargin\s*:\s*auto\s*(?:;|})",
+    re.IGNORECASE,
+)
+VECTOR_ICON_PRESENCE_RE = re.compile(
+    r"(?:<svg\b|<Icon\b|<iconify-icon\b|\blucide-|\b@heroicons/|\b@phosphor-icons/|\b@tabler/icons|\bremixicon\b|\b@fluentui/react-icons)",
+    re.IGNORECASE,
+)
+PILL_RAIL_BLOCK_RE = re.compile(
+    r"<(aside|nav)\b[^>]*class=['\"][^'\"]*\b(?:atelier-pill-rail|pill-rail|rail)\b[^'\"]*['\"][^>]*>(.*?)</\1>",
+    re.IGNORECASE | re.DOTALL,
+)
+INLINE_CHECK_LABEL_RE = re.compile(
+    r"<label\b([^>]*)>\s*<input\b[^>]*\btype\s*=\s*['\"](?:checkbox|radio)['\"][^>]*>\s*[^\s<]",
+    re.IGNORECASE,
+)
+LABEL_FLEX_ALIGN_CSS_RE = re.compile(
+    r"(?:\batelier-check-label\b|(?:^|[},;\s])label\s*\{[^}]*\bdisplay\s*:\s*(?:inline-)?flex\b)",
+    re.IGNORECASE | re.DOTALL,
+)
+DESKTOP_FIXED_HEIGHT_RE = re.compile(
+    r"(?:\batelier-desktop-shell\b|(?<![-\w])height\s*:\s*(?:100dvh|calc\(\s*100dvh)\b|\bh-dvh\b)",
+    re.IGNORECASE,
+)
+SHELL_MIN_HEIGHT_100DVH_RE = re.compile(
+    r"(?:body|\.app|\.shell|\.workbench|\.atelier-airy-canvas)[^{]*\{[^}]*\bmin-height\s*:\s*100dvh\b",
+    re.IGNORECASE,
 )
 
 CSS_NEGATIVE_MARGIN_TOP_RE = re.compile(r"\bmargin-top\s*:\s*-(\d+)px\b", re.IGNORECASE)
@@ -478,8 +517,37 @@ def scan_file(file_path: Path, display_path: str) -> list[AuditDiagnostic]:
                     file=display_path,
                     line=idx,
                     message=(
-                        "检测到使用单个裸文本字符（如 'W' / '?' / 'x'）冒充品牌徽标或功能图标按钮；"
-                        "请统一替换为 1.5px–1.75px 描边的纯净矢量 <svg> 图形。"
+                        "检测到使用单个裸文本字符（如 '文' / 'W' / '?' / '‹' / '＋'）冒充品牌徽标或纯图标按钮；"
+                        "请统一替换为圆角双色调 <svg> 或标准开源图标库组件。"
+                    ),
+                )
+            )
+
+        is_rotated_checkmark = "rotate(" in line.lower() and (":after" in line.lower() or "border-bottom" in line.lower())
+        if (LEFT_BORDER_STRIPE_RE.search(line) and not is_rotated_checkmark) or LEFT_INSET_SHADOW_STRIPE_RE.search(line):
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="craft.left-accent-stripe",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        "检测到列表选中态或卡片左侧使用单边色块竖条（border-left >= 2px 或 box-shadow: inset Xpx 0）；"
+                        "在圆角行上会畸变成难看的月牙弯钩，请改用 .atelier-active-row 整块均匀微底色与浅柔影托举。"
+                    ),
+                )
+            )
+
+        if FLEX_MARGIN_AUTO_DRIFT_RE.search(line):
+            findings.append(
+                AuditDiagnostic(
+                    rule_id="layout.flex-margin-auto-drift",
+                    severity="error",
+                    file=display_path,
+                    line=idx,
+                    message=(
+                        "检测到主工作区容器（main / .workspace / .shell）设置四向 margin: auto；"
+                        "在 Flex/Grid 壳层中会触发垂直居中漂移，导致不同页面内容增减时软件界面忽上忽下跳动，水平居中请改用 margin: 0 auto。"
                     ),
                 )
             )
@@ -825,6 +893,117 @@ def _check_native_checkbox_radio_reset(
     ]
 
 
+def _check_vector_icons_and_shell_stability(
+    files: list[tuple[Path, str]],
+) -> list[AuditDiagnostic]:
+    """检测：① 导航壳层删光矢量图标退化为纯文字按钮；② 复选框 <label> 缺失 inline-flex 中轴对齐；③ 桌面侧轨壳层未锁定恒定视口高度导致软件忽长忽短。"""
+    diagnostics: list[AuditDiagnostic] = []
+    has_nav_shell: tuple[str, int] | None = None
+    has_side_rail = False
+    pill_rail_without_svg: tuple[str, int] | None = None
+    total_vector_icons = 0
+    unaligned_label_hit: tuple[str, int] | None = None
+    has_global_label_flex = False
+    has_desktop_fixed_height = False
+    shell_min_height_hit: tuple[str, int] | None = None
+
+    for file_path, display_path in files:
+        try:
+            raw = file_path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        cleaned = _strip_comments(raw)
+        ext = file_path.suffix.lower()
+
+        total_vector_icons += len(VECTOR_ICON_PRESENCE_RE.findall(cleaned))
+        if LABEL_FLEX_ALIGN_CSS_RE.search(cleaned):
+            has_global_label_flex = True
+        if DESKTOP_FIXED_HEIGHT_RE.search(cleaned):
+            has_desktop_fixed_height = True
+
+        if ext in {".html", ".jsx", ".tsx", ".vue", ".svelte"}:
+            nav_m = re.search(r"<(?:nav|aside)\b", cleaned, re.IGNORECASE)
+            if nav_m and has_nav_shell is None:
+                has_nav_shell = (display_path, _line_of_offset(cleaned, nav_m.start()))
+            if SIDE_RAIL_RE.search(cleaned) or re.search(r"\b(?:atelier-pill-rail|pill-rail|rail)\b", cleaned):
+                has_side_rail = True
+            for rail_m in PILL_RAIL_BLOCK_RE.finditer(cleaned):
+                rail_body = rail_m.group(2)
+                if "<button" in rail_body.lower() and not VECTOR_ICON_PRESENCE_RE.search(rail_body):
+                    if pill_rail_without_svg is None:
+                        pill_rail_without_svg = (display_path, _line_of_offset(cleaned, rail_m.start()))
+
+        if unaligned_label_hit is None:
+            for lbl_m in INLINE_CHECK_LABEL_RE.finditer(cleaned):
+                lbl_attrs = lbl_m.group(1)
+                if not re.search(r"\b(?:atelier-check-label|inline-flex|flex)\b", lbl_attrs, re.IGNORECASE):
+                    unaligned_label_hit = (display_path, _line_of_offset(cleaned, lbl_m.start()))
+                    break
+
+        if ext in {".css", ".scss", ".html"} and shell_min_height_hit is None:
+            pre_media = cleaned.split("@media", 1)[0]
+            mh_m = SHELL_MIN_HEIGHT_100DVH_RE.search(pre_media)
+            if mh_m:
+                shell_min_height_hit = (display_path, _line_of_offset(pre_media, mh_m.start()))
+
+    if pill_rail_without_svg is not None:
+        diagnostics.append(
+            AuditDiagnostic(
+                rule_id="craft.missing-vector-icons",
+                severity="error",
+                file=pill_rail_without_svg[0],
+                line=pill_rail_without_svg[1],
+                message=(
+                    "检测到侧边胶囊导航轨（.atelier-pill-rail / .rail）内完全缺失矢量图标，退化为纯文字按钮；"
+                    "侧轨导航项与品牌位必须配备光学圆角/双色调 <svg> 或标准开源图标组件。"
+                ),
+            )
+        )
+    elif has_nav_shell is not None and total_vector_icons == 0:
+        diagnostics.append(
+            AuditDiagnostic(
+                rule_id="craft.missing-vector-icons",
+                severity="error",
+                file=has_nav_shell[0],
+                line=has_nav_shell[1],
+                message=(
+                    "检测到包含导航结构的界面中没有任何矢量图标（0 个 <svg> 或开源图标组件）；"
+                    "严禁为偷懒删光图标，请接入标准图标库或光学圆角双色调 <svg>。"
+                ),
+            )
+        )
+
+    if unaligned_label_hit is not None and not has_global_label_flex:
+        diagnostics.append(
+            AuditDiagnostic(
+                rule_id="craft.unaligned-check-label",
+                severity="warning",
+                file=unaligned_label_hit[0],
+                line=unaligned_label_hit[1],
+                message=(
+                    "检测到 <label> 内复选框与文字混排但未设置 inline-flex + align-items: center，会导致复选框偏上、中文文字下沉错位；"
+                    "请为 <label> 添加 class='atelier-check-label'（display: inline-flex; align-items: center; gap: 8px）。"
+                ),
+            )
+        )
+
+    if has_side_rail and shell_min_height_hit is not None and not has_desktop_fixed_height:
+        diagnostics.append(
+            AuditDiagnostic(
+                rule_id="layout.unlocked-desktop-shell",
+                severity="warning",
+                file=shell_min_height_hit[0],
+                line=shell_min_height_hit[1],
+                message=(
+                    "检测到桌面侧轨应用外层仅设置了 min-height: 100dvh 而未刚性锁定桌面视口高度（height: 100dvh + overflow: hidden），"
+                    "会导致切换页面或列表项增减时整个软件外框与侧边栏忽长忽短；请在外层挂载 .atelier-desktop-shell 并仅在卡片内部滚动。"
+                ),
+            )
+        )
+
+    return diagnostics
+
+
 def _collect_targets(target: Path, excludes: set[str]) -> list[tuple[Path, str]]:
     if target.is_file():
         return [(target, target.name)]
@@ -899,6 +1078,7 @@ def main(argv: list[str] | None = None) -> int:
     all_diagnostics.extend(_check_exported_token_consumption(files))
     all_diagnostics.extend(_check_scrollbar_polish(files))
     all_diagnostics.extend(_check_native_checkbox_radio_reset(files))
+    all_diagnostics.extend(_check_vector_icons_and_shell_stability(files))
     all_diagnostics.sort(key=lambda item: (item.file, item.line, item.rule_id))
 
     errors = sum(1 for d in all_diagnostics if d.severity == "error")

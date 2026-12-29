@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v2.3.0）。
+"""Huangjue UI Atelier 确定性蓝图与互斥材质路由引擎（Code-as-Router, v2.4.0）。
 
 仅依赖 Python 3.10+ 标准库。将业务域（Domain / 自然语言需求描述）与目标端侧载体（Target）
 确定性收敛为：
@@ -55,9 +55,9 @@ TARGET_CONSTRAINTS: dict[str, dict[str, Any]] = {
         "min_hit_target": "28x28px（常规按钮高 32px–36px）",
         "body_typography": "正文 13px–14px，行高 1.5–1.6，数字强制 tabular-nums",
         "physical_rules": [
-            "【正式视图、防旧稿克隆与左上角绝对清爽】零免责文字；新建独立界面严禁抄袭旧 prototype* 目录；严禁左上角塞面包屑，且有左侧导航轨时主画布左上角严禁再摆软件名/界面名 .wordmark 顶条；严禁堆砌全大写英文 .eyebrow 眉标",
-            "【正交单轨导航 & 双列底边齐平 5 块 Bento】严禁左胶囊轨与顶胶囊坞重复绑定同一组一级路由；双列 Bento 启用 .atelier-bento-columns (align-items:stretch) 使右下 #161920 深炭重心卡与左列底边严丝合缝齐平",
-            "【零原生表单/筛选控件 & 光学双色调图标】全面禁用裸 <select>、<datalist>、原生 date/color 弹窗及无 appearance:none 的原生方框 checkbox/radio（用组件库浮层或 .atelier-pill-select + .atelier-check）；接入标准图标库或圆角双色调 SVG（严禁 90° 尖角手绘折线 SVG）",
+            "【桌面恒定视口壳层 & 双列等高 Bento】桌面态外层必须使用 .atelier-desktop-shell 刚性锁定 height:100dvh; overflow:hidden（严禁只写 min-height:100dvh 或四向 margin:auto 导致切页/增减内容时软件外框忽长忽短、上下漂移）；所有 Tab 统一撑满壳体、仅卡片内部 .atelier-thin-scroll 局部滚动",
+            "【强制光学矢量图标、中轴对齐与零左侧色块条】严禁删光 <svg> 退化为纯文字侧轨或单汉字‘文’/符号‘＋‹›’冒充图标；复选框 <label> 必须加 .atelier-check-label (inline-flex + align-items:center)；激活行统一用 .atelier-active-row 均匀微底色，严禁 border-left 或 inset 3px 0 左侧月牙色块条",
+            "【左上角绝对清爽 & 零原生表单控件】零免责文字；新建独立界面严禁抄袭旧 prototype* 目录；严禁左上角面包屑或重复软件名 .wordmark、双重主导航、英文 .eyebrow 眉标、:nth-child 乱刷色及任何原生下拉/未重置方框 checkbox",
         ],
         "reference_section": "references/desktop-and-mobile.md#2-桌面端物理交互规约desktop-app--workbench",
     },
@@ -140,7 +140,7 @@ BLUEPRINTS: dict[str, dict[str, Any]] = {
         "default_target": "desktop",
         "preset": "frosted-airy",
         "css_module": "Module B",
-        "primary_classes": [".atelier-airy-canvas", ".atelier-bento-columns", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-pastel-tile", ".atelier-icon-well", ".atelier-icon-duotone", ".atelier-card-preview", ".atelier-popover-menu", ".atelier-check", ".atelier-filetype-badge", ".atelier-canvas-toolbar", ".atelier-inspector-chip", ".atelier-contrast-anchor", ".atelier-balanced-title", ".atelier-thin-scroll", ".atelier-lime-cta", ".atelier-pill-select"],
+        "primary_classes": [".atelier-airy-canvas", ".atelier-desktop-shell", ".atelier-bento-columns", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-active-row", ".atelier-pastel-tile", ".atelier-icon-well", ".atelier-icon-duotone", ".atelier-card-preview", ".atelier-popover-menu", ".atelier-check", ".atelier-check-label", ".atelier-filetype-badge", ".atelier-canvas-toolbar", ".atelier-inspector-chip", ".atelier-contrast-anchor", ".atelier-balanced-title", ".atelier-thin-scroll", ".atelier-lime-cta", ".atelier-pill-select"],
         "domain_protagonist": "【正交单轨导航 + 双列底边齐平 5 块 Bento】60px 悬浮胶囊轨（绝不与顶栏重复同一级路由！）+ 左列（3 槽配置精要卡 + 不重复动作的 .atelier-pastel-tile + flex:1 整行可激活的多维语义色队列）+ 右列（flex:1 随对象类型动态切换且配真实交互工具条的主舞台卡 + 与左列底边齐平的 #161920 深炭重心行动卡）；次级网格页卡片标配 .atelier-card-preview 微缩视觉骨架",
         "layout_archetype": "references/golden-skeletons.md §1–§4（正交导航去重 + 双列底边齐平 Bento + 次级页微缩预览守恒）",
         "flow_cohesion": "references/product-flows-and-cohesion.md §2 法则 7（成套页面同构·单一原子多视图投影）",
@@ -159,7 +159,7 @@ BLUEPRINTS: dict[str, dict[str, Any]] = {
         "default_target": "desktop",
         "preset": "frosted-airy",
         "css_module": "Module B",
-        "primary_classes": [".atelier-airy-canvas", ".atelier-bento-columns", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-pastel-tile", ".atelier-icon-well", ".atelier-icon-duotone", ".atelier-card-preview", ".atelier-popover-menu", ".atelier-check", ".atelier-contrast-anchor", ".atelier-balanced-title", ".atelier-thin-scroll", ".atelier-lime-cta", ".atelier-pill-select"],
+        "primary_classes": [".atelier-airy-canvas", ".atelier-desktop-shell", ".atelier-bento-columns", ".atelier-pill-rail", ".atelier-floating-tabs", ".atelier-airy-card", ".atelier-soft-tray", ".atelier-active-row", ".atelier-pastel-tile", ".atelier-icon-well", ".atelier-icon-duotone", ".atelier-card-preview", ".atelier-popover-menu", ".atelier-check", ".atelier-check-label", ".atelier-contrast-anchor", ".atelier-balanced-title", ".atelier-thin-scroll", ".atelier-lime-cta", ".atelier-pill-select"],
         "domain_protagonist": "【正交导航 + 双列底边齐平 5 块 Bento 矩阵】60px 悬浮胶囊轨（与顶栏二级视图严格正交不重复）+ .atelier-bento-columns 等高伸展无框 24px 大圆角 Bento 卡（34px 大字阶指标与单柱聚光图 + 带 .atelier-icon-well 纯白图标托的微染磁贴 + flex:1 异构列表 + 与左列底边齐平的 #161920 深炭重心卡 + 次级网格卡片 .atelier-card-preview 微缩骨架）",
         "layout_archetype": "references/golden-skeletons.md §1–§2 & §4（5 块式不对称无框 Bento 骨架 + 单柱聚光图 + 细滚动条）",
         "flow_cohesion": "references/product-flows-and-cohesion.md §1.5 多任务时限执行流 & §2 法则 5/7（Bento 面积权重 + 成套视图同构）",

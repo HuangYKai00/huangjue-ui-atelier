@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Huangjue UI Atelier — Modular Materiality & Motion Toolkit (v2.3.0)
+   Huangjue UI Atelier — Modular Materiality & Motion Toolkit (v2.4.0)
    IMPORTANT: Run `scripts/resolve_blueprint.py --include-css` to slice ONLY
    the single CSS module (Module A–G) matching the current product context!
    ========================================================================== */
@@ -754,12 +754,42 @@
   text-wrap: balance;
 }
 
+.atelier-desktop-shell {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .atelier-desktop-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+}
+
+.atelier-active-row {
+  background-color: color-mix(in srgb, var(--accent-primary, #16a34a) 9%, var(--bg-surface, #ffffff));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent-primary, #16a34a) 20%, transparent),
+    0 6px 16px -8px rgba(15, 23, 42, 0.08);
+}
+
+.atelier-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+}
+
 .atelier-check {
   appearance: none;
   -webkit-appearance: none;
   width: 18px;
   height: 18px;
   margin: 0;
+  vertical-align: middle;
   border-radius: 6px;
   background-color: var(--bg-elevated, #f1f4f2);
   border: 1.5px solid var(--border-strong, #cfd6d2);

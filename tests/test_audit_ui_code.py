@@ -315,6 +315,66 @@ class AuditUiCodeCliTests(unittest.TestCase):
             res_ok = self.run_cli(str(root), "--strict", "--json")
             self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
 
+    def test_v240_left_stripe_missing_icons_unaligned_check_and_unlocked_shell_blocked(
+        self,
+    ) -> None:
+        flawed_html = "\n".join(
+            [
+                "<div class='app'>",
+                "  <nav class='rail atelier-pill-rail'><div class='brand'>文</div><button class='nav'>排版</button></nav>",
+                "  <main><label><input class='atelier-check' type='checkbox'> 全选</label><div class='row active'>项</div></main>",
+                "</div>",
+            ]
+        )
+        flawed_css = "\n".join(
+            [
+                ".app { min-height: 100dvh; display: flex; }",
+                "main { flex: 1; margin: auto; }",
+                ".row.active { background: #e7f3e8; box-shadow: inset 3px 0 #73a877; }",
+                ".atelier-check { appearance: none; transition: opacity 150ms ease; }",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            (root / "index.html").write_text(flawed_html, encoding="utf-8")
+            (root / "style.css").write_text(flawed_css, encoding="utf-8")
+            res = self.run_cli(str(root), "--strict", "--json")
+            self.assertEqual(res.returncode, 1)
+            report = json.loads(res.stdout)
+            rules = {item["rule_id"] for item in report["diagnostics"]}
+            self.assertIn("craft.left-accent-stripe", rules)
+            self.assertIn("anti-slop.raw-text-chrome-icon", rules)
+            self.assertIn("craft.missing-vector-icons", rules)
+            self.assertIn("craft.unaligned-check-label", rules)
+            self.assertIn("layout.flex-margin-auto-drift", rules)
+            self.assertIn("layout.unlocked-desktop-shell", rules)
+
+            # Fixed 100dvh shell + margin: 0 auto + optical SVG rail + .atelier-check-label + .atelier-active-row passes --strict
+            clean_html = "\n".join(
+                [
+                    "<div class='app atelier-desktop-shell'>",
+                    "  <nav class='rail atelier-pill-rail'><div class='brand'><svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='8'/></svg></div>",
+                    "  <button class='nav' aria-label='排版'><svg viewBox='0 0 24 24'><rect x='4' y='4' width='16' height='16' rx='3'/></svg></button></nav>",
+                    "  <main><label class='atelier-check-label'><input class='atelier-check' type='checkbox'><span>全选</span></label>",
+                    "  <div class='row atelier-active-row'>项</div></main>",
+                    "</div>",
+                ]
+            )
+            clean_css = "\n".join(
+                [
+                    ".atelier-desktop-shell { height: 100dvh; overflow: hidden; }",
+                    "main { flex: 1; margin: 0 auto; }",
+                    ".atelier-check-label { display: inline-flex; align-items: center; gap: 8px; }",
+                    ".atelier-active-row { background: #eef6f0; box-shadow: inset 0 0 0 1px rgba(22,163,74,0.18); }",
+                    ".atelier-check { appearance: none; transition: opacity 150ms ease; }",
+                    ".atelier-check:checked:after { width: 8px; height: 4px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg); }",
+                ]
+            )
+            (root / "index.html").write_text(clean_html, encoding="utf-8")
+            (root / "style.css").write_text(clean_css, encoding="utf-8")
+            res_ok = self.run_cli(str(root), "--strict", "--json")
+            self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
